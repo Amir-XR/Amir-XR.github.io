@@ -7,32 +7,56 @@
 <meta name="description" content="Multimodal serious game in Rhino and Grasshopper using Leap Motion, computer vision, and voice interaction to support architectural design learning and self-assessment." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
+
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -41,59 +65,64 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 02 · Multimodal HCI</div>
-      <h1 class="hero-title" id="title" aria-label="GaoDe">
-        <span class="letter">G</span><span class="letter">a</span><span class="letter">o</span><span class="letter">D</span><span class="letter">e</span><span class="swash letter">.</span>
-      </h1>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line">An <em>architectural design serious game</em> with Leap Motion, vision &amp; voice.</p>
-        <p class="byline-meta">HCI · Multimodal · Serious game · 2020</p>
+      <a class="back" href="index.html">All projects</a>
+      <h1 class="hero-title" id="title">GaoDe<span class="dot" aria-hidden="true">.</span></h1>
+      <div class="split">
+        <p class="hero-line">An <em>architectural design serious game</em> with Leap Motion, vision &amp; voice.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>HCI</li>
+          <li>Multimodal</li>
+          <li>Serious game</li>
+          <li>2020</li>
+        </ul>
       </div>
     </section>
 
-    <img class="hero-img" src="../assets/img/gaode_fig05_custom-ui.jpg" alt="GaoDe custom user interface with pop-up guidance and real-time feedback" loading="lazy" />
+    <img class="hero-img" src="../assets/img/gaode_fig05_custom-ui.jpg" width="1730" height="710" alt="GaoDe custom user interface with pop-up guidance and real-time feedback" fetchpriority="high" decoding="async" />
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p><strong>GaoDe</strong>, Game of Design, is an <strong>open-ended</strong> educational serious game that lets architecture students practice design through <strong>self-assessment</strong> inside a familiar CAD workflow. Instead of keyboard/mouse-only input, it uses a <strong>multi-modal natural user interface</strong> that combines <strong>hand gestures</strong>, <strong>machine vision</strong>, and <strong>offline speech commands</strong> to support playful exploration without “right or wrong” solutions.</p>
-      <div class="badge-row" aria-label="Tools and keywords">
-        <span class="badge">Rhino</span>
-        <span class="badge">Grasshopper</span>
-        <span class="badge">Python</span>
-        <span class="badge">Leap Motion</span>
-        <span class="badge">Machine vision</span>
-        <span class="badge">Offline speech</span>
-        <span class="badge">HCI</span>
-        <span class="badge">Game-based learning</span>
-      </div>
-      <p style="margin-top:12px;">
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p><strong>GaoDe</strong>, Game of Design, is an <strong>open-ended</strong> educational serious game that lets architecture students practice design through <strong>self-assessment</strong> inside a familiar CAD workflow. Instead of keyboard/mouse-only input, it uses a <strong>multi-modal natural user interface</strong> that combines <strong>hand gestures</strong>, <strong>machine vision</strong>, and <strong>offline speech commands</strong> to support playful exploration without “right or wrong” solutions.</p>
+        <p>
         <a class="btn" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9096335/" target="_blank" rel="noopener">Read the paper (open access)</a>
-      </p>
-    </div>
+        </p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Rhino</li>
+        <li>Grasshopper</li>
+        <li>Python</li>
+        <li>Leap Motion</li>
+        <li>Machine vision</li>
+        <li>Offline speech</li>
+        <li>HCI</li>
+        <li>Game-based learning</li>
+      </ul>
+    </section>
 
     <section class="section">
       <h2>Project at a glance</h2>
@@ -155,7 +184,7 @@
 
       <figure class="figure">
         <a href="../assets/img/gaode_fig06_processing-flowchart.jpg" target="_blank" rel="noopener">
-          <img src="../assets/img/gaode_fig06_processing-flowchart.jpg" alt="Processing framework flowchart of GaoDe" loading="lazy" />
+          <img src="../assets/img/gaode_fig06_processing-flowchart.jpg" width="1519" height="798" alt="Processing framework flowchart of GaoDe" loading="lazy" decoding="async" />
         </a>
         <figcaption>Processing framework: multimodal inputs feed game logic + parametric modeling actions inside Rhino/Grasshopper.</figcaption>
       </figure>
@@ -167,22 +196,20 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/gaode_fig02_camera-control.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/gaode_fig02_camera-control.jpg" alt="Camera control using an open hand moving around a fist" loading="lazy" />
+            <img src="../assets/img/gaode_fig02_camera-control.jpg" width="582" height="409" alt="Camera control using an open hand moving around a fist" loading="lazy" decoding="async" />
           </a>
           <figcaption>Gesture-based camera control (Leap Motion).</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/gaode_fig03_finger-count-save-finish.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/gaode_fig03_finger-count-save-finish.jpg" alt="Finger count gestures: one finger saves, five fingers finishes" loading="lazy" />
+            <img src="../assets/img/gaode_fig03_finger-count-save-finish.jpg" width="1303" height="696" alt="Finger count gestures: one finger saves, five fingers finishes" loading="lazy" decoding="async" />
           </a>
-		  <br><br>
           <figcaption>Finger-count actions (webcam + CNN): save / finish.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/gaode_fig04_voice-activation-yellow.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/gaode_fig04_voice-activation-yellow.jpg" alt="Voice command activation using yellow color detection" loading="lazy" />
+            <img src="../assets/img/gaode_fig04_voice-activation-yellow.jpg" width="512" height="269" alt="Voice command activation using yellow color detection" loading="lazy" decoding="async" />
           </a>
-		  <br><br>
           <figcaption>Offline voice commands with color-gated activation.</figcaption>
         </figure>
       </div>
@@ -195,10 +222,10 @@
       <div class="cards">
         <article class="card">
           <h3>1) Brick Country House (Mies van der Rohe)</h3>
-          <div class="gallery-grid" style="grid-template-columns:1fr;">
+          <div class="gallery-grid">
             <figure>
               <a href="../assets/img/gaode_fig08_game-guide_brick-country-house.jpg" target="_blank" rel="noopener">
-                <img src="../assets/img/gaode_fig08_game-guide_brick-country-house.jpg" alt="Brick Country House game guide" loading="lazy" />
+                <img src="../assets/img/gaode_fig08_game-guide_brick-country-house.jpg" width="1120" height="837" alt="Brick Country House game guide" loading="lazy" decoding="async" />
               </a>
               <figcaption>Volumetric ordering and spatial partitioning using guided walls and block placement.</figcaption>
             </figure>
@@ -211,10 +238,10 @@
 
         <article class="card">
           <h3>2) Fallingwater (Frank Lloyd Wright)</h3>
-          <div class="gallery-grid" style="grid-template-columns:1fr;">
+          <div class="gallery-grid">
             <figure>
               <a href="../assets/img/gaode_fig10_game-guide_fallingwater.jpg" target="_blank" rel="noopener">
-                <img src="../assets/img/gaode_fig10_game-guide_fallingwater.jpg" alt="Fallingwater game guide" loading="lazy" />
+                <img src="../assets/img/gaode_fig10_game-guide_fallingwater.jpg" width="1118" height="853" alt="Fallingwater game guide" loading="lazy" decoding="async" />
               </a>
               <figcaption>Target style is not fully revealed during play; students control proportions and orientation, then “reveal” the style at the end.</figcaption>
             </figure>
@@ -227,10 +254,10 @@
 
         <article class="card">
           <h3>3) Dancing House (Frank Gehry)</h3>
-          <div class="gallery-grid" style="grid-template-columns:1fr;">
+          <div class="gallery-grid">
             <figure>
               <a href="../assets/img/gaode_fig12_game-guide_dancing-house.jpg" target="_blank" rel="noopener">
-                <img src="../assets/img/gaode_fig12_game-guide_dancing-house.jpg" alt="Dancing House game guide" loading="lazy" />
+                <img src="../assets/img/gaode_fig12_game-guide_dancing-house.jpg" width="1151" height="857" alt="Dancing House game guide" loading="lazy" decoding="async" />
               </a>
               <figcaption>Two-hand gestures control soft curved towers; finger spacing influences curvature.</figcaption>
             </figure>
@@ -243,10 +270,10 @@
 
         <article class="card">
           <h3>4) House III (Peter Eisenman)</h3>
-          <div class="gallery-grid" style="grid-template-columns:1fr;">
+          <div class="gallery-grid">
             <figure>
               <a href="../assets/img/gaode_fig15_game-guide_house-III.jpg" target="_blank" rel="noopener">
-                <img src="../assets/img/gaode_fig15_game-guide_house-III.jpg" alt="House III game guide" loading="lazy" />
+                <img src="../assets/img/gaode_fig15_game-guide_house-III.jpg" width="690" height="512" alt="House III game guide" loading="lazy" decoding="async" />
               </a>
               <figcaption>Rule-based transformations and non-orthogonal compositions (including 45° logic) using ordered two-fist generation.</figcaption>
             </figure>
@@ -259,10 +286,10 @@
 
         <article class="card">
           <h3>5) Capsule Tower (Kisho Kurokawa)</h3>
-          <div class="gallery-grid" style="grid-template-columns:1fr;">
+          <div class="gallery-grid">
             <figure>
               <a href="../assets/img/gaode_fig17_game-guide_capsule-tower.jpg" target="_blank" rel="noopener">
-                <img src="../assets/img/gaode_fig17_game-guide_capsule-tower.jpg" alt="Capsule Tower game guide" loading="lazy" />
+                <img src="../assets/img/gaode_fig17_game-guide_capsule-tower.jpg" width="690" height="511" alt="Capsule Tower game guide" loading="lazy" decoding="async" />
               </a>
               <figcaption>Fast-paced vertical aggregation; rhythmic fist movement drives modular capsule placement.</figcaption>
             </figure>
@@ -287,18 +314,16 @@
           title="GaoDe demo video"></iframe>
       </div>
 
-      <div class="card" style="margin-top:12px;">
-        <ul>
+      <ul class="links">
           <li><strong>Direct link:</strong> <a href="https://drive.google.com/file/d/1kllvV_TSMkaUgj0LKeozu8s9dpi2kJJ5/preview" target="_blank" rel="noopener">Open video on Google Drive</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 	<section class="section">
       <h2>One-page portfolio</h2>
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/GaoDe.png" target="_blank" rel="noopener">
-            <img src="../assets/img/GaoDe.png" alt="GaoDe one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/GaoDe.webp" width="4677" height="1654" alt="GaoDe one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -308,24 +333,21 @@
 
     <section class="section">
       <h2>Links</h2>
-      <div class="card">
-        <ul>
+      <ul class="links">
           <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9096335/" target="_blank" rel="noopener">Open-access paper (PubMed Central)</a></li>
-          <li><a href="index.html">Back to Projects</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 
 
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

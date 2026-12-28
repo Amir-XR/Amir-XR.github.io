@@ -7,32 +7,56 @@
 <meta name="description" content="Selected digital fabrication projects spanning robotic workflows, CNC and laser fabrication, and full-scale prototypes." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
+
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -41,58 +65,76 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 05 · Fabrication</div>
-      <h1 class="hero-title" id="title" aria-label="Fabrication projects">
-        <span class="letter">F</span><span class="letter">a</span><span class="letter">b</span><span class="letter">r</span><span class="letter">i</span><span class="letter">c</span><span class="letter">a</span><span class="letter">t</span><span class="letter">i</span><span class="letter">o</span><span class="letter">n</span><span class="swash letter">.</span>
-      </h1>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line">Selected <em>fabrication</em> projects — robotic, CNC, laser, full-scale.</p>
-        <p class="byline-meta">Robotic · CNC + laser · Prototyping</p>
+      <a class="back" href="index.html">All projects</a>
+      <h1 class="hero-title" id="title">Fabrication projects<span class="dot" aria-hidden="true">.</span></h1>
+      <div class="split">
+        <p class="hero-line">Selected <em>fabrication</em> projects — robotic, CNC, laser, full-scale.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>Robotic</li>
+          <li>CNC + laser</li>
+          <li>Prototyping</li>
+        </ul>
       </div>
     </section>
 
-    <div class="callout">
-      <p class="kicker">Overview</p>
-      <p>This page collects selected <strong>digital fabrication</strong> projects that connect <strong>computational design</strong> with <strong>physical making</strong>, from robotic toolpaths and pick-and-place experiments to CNC-produced, full-scale plywood structures.</p>
-      <p class="muted"><strong>Jump to:</strong> <a href="#robotism">ROBOTISM</a> &nbsp;•&nbsp; <a href="#integrity">INTEGRITY</a> &nbsp;•&nbsp; <a href="#crf">CLIMATE‑RESPONSIVE FACADE</a></p>
-      <p><span class="badge">Parametric design</span> <span class="badge">Plywood structures</span> <span class="badge">Robots + CNC</span> <span class="badge">Assembly planning</span></p>
-    </div>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p>This page collects selected <strong>digital fabrication</strong> projects that connect <strong>computational design</strong> with <strong>physical making</strong>, from robotic toolpaths and pick-and-place experiments to CNC-produced, full-scale plywood structures.</p>
+        <p class="muted"><strong>Jump to:</strong> <a href="#robotism">ROBOTISM</a> &nbsp;•&nbsp; <a href="#integrity">INTEGRITY</a> &nbsp;•&nbsp; <a href="#crf">CLIMATE‑RESPONSIVE FACADE</a></p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Parametric design</li>
+        <li>Plywood structures</li>
+        <li>Robots + CNC</li>
+        <li>Assembly planning</li>
+      </ul>
+    </section>
 
-    <section id="robotism">
-      <h2>ROBOTISM: Robotic Fabrication Workshop (Pick &amp; Place + Light Painting)</h2>
-      <p class="muted">Workshop project • Group work • KUKA KR6 (KRC2/KRL) • Rhino/Grasshopper toolpaths</p>
+    <section class="subproject" id="robotism">
+      <h2>ROBOTISM</h2>
+      <p class="hero-line">Robotic Fabrication Workshop (Pick &amp; Place + Light Painting)</p>
+      <p class="facts">Workshop project • Group work • KUKA KR6 (KRC2/KRL) • Rhino/Grasshopper toolpaths</p>
 
-      <img class="hero-img" src="../assets/img/robotism-hero-pavilion.jpg" alt="Completed plywood pavilion fabricated through a robotic pick-and-place workflow" loading="lazy" />
+      <img class="hero-img" src="../assets/img/robotism-hero-pavilion.jpg" width="3508" height="2233" alt="Completed plywood pavilion fabricated through a robotic pick-and-place workflow" fetchpriority="high" decoding="async" />
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p><strong>ROBOTISM</strong> is a <strong>10-day workshop project</strong> in robotic fabrication and computational design. Working in teams, we learned the fundamentals of robot programming and toolpath thinking, then applied them in two tracks: <strong>(1) light painting</strong> using robot-generated motion paths, and <strong>(2) pick-and-place fabrication</strong> using a KUKA KR6 equipped with a pneumatic gripper. The final outcome was a <strong>full-scale plywood pavilion</strong> assembled from robot-placed components and completed with a collaborative human–robot fastening workflow.</p>
-      <p><span class="badge">KUKA KR6</span> <span class="badge">KRC2 + KRL</span> <span class="badge">Rhino + Grasshopper</span> <span class="badge">G-code</span> <span class="badge">Pick &amp; Place</span> <span class="badge">18mm plywood</span></p>
-    </div>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p><strong>ROBOTISM</strong> is a <strong>10-day workshop project</strong> in robotic fabrication and computational design. Working in teams, we learned the fundamentals of robot programming and toolpath thinking, then applied them in two tracks: <strong>(1) light painting</strong> using robot-generated motion paths, and <strong>(2) pick-and-place fabrication</strong> using a KUKA KR6 equipped with a pneumatic gripper. The final outcome was a <strong>full-scale plywood pavilion</strong> assembled from robot-placed components and completed with a collaborative human–robot fastening workflow.</p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>KUKA KR6</li>
+        <li>KRC2 + KRL</li>
+        <li>Rhino + Grasshopper</li>
+        <li>G-code</li>
+        <li>Pick &amp; Place</li>
+        <li>18mm plywood</li>
+      </ul>
+    </section>
 
     <section class="section">
       <h2>Project at a glance</h2>
@@ -155,19 +197,19 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/robotism-lightpainting-01.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-lightpainting-01.jpg" alt="Light painting experiment: robot draws a continuous figure using an LED" loading="lazy" />
+            <img src="../assets/img/robotism-lightpainting-01.jpg" width="281" height="503" alt="Light painting experiment: robot draws a continuous figure using an LED" loading="lazy" decoding="async" />
           </a>
           <figcaption>Light painting in the lab using an LED tool mounted on the robot.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-lightpainting-02.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-lightpainting-02.jpg" alt="Light painting experiment: curve pattern traced in space" loading="lazy" />
+            <img src="../assets/img/robotism-lightpainting-02.jpg" width="379" height="560" alt="Light painting experiment: curve pattern traced in space" loading="lazy" decoding="async" />
           </a>
           <figcaption>Parametric curve pattern translated into robot motion.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-lightpainting-03.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-lightpainting-03.jpg" alt="Light painting experiment: spiral-like pattern captured by long exposure" loading="lazy" />
+            <img src="../assets/img/robotism-lightpainting-03.jpg" width="337" height="585" alt="Light painting experiment: spiral-like pattern captured by long exposure" loading="lazy" decoding="async" />
           </a>
           <figcaption>Exploring continuity, speed, and curvature in a single uninterrupted path.</figcaption>
         </figure>
@@ -181,19 +223,19 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/robotism-pickplace-01.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-pickplace-01.jpg" alt="Robot pick and place prototype: early stacking test" loading="lazy" />
+            <img src="../assets/img/robotism-pickplace-01.jpg" width="814" height="1351" alt="Robot pick and place prototype: early stacking test" loading="lazy" decoding="async" />
           </a>
           <figcaption>Early stacking tests to verify grip, alignment tolerance, and stability.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-pickplace-02.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-pickplace-02.jpg" alt="Robot pick and place prototype: placement sequence" loading="lazy" />
+            <img src="../assets/img/robotism-pickplace-02.jpg" width="1995" height="2620" alt="Robot pick and place prototype: placement sequence" loading="lazy" decoding="async" />
           </a>
           <figcaption>Sequencing matters: stable intermediate states reduce failure during placement.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-pickplace-03.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-pickplace-03.jpg" alt="Robot pick and place prototype: taller stack" loading="lazy" />
+            <img src="../assets/img/robotism-pickplace-03.jpg" width="787" height="1351" alt="Robot pick and place prototype: taller stack" loading="lazy" decoding="async" />
           </a>
           <figcaption>Iterating on geometry and stacking logic to increase height while maintaining balance.</figcaption>
         </figure>
@@ -208,21 +250,21 @@
         <article class="card">
           <h3>Segmentation + assembly planning</h3>
           <p>Because the robot reach was limited (~1.6 m) and the build site introduced placement constraints, the arch was divided into transportable sections. The strategy was to <strong>halve the arch</strong> and split the halves into <strong>4</strong> and <strong>5</strong> parts (a total of <strong>9 sections</strong>).</p>
-          <div class="gallery-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+          <div class="gallery-grid keep-pairs">
             <figure>
-              <img src="../assets/img/robotism-formfinding-01.jpg" alt="Form finding option 1" loading="lazy" />
+              <img src="../assets/img/robotism-formfinding-01.jpg" width="469" height="417" alt="Form finding option 1" loading="lazy" decoding="async" />
               <figcaption>Surface</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/robotism-formfinding-02.jpg" alt="Form finding option 2" loading="lazy" />
+              <img src="../assets/img/robotism-formfinding-02.jpg" width="483" height="423" alt="Form finding option 2" loading="lazy" decoding="async" />
               <figcaption>Contoured surface</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/robotism-formfinding-03.jpg" alt="Form finding option 3" loading="lazy" />
+              <img src="../assets/img/robotism-formfinding-03.jpg" width="478" height="439" alt="Form finding option 3" loading="lazy" decoding="async" />
               <figcaption>Locating plywoods</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/robotism-formfinding-04.jpg" alt="Form finding option 4" loading="lazy" />
+              <img src="../assets/img/robotism-formfinding-04.jpg" width="795" height="604" alt="Form finding option 4" loading="lazy" decoding="async" />
               <figcaption>The nine sections</figcaption>
             </figure>
           </div>
@@ -233,10 +275,10 @@
           <p>Two approaches were explored for connecting pieces during assembly: (1) a robotic gluing routine using a glued roller, or (2) a collaborative workflow where a person fastens parts after robot placement using a pneumatic nail gun. Due to time constraints and practical considerations, the collaborative method was selected for the final build.</p>
           <figure class="figure">
             <a href="../assets/img/robotism-robot-placing.jpg" target="_blank" rel="noopener">
-              <img src="../assets/img/robotism-robot-placing.jpg" alt="Robot placing plywood components along a curved wall" loading="lazy" />
+              <img src="../assets/img/robotism-robot-placing.jpg" width="1478" height="475" alt="Robot placing plywood components along a curved wall" loading="lazy" decoding="async" />
             </a>
 			<a href="../assets/img/robotism-robot-placing.gif" target="_blank" rel="noopener">
-              <img src="../assets/img/robotism-robot-placing.gif" alt="Robot placing plywood components along a curved wall" loading="lazy" />
+              <img src="../assets/img/robotism-robot-placing.gif" width="600" height="350" alt="Robot placing plywood components along a curved wall" loading="lazy" decoding="async" />
             </a>
             <figcaption>Robotic placement along the pavilion curve with a human-in-the-loop fastening strategy.</figcaption>
           </figure>
@@ -245,7 +287,7 @@
 
       <figure class="figure">
         <a href="../assets/img/robotism-gallery-montage.jpg" target="_blank" rel="noopener">
-          <img src="../assets/img/robotism-gallery-montage.jpg" alt="Montage showing simulation, robotic fabrication, and on-site assembly" loading="lazy" />
+          <img src="../assets/img/robotism-gallery-montage.jpg" width="1852" height="1232" alt="Montage showing simulation, robotic fabrication, and on-site assembly" loading="lazy" decoding="async" />
         </a>
         <figcaption>Process montage: simulation views, workshop fabrication scenes, and on-site installation steps.</figcaption>
       </figure>
@@ -256,19 +298,19 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/robotism-onsite-01.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-onsite-01.jpg" alt="On-site assembly: lifting a pavilion section" loading="lazy" />
+            <img src="../assets/img/robotism-onsite-01.jpg" width="511" height="497" alt="On-site assembly: lifting a pavilion section" loading="lazy" decoding="async" />
           </a>
           <figcaption>Transporting and positioning a fabricated section.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-onsite-02.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-onsite-02.jpg" alt="On-site assembly: fastening and alignment" loading="lazy" />
+            <img src="../assets/img/robotism-onsite-02.jpg" width="392" height="383" alt="On-site assembly: fastening and alignment" loading="lazy" decoding="async" />
           </a>
           <figcaption>Collaborative assembly: alignment + fastening during installation.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/robotism-onsite-03.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/robotism-onsite-03.jpg" alt="On-site assembly: team completing the pavilion" loading="lazy" />
+            <img src="../assets/img/robotism-onsite-03.jpg" width="871" height="855" alt="On-site assembly: team completing the pavilion" loading="lazy" decoding="async" />
           </a>
           <figcaption>Final adjustments as the pavilion geometry is locked in place.</figcaption>
         </figure>
@@ -297,7 +339,7 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/PROBOTISM.png" target="_blank" rel="noopener">
-            <img src="../assets/img/PROBOTISM.png" alt="ROBOTISM one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/PROBOTISM.webp" width="4677" height="1654" alt="ROBOTISM one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -309,17 +351,25 @@
 
 
 
-    <section class="section" id="integrity">
-      <h2>INTEGRITY: Nexorade Plywood Pavilion</h2>
-      <p class="muted">Academic project • Group work • University of Art • Role: conceptualization, fabrication</p>
+    <section class="subproject" id="integrity">
+      <h2>INTEGRITY</h2>
+      <p class="hero-line">Nexorade Plywood Pavilion</p>
+      <p class="facts">Academic project • Group work • University of Art • Role: conceptualization, fabrication</p>
 
-      <img class="hero-img" src="../assets/img/integrity-hero.jpg" alt="INTEGRITY pavilion: full-scale Nexorade plywood structure installed outdoors" loading="lazy" />
+      <img class="hero-img" src="../assets/img/integrity-hero.jpg" width="1246" height="864" alt="INTEGRITY pavilion: full-scale Nexorade plywood structure installed outdoors" loading="lazy" decoding="async" />
 
-      <div class="callout">
-        <p class="kicker">Summary</p>
+    <section class="summary split" aria-label="Summary">
+      <div>
         <p><strong>INTEGRITY</strong> is a full-scale plywood pavilion developed as a digital fabrication project using a <strong>Nexorade</strong> structural logic. The project was designed and tested digitally, produced from <strong>18&nbsp;mm plywood sheets</strong> using CNC cutting, and assembled on site using <strong>screwed connections</strong> (no adhesives).</p>
-        <p><span class="badge">Nexorade structure</span> <span class="badge">18mm plywood</span> <span class="badge">CNC cutting</span> <span class="badge">Screw assembly</span> <span class="badge">Full-scale installation</span></p>
       </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Nexorade structure</li>
+        <li>18mm plywood</li>
+        <li>CNC cutting</li>
+        <li>Screw assembly</li>
+        <li>Full-scale installation</li>
+      </ul>
+    </section>
 	  
 	  <h2>Project at a glance</h2>
 
@@ -357,13 +407,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/integrity-diagrams-overview.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/integrity-diagrams-overview.jpg" alt="Diagram sequence: main curves, surface generation, pattern drawing, rotating and extending elements" loading="lazy" />
+            <img src="../assets/img/integrity-diagrams-overview.jpg" width="926" height="1252" alt="Diagram sequence: main curves, surface generation, pattern drawing, rotating and extending elements" loading="lazy" decoding="async" />
           </a>
           <figcaption>Diagram sequence: curves → surface → pattern → element rotation/extension → pavilion form.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/integrity-element-process.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/integrity-element-process.jpg" alt="Element development diagrams showing extrusion, extension, and final element shaping for assembly" loading="lazy" />
+            <img src="../assets/img/integrity-element-process.jpg" width="930" height="1246" alt="Element development diagrams showing extrusion, extension, and final element shaping for assembly" loading="lazy" decoding="async" />
           </a>
           <figcaption>Element development: extrusion along surface normals, extension logic, and final element shaping for assembly.</figcaption>
         </figure>
@@ -375,19 +425,19 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/integrity-cnc.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/integrity-cnc.jpg" alt="CNC milling operation producing plywood parts" loading="lazy" />
+            <img src="../assets/img/integrity-cnc.jpg" width="396" height="826" alt="CNC milling operation producing plywood parts" loading="lazy" decoding="async" />
           </a>
           <figcaption>CNC cutting/milling used to produce plywood components.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/integrity-finishing.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/integrity-finishing.jpg" alt="Applying finish to plywood elements" loading="lazy" />
+            <img src="../assets/img/integrity-finishing.jpg" width="392" height="829" alt="Applying finish to plywood elements" loading="lazy" decoding="async" />
           </a>
           <figcaption>Assembly procedure.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/integrity-screwing.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/integrity-screwing.jpg" alt="Screw fastening during assembly" loading="lazy" />
+            <img src="../assets/img/integrity-screwing.jpg" width="388" height="823" alt="Screw fastening during assembly" loading="lazy" decoding="async" />
           </a>
           <figcaption>On-site positioning to complete the final structure.</figcaption>
         </figure>
@@ -395,7 +445,7 @@
 
       <figure class="figure">
         <a href="../assets/img/integrity-detail.jpg" target="_blank" rel="noopener">
-          <img src="../assets/img/integrity-detail.jpg" alt="Close-up view of the Nexorade lattice and connections" loading="lazy" />
+          <img src="../assets/img/integrity-detail.jpg" width="1024" height="929" alt="Close-up view of the Nexorade lattice and connections" loading="lazy" decoding="async" />
         </a>
         <figcaption>Detail view: Nexorade lattice geometry and repetitive element logic that supports the global form.</figcaption>
       </figure>
@@ -404,7 +454,7 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/INTEGRITY.png" target="_blank" rel="noopener">
-            <img src="../assets/img/INTEGRITY.png" alt="INTEGRITY one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/INTEGRITY.webp" width="4677" height="1654" alt="INTEGRITY one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -415,18 +465,28 @@
 
     
 
-    <section class="section" id="crf">
-      <h2>CLIMATE‑RESPONSIVE FACADE (CRF): Biomimetic Kinetic Shading Inspired by Chameleon Eyes</h2>
-      <p class="muted">Academic project</p>
+    <section class="subproject" id="crf">
+      <h2>Climate‑responsive facade</h2>
+      <p class="hero-line">CRF: Biomimetic Kinetic Shading Inspired by Chameleon Eyes</p>
+      <p class="facts">Academic project</p>
 
-      <img class="hero-img" src="../assets/img/crf-poster-board.jpg" alt="Project board for the Climate-Responsive Façade (CRF) showing concept, module system, and prototype" loading="lazy" />
+      <img class="hero-img" src="../assets/img/crf-poster-board.jpg" width="2960" height="607" alt="Project board for the Climate-Responsive Façade (CRF) showing concept, module system, and prototype" loading="lazy" decoding="async" />
 
-      <div class="callout">
-        <p class="kicker">Summary</p>
+    <section class="summary split" aria-label="Summary">
+      <div>
         <p><strong>Climate‑Responsive Façade (CRF)</strong> is a biomimetic, textile-based kinetic envelope prototype designed to <strong>improve visual comfort</strong> (daylight quality + glare control) in <strong>hot and arid climates</strong>. Inspired by how <strong>chameleons move their eyes independently</strong>, each façade module can adjust its <strong>aperture</strong> and <strong>orientation</strong> in real time, enabling localized shading responses for different zones behind the same façade.</p>
         <p>The workflow connects <strong>parametric design</strong> (Rhino/Grasshopper + Python) to <strong>daylighting simulations</strong> (ClimateStudio/Radiance), then validates the system through a <strong>physical prototype</strong> actuated by <strong>linear actuators</strong> and controlled via an <strong>Arduino</strong> with <strong>LDR light sensors</strong>. The result is a façade concept that offers granular control over daylight penetration while preserving openness and reducing discomfort glare.</p>
-        <p><span class="badge">Biomimicry</span> <span class="badge">Kinetic facade</span> <span class="badge">Rhino + Grasshopper</span> <span class="badge">ClimateStudio / Radiance</span> <span class="badge">Arduino + LDR</span> <span class="badge">Linear actuators</span> <span class="badge">Fabric prototyping</span></p>
       </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Biomimicry</li>
+        <li>Kinetic facade</li>
+        <li>Rhino + Grasshopper</li>
+        <li>ClimateStudio / Radiance</li>
+        <li>Arduino + LDR</li>
+        <li>Linear actuators</li>
+        <li>Fabric prototyping</li>
+      </ul>
+    </section>
 
       <section class="section">
         <h2>Project at a glance</h2>
@@ -459,19 +519,19 @@
         <div class="gallery-grid">
           <figure>
             <a href="../assets/img/crf-fig02-chameleon-eye.jpg" target="_blank" rel="noopener">
-              <img src="../assets/img/crf-fig02-chameleon-eye.jpg" alt="Chameleon eyes used as biomimetic inspiration" loading="lazy" />
+              <img src="../assets/img/crf-fig02-chameleon-eye.jpg" width="1075" height="717" alt="Chameleon eyes used as biomimetic inspiration" loading="lazy" decoding="async" />
             </a>
             <figcaption>Biomimetic reference: chameleons track targets with independently moving eyes, inspiring independent module motion across the facade.</figcaption>
           </figure>
           <figure>
             <a href="../assets/img/crf-fig03-units-open-closed.jpg" target="_blank" rel="noopener">
-              <img src="../assets/img/crf-fig03-units-open-closed.jpg" alt="CRF module shown in fully open and fully closed states" loading="lazy" />
+              <img src="../assets/img/crf-fig03-units-open-closed.jpg" width="1161" height="819" alt="CRF module shown in fully open and fully closed states" loading="lazy" decoding="async" />
             </a>
             <figcaption>Each hexagonal unit can open/close its aperture by coordinating three movable arms against a fixed frame.</figcaption>
           </figure>
           <figure>
             <a href="../assets/img/crf-fig07-3d-unit-open-closed.jpg" target="_blank" rel="noopener">
-              <img src="../assets/img/crf-fig07-3d-unit-open-closed.jpg" alt="3D model of a unit showing how the opening changes" loading="lazy" />
+              <img src="../assets/img/crf-fig07-3d-unit-open-closed.jpg" width="1347" height="957" alt="3D model of a unit showing how the opening changes" loading="lazy" decoding="async" />
             </a>
             <figcaption>Sun-path driven configuration studies that map solar angles to module states.</figcaption>
           </figure>
@@ -485,13 +545,13 @@
         <div class="gallery-grid">
           <figure>
             <a href="../assets/img/crf-fig08-mechanism.png" target="_blank" rel="noopener">
-              <img src="../assets/img/crf-fig08-mechanism.png" alt="Mechanism diagram showing how arms and fabric create the opening" loading="lazy" />
+              <img src="../assets/img/web/crf-fig08-mechanism.webp" width="1058" height="588" alt="Mechanism diagram showing how arms and fabric create the opening" loading="lazy" decoding="async" />
             </a>
             <figcaption>Mechanism study: arm movement + fabric deformation define the aperture geometry.</figcaption>
           </figure>
           <figure>
             <a href="../assets/img/crf-fig09-prototype-open-closed.png" target="_blank" rel="noopener">
-              <img src="../assets/img/crf-fig09-prototype-open-closed.png" alt="Physical prototype showing closed and open states" loading="lazy" />
+              <img src="../assets/img/web/crf-fig09-prototype-open-closed.webp" width="1378" height="765" alt="Physical prototype showing closed and open states" loading="lazy" decoding="async" />
             </a>
             <figcaption>Prototype validation: open/closed states achieved via actuator-driven arms and a tensioned textile skin.</figcaption>
           </figure>
@@ -502,16 +562,15 @@
         <h2>Video demo</h2>
         <p class="muted">If it doesn’t load, use the direct link below.</p>
 
-        <div style="position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);">
+        <div class="video-frame">
           <iframe
             src="https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/preview"
             title="Climate-Responsive Facade demo video"
-            allow="autoplay; encrypted-media"
-            style="position:absolute;inset:0;width:100%;height:100%;border:0;">
+            allow="autoplay; encrypted-media">
           </iframe>
         </div>
 
-        <p style="margin-top:10px;"><a href="https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view" target="_blank" rel="noopener">Open the video on Google Drive</a></p>
+        <p><a href="https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view" target="_blank" rel="noopener">Open the video on Google Drive</a></p>
       </section>
 
       <section class="section">
@@ -537,7 +596,7 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/CRF.png" target="_blank" rel="noopener">
-            <img src="../assets/img/CRF.png" alt="CRF one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/CRF.webp" width="4677" height="1654" alt="CRF one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -547,15 +606,15 @@
     </section>
 
 
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

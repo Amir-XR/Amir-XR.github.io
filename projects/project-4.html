@@ -7,32 +7,56 @@
 <meta name="description" content="Responsive light and kinetic system inspired by Iranian Orosi windows, blending computational design and interaction." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
+
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -41,52 +65,62 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 04 · Interactive pavilion</div>
-      <h1 class="hero-title" id="title" aria-label="OROSI">
-        <span class="letter">O</span><span class="letter">R</span><span class="letter">O</span><span class="letter">S</span><span class="letter">I</span><span class="swash letter">.</span>
-      </h1>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line">A <em>responsive light + kinetic system</em> inspired by Iranian Orosi windows.</p>
-        <p class="byline-meta">Pavilion · Computational · Interaction</p>
+      <a class="back" href="index.html">All projects</a>
+      <h1 class="hero-title" id="title">OROSI<span class="dot" aria-hidden="true">.</span></h1>
+      <div class="split">
+        <p class="hero-line">A <em>responsive light + kinetic system</em> inspired by Iranian Orosi windows.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>Pavilion</li>
+          <li>Computational</li>
+          <li>Interaction</li>
+        </ul>
       </div>
     </section>
 
-    <img class="hero-img" src="../assets/img/orosi-final-render.png" alt="Final pavilion render showing hanging RGB fabric layers creating a colored interior atmosphere" loading="lazy" />
+    <img class="hero-img" src="../assets/img/web/orosi-final-render.webp" width="1873" height="1296" alt="Final pavilion render showing hanging RGB fabric layers creating a colored interior atmosphere" fetchpriority="high" decoding="async" />
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p>
         <strong>OROSI Interactive Pavilion</strong> is a <strong>Digital Futures 2021</strong> workshop group project that translates the logic of <em>Orosi</em>—Iranian latticed windows with colorful glass—into an <strong>interactive pavilion</strong>. The system uses a modular ceiling grid, <strong>three kinetic colored layers</strong> (blue, green, red), and a field of <strong>hanging fabric modules</strong> to produce dynamic daylight effects and an engaging interior experience.
-      </p>
-      <p>
+        </p>
+        <p>
         The pavilion responds to <strong>environmental stimuli</strong> (wind direction/speed) and <strong>human stimuli</strong> (presence, proximity, movement). Panels rotate for ventilation alignment, while fabrics move up/down and color layers slide to shift the perceived atmosphere—creating a memorable, responsive space rather than a static façade.
-      </p>
-      <p><span class="badge">Digital Futures 2021</span> <span class="badge">Interactive pavilion</span> <span class="badge">Kinetic layers (RGB)</span> <span class="badge">Sensors + actuators</span> <span class="badge">Concept + software + visualization</span></p>
-    </div>
+        </p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Digital Futures 2021</li>
+        <li>Interactive pavilion</li>
+        <li>Kinetic layers (RGB)</li>
+        <li>Sensors + actuators</li>
+        <li>Concept + software + visualization</li>
+      </ul>
+    </section>
 
     <section class="section">
       <h2>Project at a glance</h2>
@@ -123,11 +157,9 @@
           title="OROSI Interactive Pavilion video"></iframe>
       </div>
 
-      <div class="card" style="margin-top:12px;">
-        <ul>
+      <ul class="links">
           <li><strong>Direct link:</strong> <a href="https://drive.google.com/file/d/1V6gu4zPW5gRHn1GVsYRYryNXuHkLlAZB/view" target="_blank" rel="noopener">Open video on Google Drive</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
     <section class="section">
       <h2>Background: Orosi as a precedent for adaptive daylight</h2>
@@ -140,13 +172,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/orosi-photo-mosque.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-photo-mosque.jpg" alt="Precedent image of colored daylight patterns in an ornate interior" loading="lazy" />
+            <img src="../assets/img/orosi-photo-mosque.jpg" width="453" height="255" alt="Precedent image of colored daylight patterns in an ornate interior" loading="lazy" decoding="async" />
           </a>
           <figcaption>Precedent: immersive colored light as a spatial medium.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/orosi-photo-light.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-photo-light.png" alt="Colored light and patterned surface reference image" loading="lazy" />
+            <img src="../assets/img/web/orosi-photo-light.webp" width="340" height="190" alt="Colored light and patterned surface reference image" loading="lazy" decoding="async" />
           </a>
           <figcaption>Reference: color projection and patterning inform the pavilion’s atmosphere goals.</figcaption>
         </figure>
@@ -163,7 +195,7 @@
 
       <figure class="figure">
         <a href="../assets/img/orosi-pavilion-axon.png" target="_blank" rel="noopener">
-          <img src="../assets/img/orosi-pavilion-axon.png" alt="Axonometric pavilion diagram showing grid structure and hanging colored fabric modules" loading="lazy" />
+          <img src="../assets/img/web/orosi-pavilion-axon.webp" width="1402" height="868" alt="Axonometric pavilion diagram showing grid structure and hanging colored fabric modules" loading="lazy" decoding="async" />
         </a>
         <figcaption>Axonometric concept: modular grid + hanging colored elements (three-layer kinetic color system).</figcaption>
       </figure>
@@ -171,13 +203,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/orosi-panel-grid.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-panel-grid.png" alt="Panel grid pattern study" loading="lazy" />
+            <img src="../assets/img/web/orosi-panel-grid.webp" width="793" height="792" alt="Panel grid pattern study" loading="lazy" decoding="async" />
           </a>
           <figcaption>Panel grid: a patterned carrier for kinetic layers and modular units.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/orosi-fabric-closeup.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-fabric-closeup.png" alt="Close-up of overlapping translucent hanging fabric layers in red, green, and blue" loading="lazy" />
+            <img src="../assets/img/web/orosi-fabric-closeup.webp" width="616" height="377" alt="Close-up of overlapping translucent hanging fabric layers in red, green, and blue" loading="lazy" decoding="async" />
           </a>
           <figcaption>Hanging fabrics: translucency + overlap produce blended atmospheres that change through motion.</figcaption>
         </figure>
@@ -195,13 +227,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/orosi-interaction-silhouettes.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-interaction-silhouettes.png" alt="Silhouette sequence showing different occupancy and movement patterns under the pavilion" loading="lazy" />
+            <img src="../assets/img/web/orosi-interaction-silhouettes.webp" width="2871" height="954" alt="Silhouette sequence showing different occupancy and movement patterns under the pavilion" loading="lazy" decoding="async" />
           </a>
           <figcaption>Storyboard silhouettes: the pavilion reacts across movement, gathering, and pause moments.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/orosi-elevation-sequence.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-elevation-sequence.png" alt="Elevation sequence showing changes in fabrics and panels as a user approaches" loading="lazy" />
+            <img src="../assets/img/web/orosi-elevation-sequence.webp" width="2933" height="1154" alt="Elevation sequence showing changes in fabrics and panels as a user approaches" loading="lazy" decoding="async" />
           </a>
           <figcaption>Elevation sequence: visible changes in fabric height and color distribution as users move.</figcaption>
         </figure>
@@ -209,7 +241,7 @@
 
       <figure class="figure">
         <a href="../assets/img/orosi-stimuli-actions.png" target="_blank" rel="noopener">
-          <img src="../assets/img/orosi-stimuli-actions.png" alt="Stimuli and actions diagram mapping wind to panel rotation and human presence to color and fabric motion" loading="lazy" />
+          <img src="../assets/img/web/orosi-stimuli-actions.webp" width="2652" height="1046" alt="Stimuli and actions diagram mapping wind to panel rotation and human presence to color and fabric motion" loading="lazy" decoding="async" />
         </a>
         <figcaption>Stimuli → actions: wind drives panel rotation; human presence/motion drives color transitions and fabric movement.</figcaption>
       </figure>
@@ -252,19 +284,19 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/orosi-sensing-pipeline.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-sensing-pipeline.png" alt="Pipeline diagram showing environmental/human metrics to sensors, programming, actuators, and performance targets" loading="lazy" />
+            <img src="../assets/img/web/orosi-sensing-pipeline.webp" width="2940" height="1155" alt="Pipeline diagram showing environmental/human metrics to sensors, programming, actuators, and performance targets" loading="lazy" decoding="async" />
           </a>
           <figcaption>Pipeline: metrics → sensors/software → actuators → performance + experiential outcomes.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/orosi-actuator-exploded.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-actuator-exploded.png" alt="Exploded diagram of the panel mechanism with linear actuator and servo motor" loading="lazy" />
+            <img src="../assets/img/web/orosi-actuator-exploded.webp" width="1193" height="979" alt="Exploded diagram of the panel mechanism with linear actuator and servo motor" loading="lazy" decoding="async" />
           </a>
           <figcaption>Exploded mechanism: layered sheets (RGB) slide via linear actuation; rotation supports ventilation behavior.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/orosi-sma-mechanism.png" target="_blank" rel="noopener">
-            <img src="../assets/img/orosi-sma-mechanism.png" alt="SMA wire mechanism sketches attached to hanging fabrics" loading="lazy" />
+            <img src="../assets/img/web/orosi-sma-mechanism.webp" width="1673" height="979" alt="SMA wire mechanism sketches attached to hanging fabrics" loading="lazy" decoding="async" />
           </a>
           <figcaption>SMA concept: contraction/extension at two attachment points moves hanging fabrics up/down.</figcaption>
         </figure>
@@ -282,7 +314,7 @@
 
       <figure class="figure">
         <a href="../assets/img/orosi-final-render.png" target="_blank" rel="noopener">
-          <img src="../assets/img/orosi-final-render.png" alt="Final render of pavilion with users inside and hanging colored fabrics" loading="lazy" />
+          <img src="../assets/img/web/orosi-final-render.webp" width="1873" height="1296" alt="Final render of pavilion with users inside and hanging colored fabrics" loading="lazy" decoding="async" />
         </a>
         <figcaption>Final concept: responsive fabrics + kinetic color layers produce a dynamic interior experience.</figcaption>
       </figure>
@@ -294,7 +326,7 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/OROSI.png" target="_blank" rel="noopener">
-            <img src="../assets/img/OROSI.png" alt="OROSI one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/OROSI.webp" width="4677" height="1654" alt="OROSI one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -304,24 +336,21 @@
 
     <section class="section">
       <h2>Links</h2>
-      <div class="card">
-        <ul>
+      <ul class="links">
           <li><a href="#video">Watch the project video</a></li>
-          <li><a href="index.html">Back to Projects</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 
 
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

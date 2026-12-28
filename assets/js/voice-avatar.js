@@ -11,7 +11,7 @@
 // path was unreliable across browsers (Firefox in particular). This boring
 // HTTP pipeline trades ~3s of extra latency for full reliability.
 
-const VOICE_AVATAR_VERSION = "2026-05-05-ios-no-webaudio";
+const VOICE_AVATAR_VERSION = "2026-12-28-design";
 console.info(
   "%c[voice-avatar] %cv" + VOICE_AVATAR_VERSION + " — HTTP pipeline, native <audio> on iOS",
   "color:#c5a3d6;font-weight:700",
@@ -115,26 +115,39 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     return out;
   }
 
-  function renderDialog() {
-    if (!history.length) {
+  // Questions a visitor can send with one click.
+  const SUGGESTED = [
+    "What kinds of AI systems does Amir build?",
+    "How does StandardScout use its sources?",
+    "What is evidence investigation?",
+  ];
+
+  // `pending` is a typed question whose answer is still on its way.
+  function renderDialog(pending) {
+    if (!history.length && !pending) {
       elChat.innerHTML = `
         <div class="voice-hint">
           <div class="voice-hint-title">Talk with Amir's AI assistant</div>
-          <div class="voice-hint-sub">Hold the mic and try one of these:</div>
+          <div class="voice-hint-sub">Hold the mic, or choose a question.</div>
           <ul class="voice-hint-list">
-            <li>“What kinds of AI systems does Amir build?”</li>
-            <li>“How does StandardScout use its sources?”</li>
-            <li>“What is evidence investigation?”</li>
+            ${SUGGESTED.map((q) => `<li><button type="button" class="voice-ask">${escapeHtml(q)}
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>`).join("")}
           </ul>
         </div>`;
+      elChat.querySelectorAll(".voice-ask").forEach((btn, i) => {
+        btn.addEventListener("click", () => askQuestion(SUGGESTED[i]));
+      });
       return;
     }
-    elChat.innerHTML = history.map((m) => {
+    const shown = pending
+      ? [...history, { role: "user", content: pending }, { role: "assistant", content: "", pending: true }]
+      : history;
+    elChat.innerHTML = shown.map((m) => {
       const isUser = m.role === "user";
       const text = m.content && m.content.trim() ? m.content : (isUser ? "(empty)" : "...");
       const body = isUser ? escapeHtml(text) : linkify(text);
       return `
-        <div class="voice-msg ${isUser ? "user" : "assistant"}">
+        <div class="voice-msg ${isUser ? "user" : "assistant"}${m.pending ? " is-pending" : ""}">
           <div class="voice-role">${isUser ? "You" : "Assistant"}</div>
           <div>${body}</div>
         </div>
@@ -475,8 +488,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     stop.disabled = true;
     stop.setAttribute("aria-label", "Stop the AI's current response");
     stop.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg><span>Stop</span>`;
-    const status = controls.querySelector("#voiceStatus");
-    if (status) controls.insertBefore(stop, status); else controls.appendChild(stop);
+    controls.appendChild(stop);
     interruptBtn = stop;
 
     stop.addEventListener("click", () => {
@@ -494,25 +506,6 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       footer.className = "voice-footer";
       footer.innerHTML = `<button type="button" class="voice-clear" id="voiceClearBtn" disabled>Clear chat</button>`;
       panel.appendChild(footer);
-    }
-
-    if (!document.getElementById("voiceWidgetStyles")) {
-      const s = document.createElement("style");
-      s.id = "voiceWidgetStyles";
-      s.textContent = `
-        .voice-interrupt{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(220,80,80,.55);background:transparent;color:rgba(220,80,80,.95);cursor:pointer;transition:opacity .15s,background .15s;white-space:nowrap;}
-        .voice-interrupt:hover:not(:disabled){background:rgba(220,80,80,.10);}
-        .voice-interrupt:disabled{opacity:.35;cursor:not-allowed;border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.4);}
-        .voice-interrupt svg{display:block;}
-        .voice-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px;}
-        .voice-clear{font:inherit;cursor:pointer;border:1px solid var(--border,rgba(255,255,255,.14));background:transparent;color:inherit;padding:4px 10px;border-radius:999px;font-size:12px;opacity:.85;}
-        .voice-clear:hover:not(:disabled){opacity:1;background:rgba(255,255,255,.05);}
-        .voice-clear:disabled{opacity:.4;cursor:not-allowed;}
-        .voice-hold.is-recording{outline:2px solid rgba(220,80,80,.85);outline-offset:2px;animation:voice-pulse 1.6s ease-in-out infinite;}
-        @keyframes voice-pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,80,80,.55);}50%{box-shadow:0 0 0 8px rgba(220,80,80,0);}}
-        @media (prefers-reduced-motion:reduce){.voice-hold.is-recording{animation:none;}}
-      `;
-      document.head.appendChild(s);
     }
 
     const clearBtn = document.getElementById("voiceClearBtn");
@@ -569,7 +562,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       elHold.style.webkitTouchCallout = "none";
 
       const updateLabel = () => {
-        label.textContent = elHold.classList.contains("is-recording") ? "Recording — release to send" : "Hold to talk";
+        label.textContent = elHold.classList.contains("is-recording") ? "Recording, release to send" : "Hold to talk";
       };
       new MutationObserver(updateLabel).observe(elHold, { attributes: true, attributeFilter: ["class"] });
     } catch {}
@@ -613,7 +606,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     recorder.start(120);  // collect chunks every 120ms
     isRecording = true;
     elHold.classList.add("is-recording");
-    setStatus("Recording — tap mic to send");
+    setStatus("Recording. Release to send.");
   }
 
   function stopRecording() {
@@ -657,37 +650,59 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     return speechFileUrl;
   }
 
+  // A spoken question goes out as a form with the recording, a suggested one
+  // as JSON with its text. The reply is handled the same way.
   async function sendToWorker(audioBlob) {
-    setStatus("Processing...");
-    if (interruptBtn) interruptBtn.disabled = false;
-
     const form = new FormData();
     form.append("audio", audioBlob, "speech.webm");
     form.append("history", JSON.stringify(history.slice(-MAX_HISTORY_MESSAGES)));
     form.append("page_context", getPageContext());
+    await askWorker({ method: "POST", body: form });
+  }
+
+  async function askQuestion(text) {
+    if (isDown || toggleBusy) return;
+    unlockAudioOnGesture();  // must run directly in the click, before any await
+    toggleBusy = true;
+    renderDialog(text);
+    elHold.focus({ preventScroll: true });  // the clicked button is gone now
+    try {
+      await askWorker({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, history: history.slice(-MAX_HISTORY_MESSAGES), page_context: getPageContext() }),
+      });
+    } finally {
+      toggleBusy = false;
+    }
+  }
+
+  async function askWorker(request) {
+    setStatus("Thinking...");
+
+    const failed = (status, ...details) => {
+      renderDialog();
+      setStatus(status);
+      if (interruptBtn) interruptBtn.disabled = true;
+      console.error(...details);
+    };
 
     let res;
     try {
-      res = await fetch(API_URL, { method: "POST", body: form });
+      res = await fetch(API_URL, request);
     } catch (err) {
-      setStatus("Network error. Tap mic to retry.");
-      if (interruptBtn) interruptBtn.disabled = true;
-      console.error("voice-chat fetch failed:", err);
+      failed("Network error. Please try again.", "voice-chat fetch failed:", err);
       return;
     }
     if (!res.ok) {
       const t = await res.text().catch(() => "");
-      setStatus("Server error. Tap mic to retry.");
-      if (interruptBtn) interruptBtn.disabled = true;
-      console.error(`voice-chat API ${res.status}:`, t);
+      failed("Server error. Please try again.", `voice-chat API ${res.status}:`, t);
       return;
     }
 
     let data;
     try { data = await res.json(); } catch (e) {
-      setStatus("Bad response. Tap mic to retry.");
-      if (interruptBtn) interruptBtn.disabled = true;
-      console.error("voice-chat JSON parse failed:", e);
+      failed("Bad response. Please try again.", "voice-chat JSON parse failed:", e);
       return;
     }
 
@@ -700,6 +715,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     renderDialog();
 
     if (assistantText) {
+      if (interruptBtn) interruptBtn.disabled = false;
       let speechUrl = "";
       try {
         speechUrl = await getSpeechUrl(assistantText);

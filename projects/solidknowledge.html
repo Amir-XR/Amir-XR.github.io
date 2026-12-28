@@ -7,34 +7,56 @@
 <meta name="description" content="SolidKnowledge turns a changing CAD archive into traceable engineering knowledge, helping designers discover previous work through everyday language." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-05-05-swup" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<div class="cursor" aria-hidden="true"></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -43,26 +65,20 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <style>
     /* SolidKnowledge article: inline SVG figures inside the site's figure surfaces */
-    .sk-fig a svg, .hero-img svg { display:block; width:100%; height:auto; }
-    .sk-fig a svg { padding:8px; box-sizing:border-box; transition: transform 700ms cubic-bezier(.16,1,.3,1); }
-    .sk-fig a:hover svg, .sk-fig a:focus-visible svg { transform: scale(1.03); }
-    .hero-img svg { padding:10px; box-sizing:border-box; }
+    .sk-fig a svg { display:block; width:100%; height:auto; }
+    .sk-fig a svg { padding:14px; box-sizing:border-box; }
     .sk-title-row { display:flex; align-items:center; gap:clamp(10px, 1.7vw, 20px); container-type:inline-size; }
-    .sk-title-row .hero-title { font-size:clamp(30px, 12cqw, 100px); white-space:nowrap; }
+    .sk-title-row .hero-title { font-size:clamp(28px, 10.7cqw, 100px); white-space:nowrap; }
     .sk-di-badge { display:grid; place-items:center; width:clamp(30px, 8cqw, 64px); aspect-ratio:1; flex-shrink:0; background:#ed1c24; color:#fff; font-family:Arial, Helvetica, sans-serif; font-size:clamp(22px, 5.6cqw, 46px); font-weight:800; line-height:1; letter-spacing:-.04em; }
-    .frame .statbar { margin: 18px 0 22px; }
-    .frame > .chapter { font-size: 13px; letter-spacing: .2em; margin: 88px 0 20px; }
-    .frame > .chapter .glyph { font-size: 22px; }
-    .frame > .chapter + section.section { margin-top: 0; }
-    .frame > .chapter + section.section > h2::before { display:none; }
     .sk-search-preview { margin: 28px 0 0; }
     .sk-search-preview .video-frame { margin: 0; }
     .sk-search-preview figcaption a { display:inline; position:static; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; transform:none; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
@@ -72,32 +88,35 @@
 
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 07 · LLM × CAD</div>
+      <a class="back" href="index.html">All projects</a>
       <div class="sk-title-row">
-        <span class="sk-di-badge" aria-label="Dimensional Innovations">DI</span>
-        <h1 class="hero-title" id="title" aria-label="SolidKnowledge">
-          <span class="letter">S</span><span class="letter">o</span><span class="letter">l</span><span class="letter">i</span><span class="letter">d</span><span class="letter">K</span><span class="letter">n</span><span class="letter">o</span><span class="letter">w</span><span class="letter">l</span><span class="letter">e</span><span class="letter">d</span><span class="letter">g</span><span class="letter">e</span><span class="swash letter">.</span>
-        </h1>
+        <span class="sk-di-badge" role="img" aria-label="Dimensional Innovations">DI</span>
+        <h1 class="hero-title" id="title">SolidKnowledge<span class="dot" aria-hidden="true">.</span></h1>
       </div>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line">A <em>living design memory</em> for twenty years of CAD.</p>
-        <p class="byline-meta">CAD archive · Knowledge graph · Semantic search · 2026</p>
+      <div class="split">
+        <p class="hero-line">A <em>living design memory</em> for twenty years of CAD.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>CAD archive</li>
+          <li>Knowledge graph</li>
+          <li>Semantic search</li>
+          <li>2026</li>
+        </ul>
       </div>
     </section>
 
@@ -165,18 +184,19 @@
       </svg>
     </div>
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p><strong>SolidKnowledge</strong> turns a CAD archive from files we store into engineering knowledge we can actually use. I developed the prototype during my internship in the Innovation Lab at Dimensional Innovations, where twenty years of SolidWorks projects sat on a network drive with no memory of what they contained.</p>
-      <p>This page follows how we made previous engineering discoverable through evidence, search, and continuing care. A short clip of the search opens it, and a full recording of the prototype closes it.</p>
-      <p>
-        <span class="badge">CAD knowledge graph</span>
-        <span class="badge">Evidence-first ingestion</span>
-        <span class="badge">Semantic search</span>
-        <span class="badge">Supervisor agent</span>
-        <span class="badge">Human-in-the-loop</span>
-      </p>
-    </div>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p><strong>SolidKnowledge</strong> turns a CAD archive from files we store into engineering knowledge we can actually use. I developed the prototype during my internship in the Innovation Lab at Dimensional Innovations, where twenty years of SolidWorks projects sat on a network drive with no memory of what they contained.</p>
+        <p>This page follows how we made previous engineering discoverable through evidence, search, and continuing care. A short clip of the search opens it, and a full recording of the prototype closes it.</p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>CAD knowledge graph</li>
+        <li>Evidence-first ingestion</li>
+        <li>Semantic search</li>
+        <li>Supervisor agent</li>
+        <li>Human-in-the-loop</li>
+      </ul>
+    </section>
 
     <figure class="figure sk-search-preview" id="search-preview">
       <div class="video-frame">
@@ -189,7 +209,7 @@
       <figcaption>The end-user search experience of SolidKnowledge. <a href="#using-the-memory">Section 04</a> explains what happens behind it, and you can <a href="#video">watch the full video</a> at the end.</figcaption>
     </figure>
 
-    <div class="chapter"><span>01 — The question</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">01</span><span>The question</span></div>
 
     <section class="section">
       <h2>Have we built this before?</h2>
@@ -266,7 +286,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>02 — The memory problem</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">02</span><span>The memory problem</span></div>
 
     <section class="section">
       <h2>Twenty years, stored as files</h2>
@@ -331,7 +351,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>03 — Building the memory</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">03</span><span>Building the memory</span></div>
 
     <section class="section">
       <h2>What if the archive could explain itself?</h2>
@@ -441,9 +461,9 @@
       </figure>
     </section>
 
-    <section class="pullquote reveal">
+    <section class="pullquote">
       <p>Evidence first. Interpretation second.</p>
-      <div class="attr">— The rule behind ingestion</div>
+      <div class="attr">The rule behind ingestion</div>
     </section>
 
     <section class="section">
@@ -839,7 +859,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>04 — Using the memory</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">04</span><span>Using the memory</span></div>
 
     <section class="section" id="using-the-memory">
       <h2>Search what it is, not what it was named</h2>
@@ -847,7 +867,7 @@
       <p>In this example, the answer is yes: a fascia from a 2016 stadium job appears with its knowledge card, including AL 5052 aluminum and powder coat. The match explanation helps the designer judge its relevance before one click reveals the source file. That makes earlier work available for examination, but its usefulness depends on the card still describing the source accurately.</p>
       <figure class="figure sk-fig">
         <a href="../assets/img/solidknowledge/sk-F10-results.svg" target="_blank" rel="noopener" aria-label="Open full size: The answer includes enough context to judge before opening CAD.">
-          <svg aria-label="Ranked results beside a fascia preview, knowledge card, match explanation, and source reveal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="skF10-title" style="font-family:var(--serif,'Newsreader',Georgia,serif)">
+          <svg aria-label="Ranked results beside a fascia preview, knowledge card, match explanation, and source " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="skF10-title" style="font-family:var(--serif,'Newsreader',Georgia,serif)">
             <title id="skF10-title">A /find results panel: the query "Curved fabricated assembly with concealed support" returns three ranked matches from past projects, with a preview of the top match showing project, material, why it matched, and a link back to the original file.</title>
 
             <rect x="8" y="8" width="704" height="314" rx="12" style="fill:var(--paper-2,#12131a);stroke:var(--rule-bold,rgba(243,238,227,0.42));stroke-width:1"/>
@@ -917,7 +937,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>05 — Keeping it true</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">05</span><span>Keeping it true</span></div>
 
     <section class="section">
       <h2>But the archive never stops changing</h2>
@@ -1094,12 +1114,12 @@
       </figure>
     </section>
 
-    <section class="pullquote reveal">
+    <section class="pullquote">
       <p>The workers build the memory. The Supervisor keeps it true.</p>
-      <div class="attr">— The division of responsibility</div>
+      <div class="attr">The division of responsibility</div>
     </section>
 
-    <div class="chapter"><span>06 — A memory the organization can use</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">06</span><span>A memory the organization can use</span></div>
 
     <section class="section">
       <h2>From CAD archive to living design memory</h2>
@@ -1230,11 +1250,9 @@
           title="SolidKnowledge demo video"></iframe>
       </div>
 
-      <div class="card" style="margin-top:12px;">
-        <ul>
+      <ul class="links">
           <li><strong>Direct link:</strong> <a href="https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view" target="_blank" rel="noopener">Open video on Google Drive</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 
     <section class="section">
@@ -1285,23 +1303,20 @@
 
     <section class="section">
       <h2>Links</h2>
-      <div class="card">
-        <ul>
-          <li><a href="index.html">Back to Projects</a></li>
+      <ul class="links">
           <li><a href="https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view" target="_blank" rel="noopener">Demo video (Google Drive)</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

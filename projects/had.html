@@ -7,34 +7,56 @@
 <meta name="description" content="HAD is a conversational design partner: the model interprets design intent and computational tools decide how to act." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-05-05-swup" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<div class="cursor" aria-hidden="true"></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -43,27 +65,21 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <style>
     /* HAD article: inline SVG figures inside the site's figure surfaces */
-    .had-fig a svg, .hero-img svg { display:block; width:100%; height:auto; }
-    .had-fig a svg { padding:8px; box-sizing:border-box; transition: transform 700ms cubic-bezier(.16,1,.3,1); }
-    .had-fig a:hover svg, .had-fig a:focus-visible svg { transform: scale(1.03); }
-    .hero-img svg { padding:10px; box-sizing:border-box; }
-    .frame .statbar { margin: 18px 0 22px; }
-    .frame > .chapter { font-size: 13px; letter-spacing: .2em; margin: 88px 0 20px; }
-    .frame > .chapter .glyph { font-size: 22px; }
-    .frame > .chapter + section.section { margin-top: 0; }
-    .frame > .chapter + section.section > h2::before { display:none; }
+    .had-fig a svg { display:block; width:100%; height:auto; }
+    .had-fig a svg { padding:14px; box-sizing:border-box; }
     .had-capture { scroll-margin-top:100px; }
     /* Five photographic evidence groups; inherit the site's figure frame and matte. */
     .had-capture .had-capture-cell { min-width:0; }
-    .had-capture .had-capture-cell a { padding:10px; }
+    .had-capture .had-capture-cell a { padding:0; }
     .had-capture-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
     .had-capture-triptych { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"plan fly" "plan walk"; gap:14px 18px; }
     .had-capture-triptych .had-capture-cell:nth-child(1) { grid-area:plan; display:flex; flex-direction:column; }
@@ -71,30 +87,30 @@
     .had-capture-triptych .had-capture-cell:nth-child(3) { grid-area:walk; }
     .had-capture-triptych .had-capture-cell:nth-child(1) a { flex:1; min-height:0; }
     .had-capture-triptych .had-capture-cell:nth-child(1) a img { height:100%; object-fit:contain; }
-    .had-capture-label { display:block; margin:0 0 8px; color:var(--ash); font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+    .had-capture-label { display:block; margin:0 0 8px; color:var(--ash); font-family:var(--mono); font-size:13px; }
     .had-capture-inspector { display:grid; grid-template-columns:minmax(0,296px) minmax(0,1fr); gap:24px; align-items:center; }
     .had-capture-inspector figcaption { margin:0; }
     /* Prepared walkthrough: a scroll-snap strip, one frame at a time, no autoplay. */
-    .had-walk { margin:26px 0 6px; padding:0; border:1px solid var(--rule); border-radius:14px; background:var(--paper-2); overflow:hidden; }
-    .had-walk-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid var(--rule); }
-    .had-walk-act { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ash); }
+    .had-walk { margin:32px 0 0; padding:0; background:var(--paper-2); overflow:hidden; }
+    .had-walk-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 22px; border-bottom:1px solid var(--rule); }
+    .had-walk-act { font-family:var(--mono); font-size:14px; color:var(--ink-2); }
     .had-walk-nav { display:flex; align-items:center; gap:10px; }
-    .had-walk-btn { appearance:none; border:1px solid var(--rule-bold); background:var(--paper-3); color:var(--ink); border-radius:999px; width:36px; height:36px; font:16px/1 var(--mono); cursor:pointer; transition:border-color var(--ease), color var(--ease), box-shadow var(--ease); }
-    .had-walk-btn:hover, .had-walk-btn:focus-visible { border-color:var(--accent); color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
-    .had-walk-counter { font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--ash); min-width:6ch; text-align:center; white-space:nowrap; }
+    .had-walk-btn { appearance:none; border:1px solid var(--rule-bold); background:var(--paper-3); color:var(--ink); border-radius:999px; width:44px; height:44px; font:18px/1 var(--mono); cursor:pointer; transition:border-color var(--ease), color var(--ease); }
+    .had-walk-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .had-walk-counter { font-family:var(--mono); font-size:14px; color:var(--ink-2); min-width:7ch; text-align:center; white-space:nowrap; }
     #had-walkthrough .had-walk-track { list-style:none; margin:0; padding:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
     #had-walkthrough .had-walk-slide { margin:0; padding:0; list-style:none; }
     .had-walk-track::-webkit-scrollbar { display:none; }
     .had-walk-track:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
     .had-walk-slide { flex:0 0 100%; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
-    .had-walk-img { display:block; margin:14px 14px 0; border:1px solid var(--rule); border-radius:10px; background:var(--paper-3); overflow:hidden; }
+    .had-walk-img { display:block; margin:22px 22px 0; overflow:hidden; }
     .had-walk-img img { display:block; width:100%; height:auto; max-height:min(64vh, 560px); object-fit:contain; }
-    .had-walk-cap { padding:14px 18px 18px; }
-    .had-walk-title { margin:0 0 6px; font-family:var(--display); font-size:19px; font-weight:500; letter-spacing:-.005em; color:var(--ink); }
-    .had-walk-n { font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--accent-deep); margin-right:10px; vertical-align:2px; }
-    .had-walk-text { margin:0 0 8px; font-size:15.5px; line-height:1.55; color:var(--ink-2); }
-    .had-walk-script { margin:0; font-family:var(--italic); font-size:16px; line-height:1.5; color:var(--ash); }
-    .had-walk-script b { display:inline-block; min-width:3.2em; font:600 10.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-deep); margin-right:8px; vertical-align:1px; }
+    .had-walk-cap { padding:20px 22px 24px; }
+    .had-walk-title { margin:0 0 6px; font-family:var(--display); font-size:23px; font-weight:600; line-height:1.25; letter-spacing:-.01em; color:var(--ink); }
+    .had-walk-n { font-family:var(--mono); font-size:14px; font-weight:400; letter-spacing:0; color:var(--accent); margin-right:12px; vertical-align:2px; }
+    .had-walk-text { margin:0 0 12px; max-width:var(--measure); font-size:18px; line-height:1.5; color:var(--ink-2); }
+    .had-walk-script { margin:0; max-width:var(--measure); font-size:18px; line-height:1.5; color:var(--ink); }
+    .had-walk-script b { display:inline-block; min-width:4ch; font:400 14px/1 var(--mono); color:var(--accent); margin-right:12px; }
     @media (max-width:640px) {
       .had-capture-pair { grid-template-columns:1fr; }
       .had-capture-triptych { grid-template-columns:1fr; grid-template-areas:"plan" "fly" "walk"; }
@@ -102,38 +118,41 @@
       .had-capture-triptych .had-capture-cell:nth-child(1) a img { height:auto; }
       .had-capture-inspector { grid-template-columns:1fr; }
       .had-capture-inspector .had-capture-cell { max-width:296px; margin:auto; }
-      .had-walk-head { padding:10px 12px; }
-      .had-walk-img { margin:10px 10px 0; }
+      .had-walk-head { padding:10px 14px; }
+      .had-walk-img { margin:14px 14px 0; }
       .had-walk-img img { max-height:70vh; }
-      .had-walk-cap { padding:12px 14px 14px; }
+      .had-walk-cap { padding:16px 14px 20px; }
     }
   </style>
 
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 08 · Human–AI design</div>
-      <h1 class="hero-title" id="title" aria-label="HAD">
-        <span class="letter">H</span><span class="letter">A</span><span class="letter">D</span><span class="swash letter">.</span>
-      </h1>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line"><em>Human–AI Design</em>: designing in conversation with an AI that can act on the plan.</p>
-        <p class="byline-meta">Conversational design · Typed intent · Deterministic solvers · 2025</p>
+      <a class="back" href="index.html">All projects</a>
+      <h1 class="hero-title" id="title">HAD<span class="dot" aria-hidden="true">.</span></h1>
+      <div class="split">
+        <p class="hero-line"><em>Human–AI Design</em>: designing in conversation with an AI that can act on the plan.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>Conversational design</li>
+          <li>Typed intent</li>
+          <li>Deterministic solvers</li>
+          <li>2025</li>
+        </ul>
       </div>
     </section>
 
@@ -295,21 +314,22 @@
       </svg>
     </div>
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p><strong>Human–AI Design (HAD)</strong> is a prototype for designing in conversation with an AI. You sketch; the assistant sees your plan, asks what you are designing, talks it through with you, and can act on it. Like the assistant in an operating room who hands the surgeon the right instrument, it can switch you to the tool you need, hand you a part to place, or act itself: place, move, rotate, or swap things, and explain why, in words you can check and undo. I developed it to explore how people and AI can design together when models interpret and computational tools decide.</p>
-      <p>One design model serves every surface: a 2D drawing canvas, a 3D view you can walk or fly through on screen, and a VR walkthrough on a headset. This page follows one request through that collaboration: how the plan becomes something a model can understand, how intent becomes a form its tools can act on, and how the person stays the author. Placing a bed is the worked example; the subject is the hand-off.</p>
-      <p>
-        <span class="badge">Human–AI design process</span>
-        <span class="badge">Conversational assistant</span>
-        <span class="badge">Structured scene context</span>
-        <span class="badge">Typed intent</span>
-        <span class="badge">Deterministic placement</span>
-        <span class="badge">2D · 3D walk &amp; fly · VR</span>
-      </p>
-    </div>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p><strong>Human–AI Design (HAD)</strong> is a prototype for designing in conversation with an AI. You sketch; the assistant sees your plan, asks what you are designing, talks it through with you, and can act on it. Like the assistant in an operating room who hands the surgeon the right instrument, it can switch you to the tool you need, hand you a part to place, or act itself: place, move, rotate, or swap things, and explain why, in words you can check and undo. I developed it to explore how people and AI can design together when models interpret and computational tools decide.</p>
+        <p>One design model serves every surface: a 2D drawing canvas, a 3D view you can walk or fly through on screen, and a VR walkthrough on a headset. This page follows one request through that collaboration: how the plan becomes something a model can understand, how intent becomes a form its tools can act on, and how the person stays the author. Placing a bed is the worked example; the subject is the hand-off.</p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Human–AI design process</li>
+        <li>Conversational assistant</li>
+        <li>Structured scene context</li>
+        <li>Typed intent</li>
+        <li>Deterministic placement</li>
+        <li>2D · 3D walk &amp; fly · VR</li>
+      </ul>
+    </section>
 
-    <div class="chapter"><span>01 — Two experiments</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">01</span><span>Two experiments</span></div>
 
     <section class="section">
       <h2>Can you just put the bed in the bedroom?</h2>
@@ -479,12 +499,12 @@
       </figure>
     </section>
 
-    <section class="pullquote reveal">
+    <section class="pullquote">
       <p>The model was doing its job. The tool was the bug.</p>
-      <div class="attr">— The decision behind HAD</div>
+      <div class="attr">The decision behind HAD</div>
     </section>
 
-    <div class="chapter"><span>02 — Building the hand-off</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">02</span><span>Building the hand-off</span></div>
 
     <section class="section">
       <h2>Walls become rooms</h2>
@@ -883,7 +903,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>03 — Using it</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">03</span><span>Using it</span></div>
 
     <section class="section">
       <h2>Say it, see it, undo it</h2>
@@ -1182,7 +1202,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>04 — One model, three surfaces</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">04</span><span>One model, three surfaces</span></div>
 
     <section class="section">
       <h2>The same plan, walked</h2>
@@ -1327,7 +1347,7 @@
       </figure>
     </section>
 
-    <div class="chapter"><span>05 — Keeping it honest</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">05</span><span>Keeping it honest</span></div>
 
     <section class="section">
       <h2>Not every edit takes the same road</h2>
@@ -1532,12 +1552,12 @@
       </figure>
     </section>
 
-    <section class="pullquote reveal">
+    <section class="pullquote">
       <p>Checked against what is implemented, not promised against everything.</p>
-      <div class="attr">— The rule behind the claims</div>
+      <div class="attr">The rule behind the claims</div>
     </section>
 
-    <div class="chapter"><span>06 — What it adds up to</span><span class="glyph">✦</span></div>
+    <div class="chapter"><span class="n">06</span><span>What it adds up to</span></div>
 
     <section class="section">
       <h2>Structured design information, connected to AI operations</h2>
@@ -1700,24 +1720,15 @@
       </div>
     </section>
 
-    <section class="section">
-      <h2>Links</h2>
-      <div class="card">
-        <ul>
-          <li><a href="index.html">Back to Projects</a></li>
-        </ul>
-      </div>
-    </section>
-
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

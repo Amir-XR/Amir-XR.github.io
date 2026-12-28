@@ -40,7 +40,6 @@
     const themeBtn = document.querySelector('[data-theme-toggle]');
     if (themeBtn){
       const next = themes[(themes.indexOf(t) + 1) % themes.length];
-      themeBtn.setAttribute('aria-label', `Switch to ${next} mode`);
       const lbl = themeBtn.querySelector('[data-theme-label]');
       if (lbl) lbl.textContent = next === 'dark' ? 'Go dark' : 'Go light';
     }
@@ -57,10 +56,15 @@
   function openBay(){
     document.body.classList.add('bay-open');
     if (fab) fab.setAttribute('aria-expanded', 'true');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
   function closeBay(){
+    if (!document.body.classList.contains('bay-open')) return;
     document.body.classList.remove('bay-open');
-    if (fab) fab.setAttribute('aria-expanded', 'false');
+    if (fab){
+      fab.setAttribute('aria-expanded', 'false');
+      fab.focus({ preventScroll: true });
+    }
   }
   if (fab) fab.addEventListener('click', openBay);
   if (closeBtn) closeBtn.addEventListener('click', closeBay);
@@ -100,24 +104,26 @@
     // Sync the new button's label with the active theme.
     applyTheme(root.getAttribute('data-theme') || 'dark');
 
-    // Mark current nav link.
-    // Compare full normalized pathnames, not just the last segment —
-    // otherwise "/index.html" and "/projects/index.html" both end in
-    // "index.html" and both get marked current on the home page.
-    const normalize = (p) => {
-      p = p.replace(/\/+$/, '');
-      if (!p || p === '') return '/index.html';
-      if (!/\.[a-z]+$/i.test(p)) return p + '/index.html';
-      return p;
-    };
-    const here = normalize(location.pathname);
-    document.querySelectorAll('.masthead a').forEach(a => {
+    // Mark the current menu link. The live site serves /publications and
+    // /projects/, the local preview /publications.html and
+    // /projects/index.html: compare them without the ending. Pages below
+    // /projects/ belong to Projects.
+    const plain = p => p.replace(/\.html$/i, '').replace(/\/index$/i, '').replace(/\/+$/, '') || '/';
+    const here = plain(location.pathname);
+    document.querySelectorAll('.menu a').forEach(a => {
       a.removeAttribute('aria-current');
-      if (!a.href) return;
-      try {
-        const linkPath = normalize(new URL(a.href).pathname);
-        if (linkPath === here) a.setAttribute('aria-current', 'page');
-      } catch {}
+      const there = plain(new URL(a.href).pathname);
+      if (there === here) a.setAttribute('aria-current', 'page');
+      else if (there !== '/' && here.startsWith(there + '/')) a.setAttribute('aria-current', 'true');
+    });
+
+    // Email: the address is written as [at] / [dot] on the page and only put
+    // together when the button is pressed.
+    document.querySelectorAll('[data-mail]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [name, host, end] = btn.dataset.mail.split('|');
+        location.href = 'mailto:' + name + '@' + host + '.' + end;
+      });
     });
 
     // model-viewer a11y (covers any future inline embeds inside content)
@@ -125,18 +131,6 @@
       if (!mv.hasAttribute('alt')) mv.setAttribute('alt', "Animated 3D avatar of Amir Goli");
       if (!mv.hasAttribute('aria-label')) mv.setAttribute('aria-label', "3D avatar of Amir Goli");
     });
-
-    // Reveal-on-scroll. Scope to `<main>` so we don't re-observe bay
-    // elements, and skip anything already revealed.
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting){
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.10, rootMargin: '0px 0px -6% 0px' });
-    document.querySelectorAll('main .reveal:not(.is-in), main .stagger:not(.is-in)').forEach(el => io.observe(el));
 
     // Publication filtering (only on publications.html)
     const pubList = document.getElementById('pubList');
@@ -157,6 +151,10 @@
                   && (state.year === 'all' || it.dataset.year === state.year);
           it.hidden = !ok;
           if (ok) visible++;
+        });
+        // A year without a visible entry hides its heading too.
+        pubList.querySelectorAll('.pub-year').forEach(group => {
+          group.hidden = !group.querySelector('.pub-item:not([hidden])');
         });
         if (empty) empty.hidden = visible !== 0;
       }

@@ -7,32 +7,56 @@
 <meta name="description" content="Parametric workflow combining BESO topology optimization with high-rise structural system design under wind and gravity loading scenarios." />
 <link rel="icon" href="../assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
+
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="../assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="../assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -41,47 +65,58 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="../index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a href="../publications.html">Publications</a>
-        <a href="index.html" aria-current="page">Projects</a>
+        <a href="index.html" aria-current="true">Projects</a>
         <a href="../activities.html">Activities</a>
         <a href="../contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
-
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Project · 03 · Computational structures</div>
-      <h1 class="hero-title" id="title" aria-label="BESOLOGY">
-        <span class="letter">B</span><span class="letter">E</span><span class="letter">S</span><span class="letter">O</span><span class="letter">L</span><span class="letter">O</span><span class="letter">G</span><span class="letter">Y</span><span class="swash letter">.</span>
-      </h1>
-      <div class="hero-byline">
-        <span class="byline-rule" aria-hidden="true"></span>
-        <p class="byline-line"><em>Parametric topology optimization</em> of high-rise structural systems.</p>
-        <p class="byline-meta">Topology · Parametric · Structures · 2021</p>
+      <a class="back" href="index.html">All projects</a>
+      <h1 class="hero-title" id="title">BESOLOGY<span class="dot" aria-hidden="true">.</span></h1>
+      <div class="split">
+        <p class="hero-line"><em>Parametric topology optimization</em> of high-rise structural systems.</p>
+        <ul class="meta" aria-label="Topics and year">
+          <li>Topology</li>
+          <li>Parametric</li>
+          <li>Structures</li>
+          <li>2021</li>
+        </ul>
       </div>
     </section>
 
-    <img class="hero-img" src="../assets/img/besology-hero-montage.png" alt="Montage of the BESOLOGY workflow, structural optimization results, and final tower concept" loading="lazy" />
+    <img class="hero-img" src="../assets/img/web/besology-hero-montage.webp" width="1178" height="388" alt="Montage of the BESOLOGY workflow, structural optimization results, and final tower concept" fetchpriority="high" decoding="async" />
 
-    <div class="callout">
-      <p class="kicker">Summary</p>
-      <p><strong>BESOLOGY</strong> is my 2020 master’s dissertation project that integrates <em>parametric design</em> with <em>BESO topology optimization</em> to generate efficient and expressive exterior bracing systems for tall buildings. The workflow couples load generation (wind + gravity), finite element analysis, and iterative add/remove logic to explore structural forms that are both lightweight and architecturally legible.</p>
-      <p><span class="badge">Rhino + Grasshopper</span> <span class="badge">BESO (Ameba)</span> <span class="badge">WS-Snake wind tool</span> <span class="badge">Finite element analysis</span> <span class="badge">High-rise lateral system</span></p>
-    </div>
+    <section class="summary split" aria-label="Summary">
+      <div>
+        <p><strong>BESOLOGY</strong> is my 2020 master’s dissertation project that integrates <em>parametric design</em> with <em>BESO topology optimization</em> to generate efficient and expressive exterior bracing systems for tall buildings. The workflow couples load generation (wind + gravity), finite element analysis, and iterative add/remove logic to explore structural forms that are both lightweight and architecturally legible.</p>
+      </div>
+      <ul class="meta" aria-label="Tools and keywords">
+        <li>Rhino + Grasshopper</li>
+        <li>BESO (Ameba)</li>
+        <li>WS-Snake wind tool</li>
+        <li>Finite element analysis</li>
+        <li>High-rise lateral system</li>
+      </ul>
+    </section>
 
     <section class="section">
       <h2>Project at a glance</h2>
@@ -118,7 +153,7 @@
 
       <figure class="figure">
         <a href="../assets/img/besology-workflow.png" target="_blank" rel="noopener">
-          <img src="../assets/img/besology-workflow.png" alt="Workflow diagram showing the integration of Grasshopper and Ameba for modeling, loading, analysis, design modification, and convergence" loading="lazy" />
+          <img src="../assets/img/web/besology-workflow.webp" width="1097" height="371" alt="Workflow diagram showing the integration of Grasshopper and Ameba for modeling, loading, analysis, design modification, and convergence" loading="lazy" decoding="async" />
         </a>
         <figcaption>High-level workflow: model the design domain, generate wind + gravity loads, run FE analysis, apply BESO add/remove steps, and iterate to convergence.</figcaption>
       </figure>
@@ -177,13 +212,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/besology-ws-snake-components.png" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-ws-snake-components.png" alt="Grasshopper definition blocks for WS-Snake wind tool" loading="lazy" />
+            <img src="../assets/img/web/besology-ws-snake-components.webp" width="742" height="661" alt="Grasshopper definition blocks for WS-Snake wind tool" loading="lazy" decoding="async" />
           </a>
           <figcaption>WS-Snake definition: inputs for exposure, velocity, and building orientation feed a pressure output.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/besology-ws-snake-problems.png" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-ws-snake-problems.png" alt="2D and 3D high-rise building optimization problems and resulting bracing patterns" loading="lazy" />
+            <img src="../assets/img/web/besology-ws-snake-problems.webp" width="1107" height="989" alt="2D and 3D high-rise building optimization problems and resulting bracing patterns" loading="lazy" decoding="async" />
           </a>
           <figcaption>2D and 3D high-rise problem setups and example optimized patterns.</figcaption>
         </figure>
@@ -215,7 +250,7 @@
 
       <figure class="figure">
         <a href="../assets/img/besology-diagrid-precedents.jpeg" target="_blank" rel="noopener">
-          <img src="../assets/img/besology-diagrid-precedents.jpeg" alt="Reference images of diagrid and exoskeleton high-rise buildings" loading="lazy" />
+          <img src="../assets/img/besology-diagrid-precedents.jpeg" width="1766" height="969" alt="Reference images of diagrid and exoskeleton high-rise buildings" loading="lazy" decoding="async" />
         </a>
         <figcaption>Precedent inspiration: diagrid and exoskeleton typologies motivate an exterior structural system that is both efficient and visually legible.</figcaption>
       </figure>
@@ -232,14 +267,14 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/besology-results-d.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-results-d.jpg" alt="Topology optimization results for a high-rise bracing case" loading="lazy" />
+            <img src="../assets/img/besology-results-d.jpg" width="2262" height="1900" alt="Topology optimization results for a high-rise bracing case" loading="lazy" decoding="async" />
           </a>
           <figcaption>Optimized bracing pattern example.</figcaption>
         </figure>
 
         <figure>
           <a href="../assets/img/besology-results-f.jpg" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-results-f.jpg" alt="Topology optimization results for a high-rise bracing case" loading="lazy" />
+            <img src="../assets/img/besology-results-f.jpg" width="2134" height="1798" alt="Topology optimization results for a high-rise bracing case" loading="lazy" decoding="async" />
           </a>
           <figcaption>Optimized bracing pattern example.</figcaption>
         </figure>		
@@ -247,7 +282,7 @@
 
       <figure class="figure">
         <a href="../assets/img/besology-tower-render.png" target="_blank" rel="noopener">
-          <img src="../assets/img/besology-tower-render.png" alt="Final conceptual tower render with optimized exoskeleton pattern" loading="lazy" />
+          <img src="../assets/img/web/besology-tower-render.webp" width="1147" height="1227" alt="Final conceptual tower render with optimized exoskeleton pattern" loading="lazy" decoding="async" />
         </a>
         <figcaption>Concept render: translating an optimized exterior system into an architectural high-rise proposal.</figcaption>
       </figure>
@@ -260,13 +295,13 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/besology-formfinding-drag.png" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-formfinding-drag.png" alt="Series of tower forms with a line plot suggesting relative drag trends" loading="lazy" />
+            <img src="../assets/img/web/besology-formfinding-drag.webp" width="1280" height="720" alt="Series of tower forms with a line plot suggesting relative drag trends" loading="lazy" decoding="async" />
           </a>
           <figcaption>Form-finding: comparing alternative tower silhouettes and their relative aerodynamic behavior.</figcaption>
         </figure>
         <figure>
           <a href="../assets/img/besology-formfinding-render.png" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-formfinding-render.png" alt="Conceptual render of a tower form used in the aerodynamic exploration" loading="lazy" />
+            <img src="../assets/img/web/besology-formfinding-render.webp" width="2483" height="1649" alt="Conceptual render of a tower form used in the aerodynamic exploration" loading="lazy" decoding="async" />
           </a>
           <figcaption>Visualization of one of the explored forms.</figcaption>
         </figure>
@@ -288,7 +323,7 @@
       <div class="gallery-grid">
         <figure>
           <a href="../assets/img/besology-composite-page1.png" target="_blank" rel="noopener">
-            <img src="../assets/img/besology-composite-page1.png" alt="BESOLOGY one-page project composite with abstract, render, and workflow diagram" loading="lazy" />
+            <img src="../assets/img/web/besology-composite-page1.webp" width="4677" height="1654" alt="BESOLOGY one-page project composite with abstract, render, and workflow diagram" loading="lazy" decoding="async" />
           </a>
           <figcaption>Tip: open the full-size version to read the diagrams and captions.</figcaption>
         </figure>
@@ -298,24 +333,21 @@
 
     <section class="section">
       <h2>Links</h2>
-      <div class="card">
-        <ul>
+      <ul class="links">
           <li><a href="https://doi.org/10.1061/(ASCE)AE.1943-5568.0000511" target="_blank" rel="noopener">Related journal article (DOI)</a></li>
-          <li><a href="index.html">Back to Projects</a></li>
-        </ul>
-      </div>
+      </ul>
     </section>
 
 
-    <footer class="colophon reveal">
-      <div class="center">— amirgoli.com —</div>
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="../assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="../assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="../assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

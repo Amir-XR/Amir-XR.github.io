@@ -7,32 +7,56 @@
 <meta name="description" content="Connect with Amir Goli about applied AI, engineering knowledge systems, and tools for complex technical information." />
 <link rel="icon" href="assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
-  <div class="bay-head"><span class="name">The Interlocutor</span><span class="live">Live</span></div>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="bay-head">
+    <span class="name">The Interlocutor</span>
+    <span class="role">AI assistant</span>
+  </div>
+
   <div class="voice-widget">
     <div class="voice-avatar-wrap">
-      <model-viewer id="avatarIdle" src="assets/avatar/model_Idle.glb" camera-controls disable-pan
-        camera-target="0m 1.45m 0m" camera-orbit="-23deg 75deg 2.05m"
-        min-camera-orbit="-23deg 75deg 1.9m" max-camera-orbit="-23deg 75deg 2.2m"
-        autoplay exposure="1" shadow-intensity="0"></model-viewer>
+      <model-viewer
+        id="avatarIdle"
+        src="assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
+        camera-controls
+        disable-pan
+        interaction-prompt="none"
+        camera-target="0m 1.45m 0m"
+        camera-orbit="-23deg 75deg 2.05m"
+        min-camera-orbit="-23deg 75deg 1.9m"
+        max-camera-orbit="-23deg 75deg 2.2m"
+        autoplay
+        exposure="1"
+        shadow-intensity="0">
+      </model-viewer>
     </div>
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+
+    <p class="bay-caption">in residence, ready to talk.</p>
+
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -41,109 +65,101 @@
   </div>
 </aside>
 
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
+<!-- Content -->
 <main class="shell">
   <div class="frame">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
+    <header class="masthead">
+      <a class="wordmark" href="index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
         <a href="index.html">Home</a>
         <a href="publications.html">Publications</a>
         <a href="projects/index.html">Projects</a>
         <a href="activities.html">Activities</a>
-        <a href="contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
-          <span data-theme-label>Go light</span>
-        </button>
+        <a href="contact.html" aria-current="page">Contact</a>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
     <section class="hero" aria-labelledby="title">
-      <div class="hero-eyebrow">Correspondence · open</div>
-      <h1 class="hero-title" id="title" aria-label="Contact">
-        <span class="letter">G</span><span class="letter">e</span><span class="letter">t</span> <span class="letter">i</span><span class="letter">n</span><br/>
-        <span class="letter">t</span><span class="letter">o</span><span class="letter">u</span><span class="letter">c</span><span class="letter">h</span><span class="swash letter">,</span>
-      </h1>
+      <h1 class="hero-title" id="title">Get in touch<span class="dot" aria-hidden="true">,</span></h1>
+      <p class="lede">Let’s talk about <em>applied AI, engineering knowledge,</em> and the information problems
+        you’re working on. You can reach me by email or on LinkedIn.</p>
     </section>
 
-    <section class="lede reveal">
-      <p>
-        Let’s talk about <em>applied AI, engineering knowledge,</em> and the information problems
-        you’re working on. You can reach me by email or on LinkedIn.
-      </p>
+    <dl class="contacts">
+      <div>
+        <dt>Email</dt>
+        <dd>amirgoli <span class="obf">[at]</span> ku <span class="obf">[dot]</span> edu</dd>
+        <dd class="action"><button class="button" type="button" data-mail="amirgoli|ku|edu">Write an email</button></dd>
+      </div>
+      <div>
+        <dt>LinkedIn</dt>
+        <dd><a href="https://www.linkedin.com/in/amir-goli-527738135/" target="_blank" rel="noopener">@amir-goli</a></dd>
+      </div>
+      <div>
+        <dt>Google Scholar</dt>
+        <dd><a href="https://scholar.google.com/citations?user=68H-5CAAAAAJ" target="_blank" rel="noopener">Profile</a></dd>
+      </div>
+      <div>
+        <dt>ORCID</dt>
+        <dd><a href="https://orcid.org/0000-0002-4929-6645" target="_blank" rel="noopener">0000-0002-4929-6645</a></dd>
+      </div>
+      <div>
+        <dt>ResearchGate</dt>
+        <dd><a href="https://www.researchgate.net/profile/Amir-Goli" target="_blank" rel="noopener">Profile</a></dd>
+      </div>
+      <div>
+        <dt>University</dt>
+        <dd>University of Kansas</dd>
+      </div>
+    </dl>
+
+    <section class="block" aria-labelledby="collab">
+      <h2 id="collab">Collaboration</h2>
+      <div class="split">
+        <div>
+          <p>I’m open to collaborations and applied AI projects involving <em>technical documents,
+            engineering knowledge, and evidence-grounded systems</em>. If you’re working with complex
+            records and want to make them more useful to people, I’d like to hear about it.</p>
+        </div>
+        <ul class="meta stacked" aria-label="Areas of interest">
+          <li>Document intelligence</li>
+          <li>Multimodal retrieval</li>
+          <li>Evidence &amp; human review</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 01 — Channels -->
-    <div class="chapter"><span>01 — Channels</span><span class="glyph">✦</span></div>
-
-    <div class="contact-grid stagger">
-      <div class="contact-block">
-        <span class="label">Email</span>
-        <span class="value">amirgoli <span class="obf">[at]</span> ku <span class="obf">[dot]</span> edu</span>
+    <section class="block" aria-labelledby="talk">
+      <h2 id="talk">Or just talk</h2>
+      <div class="split">
+        <div>
+          <p class="on-wide">The avatar in the left column is a working AI assistant. Hold the mic and ask anything about the
+            research, projects, or this site. It pulls from a current CV and answers aloud.</p>
+          <p class="on-small">This site has a working AI assistant. Tap the floating mic at the bottom-right to open it, then ask
+            anything about the research, projects, or this site. It pulls from a current CV and answers aloud.</p>
+        </div>
       </div>
-      <div class="contact-block">
-        <span class="label">LinkedIn</span>
-        <span class="value"><a href="https://www.linkedin.com/in/amir-goli-527738135/" target="_blank" rel="noopener">@amir-goli</a> <em>↗</em></span>
-      </div>
-      <div class="contact-block">
-        <span class="label">Google Scholar</span>
-        <span class="value"><a href="https://scholar.google.com/citations?user=68H-5CAAAAAJ" target="_blank" rel="noopener">profile</a> <em>↗</em></span>
-      </div>
-      <div class="contact-block">
-        <span class="label">ORCID</span>
-        <span class="value"><a href="https://orcid.org/0000-0002-4929-6645" target="_blank" rel="noopener">0000-0002-4929-6645</a> <em>↗</em></span>
-      </div>
-      <div class="contact-block">
-        <span class="label">ResearchGate</span>
-        <span class="value"><a href="https://www.researchgate.net/profile/Amir-Goli" target="_blank" rel="noopener">profile</a> <em>↗</em></span>
-      </div>
-      <div class="contact-block">
-        <span class="label">University</span>
-        <span class="value">University of Kansas</span>
-      </div>
-    </div>
+    </section>
 
-    <!-- 02 — Collaboration -->
-    <div class="chapter"><span>02 — Collaboration</span><span class="glyph">✦</span></div>
-
-    <div class="callout reveal">
-      <div class="kicker">An open invitation</div>
-      <p>
-        I’m open to collaborations and applied AI projects involving <em>technical documents,
-        engineering knowledge, and evidence-grounded systems</em>. If you’re working with complex
-        records and want to make them more useful to people, I’d like to hear about it.
-      </p>
-      <p style="font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.18em; color:var(--ash); margin-top:14px">
-        Areas of interest / Document intelligence · Multimodal retrieval · Evidence &amp; human review
-      </p>
-    </div>
-
-    <!-- 03 — Or just talk -->
-    <div class="chapter"><span>03 — Or just talk</span><span class="glyph">✦</span></div>
-
-    <div class="callout reveal" style="border-left-color: var(--accent-deep);">
-      <div class="kicker">Live, on the left</div>
-      <p>
-        The avatar in the left column is a working AI assistant — hold the mic and ask anything about the
-        research, projects, or this site. It pulls from a current CV and answers aloud.
-      </p>
-      <p style="font-family:var(--italic); font-style:italic; color:var(--accent-deep);">
-        On mobile, tap the floating mic at the bottom-right to open the assistant.
-      </p>
-    </div>
-
-    <footer class="colophon reveal">
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>

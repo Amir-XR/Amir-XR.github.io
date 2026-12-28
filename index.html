@@ -13,20 +13,26 @@
 <meta name="twitter:card" content="summary" />
 <link rel="icon" href="assets/img/favicon.png" type="image/png" />
 
+<script>
+  /* Set the chosen theme before the page is drawn, so it does not flash. */
+  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400;0,9..144,580;0,9..144,700;0,9..144,900;0,9..144,400..900,30,1;1,9..144,400..900,30,1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=2026-09-25-native-cursor" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=2026-12-28-design" />
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<!-- ──────────────  AI ASSISTANT BAY (fixed left)  ────────────── -->
-<aside class="bay" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">×</button>
+<!-- AI assistant: fixed at the left, a sheet on small screens -->
+<aside class="bay" id="assistant" aria-label="AI assistant">
+  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
   <div class="bay-head">
     <span class="name">The Interlocutor</span>
-    <span class="live">Live</span>
+    <span class="role">AI assistant</span>
   </div>
 
   <div class="voice-widget">
@@ -34,8 +40,10 @@
       <model-viewer
         id="avatarIdle"
         src="assets/avatar/model_Idle.glb"
+        alt="Animated 3D avatar of Amir Goli"
         camera-controls
         disable-pan
+        interaction-prompt="none"
         camera-target="0m 1.45m 0m"
         camera-orbit="-23deg 75deg 2.05m"
         min-camera-orbit="-23deg 75deg 1.9m"
@@ -46,17 +54,15 @@
       </model-viewer>
     </div>
 
-    <p class="bay-caption">in residence, ready to talk.<span>hold the mic</span></p>
+    <p class="bay-caption">in residence, ready to talk.</p>
 
     <div class="voice-panel">
       <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
       <div class="voice-controls">
         <div class="voice-hold-wrap">
           <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel" aria-label="Hold to talk">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/>
-            </svg>
+          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
           </button>
         </div>
         <div id="voiceStatus" class="voice-status">Ready</div>
@@ -65,74 +71,192 @@
   </div>
 </aside>
 
-<!-- ──────────────  MOBILE FAB  ────────────── -->
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false">
-  <span class="fab-pulse"></span>
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/>
-  </svg>
+<!-- Small screens: opens the assistant -->
+<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
 </button>
 
-<!-- ──────────────  CONTENT  ────────────── -->
+<!-- Content -->
 <main class="shell">
   <div class="frame brand-home">
 
-    <header class="masthead reveal">
-      <nav class="right" aria-label="Sections">
-        <a href="index.html">Home</a>
+    <header class="masthead">
+      <a class="wordmark" href="index.html">Amir Goli</a>
+      <nav class="menu" aria-label="Sections">
+        <a href="index.html" aria-current="page">Home</a>
         <a href="publications.html">Publications</a>
         <a href="projects/index.html">Projects</a>
         <a href="activities.html">Activities</a>
         <a href="contact.html">Contact</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
-          <span data-theme-label>Go light</span>
-        </button>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span data-theme-label>Go light</span>
+      </button>
     </header>
 
     <section class="brand-hero" aria-labelledby="title">
-      <h1 id="title" class="brand-name">Amir Goli<span aria-hidden="true">.</span></h1>
+      <h1 id="title" class="brand-name">Amir Goli<span class="dot" aria-hidden="true">.</span></h1>
       <p class="brand-specialty">Applied AI for<br><em>Engineering Knowledge.</em></p>
-      <div class="brand-note">
-        <p>I build AI tools that help people make sense of drawings, documents, and engineering records.
-          I’m especially interested in finding useful knowledge in past work—and understanding
-          what the evidence actually supports.</p>
-        <p>I came to AI through computational design and a lot of making:
-          physical prototypes, immersive environments, and software. That curiosity still
-          shapes the things I build.</p>
+      <div class="split brand-note">
+        <div>
+          <p>I build AI tools that help people make sense of drawings, documents, and engineering records.
+            I’m especially interested in finding useful knowledge in past work—and understanding
+            what the evidence actually supports.</p>
+          <p>I came to AI through computational design and a lot of making:
+            physical prototypes, immersive environments, and software. That curiosity still
+            shapes the things I build.</p>
+        </div>
+        <nav class="brand-links" aria-label="Explore my work and get in touch">
+          <a href="projects/index.html">Projects</a>
+          <a href="publications.html">Publications</a>
+          <a href="contact.html">Say hello</a>
+        </nav>
       </div>
-      <nav class="brand-links" aria-label="Explore my work and get in touch">
-        <a href="projects/index.html">Projects <span aria-hidden="true">↗</span></a>
-        <a href="publications.html">Publications <span aria-hidden="true">↗</span></a>
-        <a href="contact.html">Say hello <span aria-hidden="true">↗</span></a>
-      </nav>
     </section>
 
-    <section id="research" class="brand-inquiry reveal" aria-labelledby="research-title">
-      <p class="brand-kicker">Currently exploring / Research in progress</p>
+    <section class="block" aria-labelledby="work-title">
+      <div class="section-head">
+        <h2 id="work-title">Selected work</h2>
+        <a href="projects/index.html">All projects</a>
+      </div>
+      <div class="plates">
+      <article class="plate plate-wide">
+        <div class="plate-pic is-drawing">
+<svg aria-label="Ranked results beside a fascia preview, knowledge card, match explanation, and source " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="skPlate-title" style="font-family:var(--serif,'Newsreader',Georgia,serif)">
+        <title id="skPlate-title">A /find results panel: the query "Curved fabricated assembly with concealed support" returns three ranked matches from past projects, with a preview of the top match showing project, material, why it matched, and a link back to the original file.</title>
+
+        <rect x="8" y="8" width="704" height="314" rx="12" style="fill:var(--paper-2,#12131a);stroke:var(--rule-bold,rgba(243,238,227,0.42));stroke-width:1"/>
+
+        <!-- search row -->
+        <g style="fill:none;stroke:var(--accent,#c08bd2);stroke-width:1.5;stroke-linecap:round">
+          <circle cx="34" cy="31" r="6.5"/>
+          <path d="M38.8 35.8 L44 41"/>
+        </g>
+        <text x="52" y="36" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:12px;fill:var(--ink,#f3eee3)">Curved fabricated assembly with concealed support…</text>
+        <text x="692" y="36" text-anchor="end" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:12px;fill:var(--ash,rgba(243,238,227,0.55))">/find</text>
+        <path d="M8 56 H712" style="fill:none;stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+        <path d="M354 70 V306" style="fill:none;stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+
+        <!-- match 1 (selected) -->
+        <rect x="24" y="70" width="324" height="72" rx="8" style="fill:var(--accent-soft,rgba(192,139,210,0.14));stroke:var(--accent,#c08bd2);stroke-width:1.5"/>
+        <text x="38" y="92" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:12px;fill:var(--accent,#c08bd2)">W1101-04-1</text>
+        <rect x="270" y="78" width="64" height="20" rx="10" style="fill:var(--accent-soft,rgba(192,139,210,0.14));stroke:var(--accent,#c08bd2);stroke-width:1"/>
+        <text x="302" y="92" text-anchor="middle" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--accent-deep,#a36cb6)">94 match</text>
+        <text x="38" y="112" style="font-size:13px;fill:var(--ink,#f3eee3)">Curved stadium fascia</text>
+        <text x="38" y="130" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--ash,rgba(243,238,227,0.55))">AL 5052 · concealed cleat · 2016</text>
+
+        <!-- match 2 -->
+        <rect x="24" y="152" width="324" height="72" rx="8" style="fill:var(--paper-3,#181922);stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+        <text x="38" y="174" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:12px;fill:var(--accent,#c08bd2)">X1648-CL.01</text>
+        <rect x="270" y="160" width="64" height="20" rx="10" style="fill:var(--accent-soft,rgba(192,139,210,0.14));stroke:none"/>
+        <text x="302" y="174" text-anchor="middle" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--accent-deep,#a36cb6)">91 match</text>
+        <text x="38" y="194" style="font-size:13px;fill:var(--ink,#f3eee3)">Cleat-hung donor wall</text>
+        <text x="38" y="212" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--ash,rgba(243,238,227,0.55))">folded aluminum · 2022</text>
+
+        <!-- match 3 -->
+        <rect x="24" y="234" width="324" height="72" rx="8" style="fill:var(--paper-3,#181922);stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+        <text x="38" y="256" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:12px;fill:var(--accent,#c08bd2)">R1111Q-07-2</text>
+        <rect x="270" y="242" width="64" height="20" rx="10" style="fill:var(--paper-2,#12131a);stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+        <text x="302" y="256" text-anchor="middle" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--ash,rgba(243,238,227,0.55))">87 match</text>
+        <text x="38" y="276" style="font-size:13px;fill:var(--ink,#f3eee3)">Curved canopy edge</text>
+        <text x="38" y="294" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--ash,rgba(243,238,227,0.55))">rolled fascia · 2019</text>
+
+        <!-- preview tile -->
+        <rect x="368" y="70" width="328" height="100" rx="10" style="fill:var(--paper-3,#181922);stroke:var(--rule,rgba(243,238,227,0.14));stroke-width:1"/>
+        <text x="384" y="90" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;letter-spacing:.06em;fill:var(--ash,rgba(243,238,227,0.55))">PREVIEW · W1101-04-1</text>
+        <text x="532" y="112" text-anchor="middle" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;fill:var(--accent-light,#d6a8e6)">concealed cleats</text>
+        <g style="fill:none;stroke:var(--ink-2,#c5c1b8);stroke-width:1.5;stroke-linecap:round">
+          <path d="M396 156 Q532 116 668 156"/>
+          <path d="M396 163 Q532 123 668 163"/>
+          <path d="M396 156 V163"/>
+          <path d="M668 156 V163"/>
+        </g>
+        <g style="fill:none;stroke:var(--accent-light,#d6a8e6);stroke-width:1.5;stroke-linejoin:round">
+          <path d="M456 143 v-11 h16 v11"/>
+          <path d="M592 143 v-11 h16 v11"/>
+        </g>
+
+        <!-- fields -->
+        <text x="368" y="202" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;fill:var(--ash,rgba(243,238,227,0.55))">PROJECT</text>
+        <text x="368" y="220" style="font-size:13px;fill:var(--ink,#f3eee3)">W1101 · Stadium fascia</text>
+        <text x="548" y="202" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;fill:var(--ash,rgba(243,238,227,0.55))">MATERIAL</text>
+        <text x="548" y="220" style="font-size:13px;fill:var(--ink,#f3eee3)">AL 5052 · powder coat</text>
+
+        <text x="368" y="258" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;fill:var(--ash,rgba(243,238,227,0.55))">WHY IT MATCHED</text>
+        <text x="368" y="276" style="font-size:13px;fill:var(--ink,#f3eee3)">curved · concealed mount</text>
+        <text x="548" y="258" style="font-family:var(--mono,'JetBrains Mono',ui-monospace,monospace);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;fill:var(--ash,rgba(243,238,227,0.55))">SOURCE</text>
+        <text x="548" y="276" style="font-size:13px;fill:var(--accent,#c08bd2)"><tspan style="text-decoration:underline">Reveal file location</tspan><tspan dx="7" style="text-decoration:none">→</tspan></text>
+      </svg>
+        </div>
+        <div class="split">
+          <div>
+          <h3><a href="projects/solidknowledge.html">SolidKnowledge</a></h3>
+          <p class="sub">Living design memory for CAD</p>
+          <p>Turning twenty years of SolidWorks files into engineering knowledge designers can search in everyday language, with every answer traced back to its evidence and source file.</p>
+          </div>
+          <ul class="meta" aria-label="Topics">
+          <li>LLM × CAD</li>
+          <li>Knowledge graph</li>
+          <li>Semantic search</li>
+          <li>Traceable evidence</li>
+          </ul>
+        </div>
+      </article>
+      <article class="plate">
+        <div class="plate-pic"><img src="assets/img/had/captures/three-surfaces-fly.webp" width="1600" height="829" alt="The furnished five-room apartment seen from above in the HAD prototype" style="object-position:46% 50%" loading="lazy" decoding="async" /></div>
+          <h3><a href="projects/had.html">HAD</a></h3>
+          <p class="sub">Human–AI Design</p>
+          <p>Designing in conversation with an AI: the assistant sees the plan, asks what you are designing, interprets what you say into typed intent, and deterministic solvers act on it. Every action is explained, checked, and undoable, in 2D, 3D, and WebXR.</p>
+          <p class="tags">Human–AI design, Voice + tools, Spatial solvers, 2D, 3D, WebXR</p>
+      </article>
+      <article class="plate">
+        <div class="plate-pic is-detail" style="--w:178.2%;--x:-74.6%;--y:-105.2%"><img src="assets/img/web/standardscout-hero.webp" width="1311" height="1165" alt="Ramp drawing made by StandardScout: 1:12 maximum slope, with notes from the standard" loading="lazy" decoding="async" /></div>
+          <h3><a href="projects/standardscout.html">StandardScout</a></h3>
+          <p class="sub">Source-grounded technical retrieval</p>
+          <p>Connecting questions to building standards through local retrieval, source controls, and citations people can inspect.</p>
+          <p class="tags">LLM, RAG, PDF upload, web search, blueprints</p>
+      </article>
+      </div>
+    </section>
+
+    <section id="research" class="block" aria-labelledby="research-title">
       <h2 id="research-title">Adaptive evidence investigation</h2>
-      <p>A detail can match an element’s type yet apply to a different part of a building.
-        My current research explores how AI can follow those qualifications across records,
-        revise interpretations, and make unresolved questions explicit.</p>
-      <p class="brand-methods">Multimodal retrieval · Knowledge graphs · Tool-mediated reasoning</p>
+      <div class="split">
+        <div>
+          <p>A detail can match an element’s type yet apply to a different part of a building.
+            My current research explores how AI can follow those qualifications across records,
+            revise interpretations, and make unresolved questions explicit.</p>
+        </div>
+        <ul class="meta stacked" aria-label="Status and methods">
+          <li>Research in progress</li>
+          <li>Multimodal retrieval</li>
+          <li>Knowledge graphs</li>
+          <li>Tool-mediated reasoning</li>
+        </ul>
+      </div>
     </section>
 
-    <section class="brand-contact reveal" aria-labelledby="contact-title">
-      <p class="brand-kicker">Let’s compare notes.</p>
-      <h2 id="contact-title">Working on a difficult<br><em>information problem?</em></h2>
-      <p>I’m open to conversations about applied AI, engineering knowledge systems,
-        and tools that help people work with complex technical information.</p>
-      <a class="brand-text-link" href="contact.html">Get in touch <span aria-hidden="true">↗</span></a>
+    <section class="block" aria-labelledby="contact-title">
+      <h2 class="big" id="contact-title">Working on a difficult<br><em>information problem?</em></h2>
+      <div class="split">
+        <div>
+          <p>Let’s compare notes. I’m open to conversations about applied AI, engineering knowledge systems,
+            and tools that help people work with complex technical information.</p>
+        </div>
+        <div class="split-action"><a class="button" href="contact.html">Get in touch</a></div>
+      </div>
     </section>
 
-    <footer class="colophon reveal">
-      <div class="right">© <span data-year-now></span> Amir Goli.<br>Lawrence, Kansas.</div>
+    <footer class="colophon">
+      <span>© <span data-year-now>2026</span> Amir Goli</span>
+      <span>Lawrence, Kansas</span>
     </footer>
   </div>
 </main>
 
 <script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="assets/js/main.js?v=2026-10-13-walk2"></script>
-<script type="module" src="assets/js/voice-avatar.js?v=2026-12-28-voice"></script>
+<script src="assets/js/main.js?v=2026-12-28-design"></script>
+<script type="module" src="assets/js/voice-avatar.js?v=2026-12-28-design"></script>
 </body>
 </html>
