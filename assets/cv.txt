@@ -16,7 +16,6 @@ Name:      Amir Goli
 Public tagline: Applied AI for Engineering Knowledge
 Location:  Lawrence, KS, USA
 Email:     amirgoli@ku.edu
-Phone:     +1 (785) 423-7698
 Website:   https://www.amirgoli.com
 LinkedIn:  https://www.linkedin.com/in/amir-goli-527738135
 Scholar:   https://scholar.google.com/citations?user=68H-5CAAAAAJ
@@ -42,7 +41,7 @@ Contact           /contact.html               Email (obfuscated), profiles, coll
 StandardScout details  /projects/standardscout.html   Full project case study
 SolidKnowledge    /projects/solidknowledge.html Living design memory for a CAD archive (Dimensional Innovations internship prototype, demo video)
 HAD               /projects/had.html            Human–AI Design (HAD): designing in conversation with an AI that acts through deterministic tools (2D/3D/WebXR)
-ARTH (VR)         /projects/project-1.html    Adaptive Reuse Thinking VR learning environment
+ARTH (VR)         /projects/project-1.html    Adaptive Reuse Thinking for Housing, a VR learning environment
 GaoDe             /projects/project-2.html    Multimodal serious game (Leap Motion + vision + voice)
 BESOLOGY          /projects/project-3.html    Parametric topology optimization for high-rises
 OROSI             /projects/project-4.html    Interactive pavilion (Iranian Orosi-inspired)
@@ -75,9 +74,10 @@ PhD, Architectural and Building Sciences/Technology — University of Kansas (20
    tool-mediated reasoning. Research in progress.
    GPA 4.0.
 
-MSc, Architectural Technology — Pars Institute of Architecture & Art, Iran (2018–2022)
-   Thesis: Acoustics in Education: Redesigning Classroom Spaces in the Context of
-           Acoustic Comfort.
+MSc, Architectural Technology — Pars University, Iran (2018–2022)
+   Thesis: BESOLOGY, parametric topology optimization of high-rise structural
+           systems (2020). Supervisor: Dr. Matin Alaghmandan.
+           Page: /projects/project-3.html
    GPA 3.94. First rank in the program (among 49 students).
 
 BSc, Architectural Engineering — Shahid Chamran University of Ahvaz, Iran (2013–2018)
@@ -143,16 +143,18 @@ SOLIDKNOWLEDGE — Living design memory for a CAD archive   /projects/solidknowl
 
 STANDARDSCOUT — RAG-Based Building Code Assistant     /projects/standardscout.html
    LLM-powered building-code copilot. Local RAG over ADA, ABA, and GSA P-100, plus
-   optional session-only PDF upload and optional .gov web search. Fine-tuned Llama 3.1
-   8B Instruct for friendly, structured, citation-grounded answers, with a fine-tuned
-   GPT-4.1 mini as an alternative. First-layer agent classifies user intent, maintains
-   conversation context, refines queries, and routes to the appropriate retrieval path.
+   optional session-only PDF upload and optional .gov web search. The language model is
+   OpenAI GPT-4.1 mini, tuned for a friendly tone, with a fine-tuning and QLoRA workflow
+   for style control. Answers are structured and citation-grounded. First-layer agent
+   classifies user intent, maintains conversation context, refines queries, and routes
+   to the appropriate retrieval path.
    Generates a blueprint-style technical diagram per Q&A. Two UI modes (Text and
    Conversational) share identical retrieval logic — only the UI differs.
    Live demo: embedded on the case study page.
    Hugging Face Space: https://huggingface.co/spaces/Amir-XR/StandardScout
 
 ARTH — Unity VR Design and Learning Environments for Adaptive Reuse  /projects/project-1.html
+   ARTH stands for Adaptive Reuse Thinking for Housing.
    Unity (C#) VR learning environments for adaptive reuse design tasks. Tablet-driven
    placement, demolition, and editing modes plus study instrumentation. Designed to
    support controlled studies of AI-assisted design workflows, including future
@@ -167,6 +169,7 @@ GAODE — Multimodal Architectural Design Serious Game      /projects/project-2.
    Published as a peer-reviewed paper (Education and Information Technologies, 2022).
 
 BESOLOGY — Parametric Topology Optimization              /projects/project-3.html
+   Amir's master's thesis (2020).
    Performance-driven workflow combining parametric modeling with BESO topology
    optimization for high-rise structural design under wind and gravity loads.
    Published in Journal of Architectural Engineering, 2021.
@@ -177,7 +180,9 @@ OROSI — Interactive Pavilion                              /projects/project-4.
 
 FABRICATION PROJECTS                                      /projects/project-5.html
    Selected digital fabrication work — robotic workflows, CNC + laser, full-scale
-   prototypes.
+   prototypes. Three projects: ROBOTISM (robotic pick-and-place and light painting,
+   plywood pavilion), INTEGRITY (Nexorade plywood pavilion) and the Climate-Responsive
+   Facade (kinetic textile shading inspired by chameleon eyes).
 
 HUMAN BRAIN CUTTING MATRIX  (KU Medical Center, patent submitted)
    Interdisciplinary collaboration with the KU Medical Center to build a Human Brain
@@ -256,6 +261,11 @@ Graduate Research Assistant — University of Kansas (2023–present)
   • Contributed to the Human Brain Cutting Matrix collaboration with the KU Medical
     Center (now in the U.S. patenting process via KU's Center for Technology
     Commercialization).
+
+Innovation Lab Intern — Dimensional Innovations (summer 2026)
+  • Designed, developed and deployed the SolidKnowledge prototype, which turns twenty
+    years of SolidWorks projects into searchable engineering knowledge.
+    Page: /projects/solidknowledge.html
 
 R&D Team Lead — Rangin Profile Kavir Company, Iran (2019)
   • Led an R&D effort to automate curtain-wall aluminum-profile production.

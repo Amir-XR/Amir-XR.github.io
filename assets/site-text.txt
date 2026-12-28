@@ -1,0 +1,1250 @@
+=== PAGE amirgoli.com/ ===
+Amir Goli.
+Applied AI for
+Engineering Knowledge.
+I build AI tools that help people make sense of drawings, documents, and engineering records. I’m especially interested in finding useful knowledge in past work—and understanding what the evidence actually supports.
+I came to AI through computational design and a lot of making: physical prototypes, immersive environments, and software. That curiosity still shapes the things I build.
+Projects Publications Say hello
+Selected work
+All projects
+SolidKnowledge
+Living design memory for CAD
+Turning twenty years of SolidWorks files into engineering knowledge designers can search in everyday language, with every answer traced back to its evidence and source file.
+LLM × CAD
+Knowledge graph
+Semantic search
+Traceable evidence
+HAD
+Human–AI Design
+Designing in conversation with an AI: the assistant sees the plan, asks what you are designing, interprets what you say into typed intent, and deterministic solvers act on it. Every action is explained, checked, and undoable, in 2D, 3D, and WebXR.
+Human–AI design, Voice + tools, Spatial solvers, 2D, 3D, WebXR
+StandardScout
+Source-grounded technical retrieval
+Connecting questions to building standards through local retrieval, source controls, and citations people can inspect.
+LLM, RAG, PDF upload, web search, blueprints
+Adaptive evidence investigation
+A detail can match an element’s type yet apply to a different part of a building. My current research explores how AI can follow those qualifications across records, revise interpretations, and make unresolved questions explicit.
+Research in progress
+Multimodal retrieval
+Knowledge graphs
+Tool-mediated reasoning
+Working on a difficult
+information problem?
+Let’s compare notes. I’m open to conversations about applied AI, engineering knowledge systems, and tools that help people work with complex technical information.
+Get in touch
+
+=== PAGE amirgoli.com/projects/ ===
+Projects.
+Systems I’ve built to help people find, understand, and work with complex information. Applied AI alongside the computational design, interaction, and fabrication work that shaped my approach.
+SolidKnowledge
+Living design memory for CAD
+Turning twenty years of SolidWorks files into engineering knowledge designers can search in everyday language, with every answer traced back to its evidence and source file.
+LLM × CAD
+Knowledge graph
+Semantic search
+Traceable evidence
+HAD
+Human–AI Design
+Designing in conversation with an AI: the assistant sees the plan, asks what you are designing, interprets what you say into typed intent, and deterministic solvers act on it. Every action is explained, checked, and undoable, in 2D, 3D, and WebXR.
+Human–AI design, Voice + tools, Spatial solvers, 2D, 3D, WebXR
+StandardScout
+Source-grounded technical retrieval
+Connecting questions to building standards through local retrieval, source controls, and citations people can inspect.
+LLM, RAG, PDF upload, web search, blueprints
+ARTH
+VR learning environment
+Unity-based VR for adaptive-reuse design with tablet-driven placement, demolition, and editing modes, instrumented for user studies.
+Unity XR
+VR learning
+User studies
+GaoDe
+Architectural design serious game
+Multimodal serious game in Rhino + Grasshopper using Leap Motion, vision, and voice: a sandbox for architectural learning.
+HCI, Multimodal, Serious game
+OROSI
+Interactive pavilion
+Responsive light + kinetic system inspired by Iranian Orosi windows, where computational design meets physical interaction.
+Pavilion, Computational, Interaction
+Fabrication projects
+Making as a way of thinking
+Selected digital fabrication: robotic workflows, CNC + laser, full-scale prototypes.
+Robotic, CNC + laser, Prototyping
+BESOLOGY
+Topology optimization
+Parametric workflow combining BESO topology optimization with high-rise structural design under wind + gravity loads.
+Topology, Parametric, Structures
+
+=== PAGE amirgoli.com/projects/solidknowledge ===
+All projects
+DI
+SolidKnowledge.
+A living design memory for twenty years of CAD.
+CAD archive
+Knowledge graph
+Semantic search
+2026
+SolidKnowledge turns a CAD archive from files we store into engineering knowledge we can actually use. I developed the prototype during my internship in the Innovation Lab at Dimensional Innovations, where twenty years of SolidWorks projects sat on a network drive with no memory of what they contained.
+This page follows how we made previous engineering discoverable through evidence, search, and continuing care. A short clip of the search opens it, and a full recording of the prototype closes it.
+CAD knowledge graph
+Evidence-first ingestion
+Semantic search
+Supervisor agent
+Human-in-the-loop
+The end-user search experience of SolidKnowledge. Section 04 explains what happens behind it, and you can watch the full video at the end.
+01The question
+Have we built this before?
+Picture the people who spend their days designing and fabricating: every finished project leaves behind details that worked, problems solved the hard way, and approaches proven in the field. When a new job arrives, a shape or connection often feels familiar, even if nobody remembers where it came from. The same quiet question comes up: have we built this before?
+Finding that earlier solution can be harder than redrawing it, because remembering a detail rarely means remembering its filename or project folder. We took on that gap during my summer 2026 internship at Dimensional Innovations, asking how the archive could recover the engineering people had already worked out. Our starting point was understanding what twenty years of delivery had left behind.
+A familiar design problem needs a way back to previous work.
+02The memory problem
+Twenty years, stored as files
+The archive holds +360,000 SolidWorks files across about twenty years and hundreds of projects, with parts, assemblies, and drawings gathered into project folders. Together they preserve the accumulated decisions of people who found ways to make things work. Their value lies in the engineering inside them: a reliable connection, a material choice, or a fabrication approach worth using again.
++360,000
+SolidWorks files
+~20
+years of projects
+hundreds
+of projects
+Those folders serve the practical work of delivering projects and managing files, but their structure offers few clues about which design could help with today’s problem. A file system tells us where something lives; filename search still asks us to remember its name. We wanted to begin with what someone needed, which raised another question: what if the archive could explain itself?
+Knowing the filename means already knowing where to begin.
+03Building the memory
+What if the archive could explain itself?
+We developed SolidKnowledge to make that stored engineering understandable and findable, with a route back to the original work. The map above connects evidence gathering and knowledge reconstruction to a semantic space, where descriptions with related meanings sit near one another so people can discover and reuse previous designs. Making those connections starts with understanding what a single CAD file contains.
+Listening before interpreting
+No single source explains a design completely: geometry supplies measurements, drawings preserve an engineer’s material notes, and the project folder gives the work a setting. We set a rule that these facts must come before interpretation. Reading them together gives the system a basis for describing the object without expecting its filename to carry the whole engineering story.
+Ingestion, the process of reading and gathering those sources, runs on a workstation with SolidWorks and assembles an evidence card for each file: everything we can verify about the object before any interpretation. It brings measured geometry and authored text together with four rendered views, giving the later interpretation something concrete to work from. We wanted that evidence to remain useful when a person, rather than a machine, encountered the result.
+Interpretation starts with an evidence card gathered from several sources.
+Evidence first. Interpretation second.
+The rule behind ingestion
+A file becomes an evidence card
+A name, size, and date tell someone that a file exists, but leave much of its engineering hidden until they open it. An evidence card holds what we can actually verify about the design: its shape, material, and project, with four consistent views so a reader can recognize the object before deciding whether to investigate the original CAD.
+Every field leads back to evidence, so a dimension rests on measured geometry and a material rests on authored drawing text rather than a guess about a filename. A file tells you it exists; an evidence card tells you what we actually know about it. To give that card enough context, we needed the relationships connecting the object to the engineering around it.
+An evidence card records what can be verified before anything is interpreted.
+Folders are not the engineering
+A knowledge graph maps engineering objects and the relationships between them: assemblies contain parts, and drawings document models. A shared component can belong to two parent assemblies even though its file occupies one place in the folders. That distinction matters when we want to understand how a detail was used, rather than simply locate the file that stores it.
+We reconstructed references and cross-verified them in two independent ways: through the SolidWorks Document Manager API, an interface for reading file information, and by opening files in SolidWorks. Those connections let a file draw context from its parent assembly and the drawings that document it. The evidence card now reaches beyond the individual object, but it is still unstructured: verified facts waiting for interpretation.
+Engineering relationships extend beyond a file’s place in the folders.
+From evidence card to knowledge card
+An AI reads the evidence card and writes the knowledge card: the same object, now structured and interpreted, ready to search. One half explains the object in engineering language through its summary, design intent, materials, geometry pattern, and project context. The other half makes that meaning usable for retrieval through a controlled object type, tags from DI’s vocabulary, and search aliases reflecting the words people type.
+A reasoning field records the evidence behind each claim, keeping the knowledge card connected to the drawing text or assembly context that supports it. Materials come from authored notes, rather than a guess based on appearance. The knowledge card’s text then becomes an embedding, a numerical representation of meaning that lets the system compare descriptions, although one description cannot emphasize every aspect equally.
+The knowledge card keeps a reasoning trace back to the evidence card behind it.
+Five ways to remember
+The same design can matter because of its shape, its material, or the purpose it served, depending on the problem someone is trying to solve. A single summary tends to emphasize one of those reasons at the expense of others. We wanted a useful precedent to remain discoverable when the next person’s question approached it from a different direction.
+We therefore describe each evidence card from five perspectives: what it was for, what shape it is, what it is made of, where it lived, and the words someone would type. Each perspective becomes its own searchable representation, and together they form the knowledge card that the semantic space stores, so discovery still leads to one engineering object with its evidence. With those representations in place, someone can begin a search with the detail they actually remember.
+Five perspectives turn one evidence card into the knowledge card the semantic space stores.
+04Using the memory
+Search what it is, not what it was named
+Consider a designer looking for a curved fascia, a facing panel hung on a concealed cleat, who remembers the arrangement but none of the project details. They type “curved fabricated assembly with concealed support” into search. The sentence enters the same semantic space as the archive’s descriptions, letting its meaning connect with previous work regardless of how the files were named.
+In this example, the answer is yes: a fascia from a 2016 stadium job appears with its knowledge card, including AL 5052 aluminum and powder coat. The match explanation helps the designer judge its relevance before one click reveals the source file. That makes earlier work available for examination, but its usefulness depends on the card still describing the source accurately.
+The answer includes enough context to judge before opening CAD.
+05Keeping it true
+But the archive never stops changing
+An assembly can change months after delivery, leaving a knowledge card that was accurate in March describing an old version by July. The words remain just as convincing, which makes stale knowledge difficult for a reader to recognize. We designed the automation to keep published knowledge aligned with its sources, dividing the work according to the resources it needs.
+An unchanged card can become wrong as its source evolves.
+Two workers and a supervisor
+Full-archive extraction takes roughly one to two weeks per workstation because SolidWorks is the bottleneck. We scheduled the Night Worker, the extraction process, to gather evidence when Windows workstations with SolidWorks seats are free. The Enrich Worker, which turns that evidence into searchable knowledge, needs no SolidWorks seat and runs around the clock, connected to extraction by a queue.
+We gave the Supervisor Agent a restrained role: observe the workers and compare the live archive with published knowledge, project by project. It reports changes and proposes action, but never touches source CAD or initiates repairs independently; re-enrichment requires human approval. Together, these roles keep responsibility clear as the memory changes, with people deciding how to respond to its findings.
+A finding becomes corrective work only after a person approves.
+The workers build the memory. The Supervisor keeps it true.
+The division of responsibility
+06A memory the organization can use
+From CAD archive to living design memory
+SolidKnowledge connects the question someone can ask today with engineering that might otherwise remain buried in an old project folder. The evidence and relationships behind a knowledge card help that person examine what a previous design offers, while the workers and Supervisor maintain the connection to its source. We developed those parts together because discovery depends on knowledge worth returning to.
+For the people designing and fabricating the next project, “have we built this before?” can now lead to a design they can inspect and a source they can open. We wanted the experience of earlier work to remain available to the people who need it again. The recording below brings that idea into view through the prototype on the real archive.
+A usable design memory connects discovery with continuing care.
+Watch SolidKnowledge in action
+The recording is a screen capture of the working prototype on the real archive. Watch for how a designer’s sentence turns into ranked past designs, how a knowledge card lets them judge a result before opening CAD, and how the operator’s side of the tool keeps the memory current.
+What to look for
+A plain sentence typed into the search box: the designer’s question, in their own words
+Ranked past designs, each with an explanation of why it matched
+A knowledge card opening: the evidence and context behind a result
+The source file revealed with one click, from discovery to reuse
+The operator dashboard: the workers and the Supervisor that keep the memory current
+If it doesn’t load, use the direct link below.
+Direct link: Open video on Google Drive (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
+Project at a glance
+What problem it targets
+Useful engineering stays difficult to recover when discovery depends on filenames and someone remembering the project.
+Previous details difficult to recover without remembered names or locations
+Engineering context scattered across models and documents
+Knowledge drifting as source designs change
+What we developed
+Evidence cards and a cross-verified engineering graph
+Traceable knowledge cards with five searchable perspectives
+Plain-language discovery with design context and source-file reveal
+Scheduled extraction, continuous enrichment, and supervision with human approval
+Core tech
+Archive: SolidWorks parts, assemblies, and drawings plus PDFs and DXFs on a network archive, grouped by project
+Extraction: Python on a Windows workstation, driving the SolidWorks Document Manager API and SolidWorks for geometry, rendered views, and cross-verified references; OCR for drawings and PDFs
+Reasoning: Batched LLM agents using Claude and Gemini models for structured, evidence-cited descriptions
+Retrieval: Hybrid keyword, semantic, geometry, and structure search on Google BigQuery with Gemini embeddings, reranking, and an abstention gate
+Automation: Night Worker, Enrich Worker, and Supervisor Agent lanes; human approval on every re-enrichment
+Context
+Type: Internship prototype
+Organization: Dimensional Innovations · DI Innovation Lab
+Role: Design, development, and deployment of the prototype
+Year: 2026
+Links
+Demo video (Google Drive) (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
+
+=== PAGE amirgoli.com/projects/had ===
+All projects
+HAD.
+Human–AI Design: designing in conversation with an AI that can act on the plan.
+Conversational design
+Typed intent
+Deterministic solvers
+2025
+Human–AI Design (HAD) is a prototype for designing in conversation with an AI. You sketch; the assistant sees your plan, asks what you are designing, talks it through with you, and can act on it. Like the assistant in an operating room who hands the surgeon the right instrument, it can switch you to the tool you need, hand you a part to place, or act itself: place, move, rotate, or swap things, and explain why, in words you can check and undo. I developed it to explore how people and AI can design together when models interpret and computational tools decide.
+One design model serves every surface: a 2D drawing canvas, a 3D view you can walk or fly through on screen, and a VR walkthrough on a headset. This page follows one request through that collaboration: how the plan becomes something a model can understand, how intent becomes a form its tools can act on, and how the person stays the author. Placing a bed is the worked example; the subject is the hand-off.
+Human–AI design process
+Conversational assistant
+Structured scene context
+Typed intent
+Deterministic placement
+2D · 3D walk & fly · VR
+01Two experiments
+Can you just put the bed in the bedroom?
+Picture people designing in conversation: they describe, point, reconsider. “Bed against the long wall, nightstands either side, desk facing the window” is a complete instruction for a person who can see the room. A drafting tool still needs positions and angles before those words can become part of the plan.
+Language models can now hold that conversation fluently, which sharpens the question: who decides where the bed actually goes? I developed HAD to find out what a design conversation becomes when the AI on the other side can act: let the model interpret, and give it tools that can place. HAD is research and development rather than a product line: two experiments on the same prototype decided how that hand-off works.
+A spoken instruction still needs a way to become a position in the room.
+Fluent in words, blind to the wall
+Experiment one gave the realtime voice model the whole job. It could discuss the plan, but its only tool named an item, so it had to tell the person where to click. It never emitted coordinates, yet it described positions nobody could draw, sent a desk and chair to opposite corners, and knew nothing of wall lengths or door swings. The finding was clear: the realtime model is weak at spatial math. It was doing its job as a conversational partner; the tool surface was the bug.
+Experiment two stopped asking it to do any. The model passes intent in a small vocabulary to a deterministic solver: a tool that computes positions and angles from the plan itself. When people said that confirming each proposal by click felt like the assistant was suggesting rather than placing, I let placements commit on their own, with undo. Before any of that, the solver needed a room it could reason about.
+Changing the tool gave spoken intent a route to a committed placement.
+The model was doing its job. The tool was the bug.
+The decision behind HAD
+02Building the hand-off
+Walls become rooms
+To understand the plan it discusses, the assistant needs rooms. People draw walls as strokes at any angle, including partitions that simply end against another wall. Nobody draws a room. HAD joins wall ends that nearly meet, splits a wall where another lands on it, and walks the resulting network to find every closed face: a room with its area, centre, and surrounding walls.
+Take a bedroom 4.0 by 3.6 m, with a door on its south wall and a window on its east wall. The room is recomputed whenever the plan changes, never stored. Each opening remembers its wall and its position along it, so it moves or disappears with that wall.
+Together, these relationships form the design model, the structured description of the plan that the rest of HAD works from. Its knowledge of rooms comes from the walls people draw and the openings attached to them. The next question was how to describe that information to a language model.
+Rooms are derived from the wall network each time the plan changes.
+Four closed regions become four rooms: two bedrooms at 16 m² each, Office at 18 m², and Living Room at 30 m². Labels and areas come from the editor.
+The scene, told three ways
+I prepared scene context, a task-specific description of the current plan, so the assistant can understand what it is discussing. For conversation, HAD tells the plan as an architect might: which room, how large, which openings, what is inside. That description connects the conversation to the drawing.
+Layout planning needs a survey in 10 cm cells, including the free space on each side of existing objects. A precise move needs a smaller, exact brief about one object, its neighbours, and the room’s safe interior rectangle. Each model also receives a canvas screenshot.
+The door’s swing arcs, the window’s view cones, and the rules about what may stand against a wall stay with the solver, because it is the part that can be held to them. Tell each task what it needs, and no more. What the model may say back is just as deliberate.
+Different tasks need different descriptions of the same design.
+Intent as a form
+A typed instruction is a form with a limited vocabulary for expressing intent. It can ask for a wall, choosing the longest, shortest, or a specific one; a corner; the centre; a named side of another piece; somewhere near something; or a position between two things. There is no field for coordinates.
+7
+anchor kinds
+7
+facing modes
+0
+coordinates
+Placement can face into the room, toward the door, toward the window, toward another object, or match its anchor. References identify a piece by name, by the current selection, or as “the piece before this one.” These choices let the model express relationships that the solver can resolve.
+“Put a queen bed in the bedroom” becomes an item, a room, the longest unobstructed wall, and a direction into the room. “And a nightstand on the left” refers back to that bed and names its left side. The model has interpreted; it has not measured. Measuring is the solver’s job.
+A typed instruction records relationships the solver can resolve.
+The solver decides exactly where
+The solver ranks candidate walls by length, longest first. Ties are broken by preferences such as being away from the door, then by a stable order, so the same request in the same room gives the same answer. It poses this bed against the wall, facing into the room.
+It checks that the bed stays inside the room without overlapping walls or furniture. For wall-anchored items, it tests the door’s swing arc and protects the window’s view from tall pieces. Here, south and north tie in length, but the door’s swing takes the southern spot; the bed goes north.
+If a wall fails, the solver tries the next. For a kit, pieces are solved in dependency order against a scene already holding the earlier ones, and anything that does not fit is reported by name. Each placement changes what is available to the next.
+A single item that fits nowhere on its requested anchor instead goes to the nearest open spot, and the assistant says so. That fallback matters: the result can differ from the requested position. From the person’s side, the machinery gives way to something simpler: a placement they can see and undo.
+A wall’s length is only the start of deciding whether a bed belongs against it.
+03Using it
+Say it, see it, undo it
+Before placing anything, the assistant asks what you are designing and which room to focus on. It keeps that goal in view as you talk about the room, whether by voice or text. The request grows out of that conversation.
+When you ask for the bed, it appears with a small AI badge that fades after a few seconds. The assistant explains its position in ordinary words: against the longest clear wall, facing into the room. Select it later and the inspector shows which tier and tool placed it, and when.
+“Set up the office” arrives as one batch, and one undo removes the whole kit. The bed and the nightstand, requested separately, take two undos. I wanted the unit of reversal to follow the action, so a room kit remains something a person can readily take back.
+I kept structure on the slower path: walls, doors, windows, and labels are placed by your click. Here the assistant works like a surgical assistant handing over instruments. Ask for a partition and it activates the interior wall tool and tells you where to start and end; ask for a door and it hands you one that snaps onto the wall it names; ask for the bed, or ask it to move or turn something, and it acts itself. The assistant furnishes; you draw. Both work on the same design model, which makes the next part possible.
+A placement arrives with a badge, a spoken reason, and a record of what placed it.
+Before · plan
+After · plan
+Before · eye level
+After · eye level
+One object changes. The armchair moves beside the table and turns toward the sofa; every other object keeps its position, size and angle. The same comparison is visible at eye level.
+A prepared walkthrough
+Act I — Begin with intent
+1 / 17
+01A brief, not a layout
+An empty sheet, a brief, and an order of work proposed before any wall is drawn.
+YouI want a two-bedroom apartment, a separate home office, and a comfortable shared living space.
+HADLet’s define the shell and rooms first. Then we can make the furnishing decisions together.
+02The first wall, drawn by hand
+The first ten-metre wall of a ten-by-eight outline is on the sheet, begun with the exterior wall tool; the plan keeps room to the south for later changes.
+YouThe first wall is ten metres long.
+HADContinue around the outline; the enclosure will define the initial space.
+03Four rooms from drawn walls
+The shell and two partitions are drawn by hand; the editor detects four enclosed rooms, and the assistant asks for openings before furniture.
+YouThe partitions are drawn. What comes next?
+HADDoors and windows before furniture. Let’s establish access and daylight openings.
+04A plan with names
+Doors and windows placed by the person, and four labels, Bedroom 1, Bedroom 2, Office, Living Room, that make later requests specific.
+YouAnd the large southeast space is Living Room.
+HADNow we can make decisions room by room.
+05We forgot the kitchen
+A new requirement arrives after the plan is settled; the answer is a south extension off Living Room, drawn by hand, and a fifth region the editor detects the moment its boundary closes. The bedroom count stays.
+YouWe’ve forgotten the kitchen. Can we add it without losing a bedroom?
+HADWe could extend south from Living Room, with a direct connection to the shared space.
+06Five named spaces
+The extension joined by a double door, lit by a south window, labeled Kitchen.
+YouAdd a south window and label it Kitchen.
+HADFive named spaces are ready for the furnishing study.
+07Reasons before furniture
+The empty Office with its real east window and south door; the arrangement is argued from them before anything is placed.
+YouI want to face the window while I work. Put the desk along that wall.
+HADThe desk can sit just below the window, with the chair on the room side and a clear approach from the door.
+08The office as a whole
+Desk and chair at the window, the library on the solid wall, and a reading corner as a second zone; eight furnishings, door and window kept clear.
+YouHow does the whole office work?
+HADThe desk faces the east window. The library uses the solid wall, while the lounge chair and ottoman define a quieter second zone.
+09A guest room that is also a study
+A different brief for the second bedroom: the desk takes the west window, the bed sits opposite and beyond the door swing.
+YouFinish the guest bedroom so it also works as a study.
+HADA single bed, bedside table, wardrobe and library complete the room around its window-side desk.
+10The whole arrangement
+Forty furnishings across five rooms, including the living and dining groups and the fitted kitchen, placed one decision at a time.
+YouLet’s review every room together.
+HADWe have two furnished bedrooms, an office with a reading area, a living and dining room, and the connected kitchen.
+11A chair outside the conversation
+Before the revision: the armchair sits low in the room, away from the seating group.
+YouThe Living Room armchair feels detached. Move it beside the coffee table; keep the table fixed.
+HADWe can bring just that chair into the seating group.
+12One chair, one change
+The armchair moved beside the coffee table and turned toward the sofa; its neighbours keep their positions, sizes and angles.
+YouNow turn that armchair toward the sofa without moving its centre.
+HADThe seat turns toward the sofa while its position stays fixed.
+13A wider window, the same wall
+The Office window widened from 120 to 160 cm about the same centre; the desk and the rest of the room do not move.
+YouThat is the width I wanted.
+HADThe Office window is now 160 cm wide at the same centre. The desk and furniture remain fixed.
+14The office at eye level
+Desk and chair at the window, the library behind, the reading chair in the foreground; the same positions as the plan.
+YouThe office now feels like a complete interior.
+HADThe desk and chair face the east window; the reading chair and storage occupy the other part of the office.
+15The main bedroom
+Bed, two bedside tables, wardrobe and window bench, with a clear zone at the foot of the bed.
+YouThe main bedroom should feel calm rather than empty.
+HADThe bed, two bedside tables, wardrobe and window bench give the room distinct places to rest, store and sit.
+16From the living room into the kitchen
+The double opening gives the south extension a direct relationship to the shared space.
+YouThe new kitchen should feel connected to the living area.
+HADThe double opening gives the south extension a direct relationship to Living Room.
+17One design, three ways
+The finished model from above: five rooms, one design, inspected from the plan, from above, and from inside.
+YouThis feels like one home, with different places to work, rest and gather.
+HADThese views let us inspect one layout from the plan, from above, and from inside each room.
+04One model, three surfaces
+The same plan, walked
+One click turns the design model into a 3D view you can walk or fly through on screen: each wall becomes boxes split around its openings, and each detected room becomes a floor. Nothing is modelled twice, so the bed placed on the plan is the bed you walk around. The voice session started in 2D stays open in 3D, so you can keep talking while you walk the plan.
+On a headset, the same scene is a walkthrough, not an editing surface: you can still undo from the controller and keep talking to the assistant, but there are no tools for drawing or moving things. I kept editing on the desktop on purpose, where the canvas supports precision. Three surfaces share one model, and one question follows them: what did the system actually check?
+One design model supplies every surface on which the room is viewed.
+2D · plan
+3D · fly
+3D · walk
+One design, inspected from the plan, from above in Fly mode, and from inside Office at eye level. The VR walkthrough is not captured here; these are the desktop plan and 3D views.
+05Keeping it honest
+Not every edit takes the same road
+The assistant’s actions take different roads: solver-backed placement and relational moves check containment and overlap, with swing and view checks for wall anchors. “Turn the desk to face into the room” expresses a move the solver can resolve. If the proposed move fails, the model gets one more attempt with the exact violation; success is not guaranteed.
+Small nudges apply the model’s own change with lighter checks: a rotation is refused if it would hit a wall, a resize is clamped, and a nudge simply moves. Walls and openings follow your click. For catalog items, the model draws the icon and 3D shape but never chooses their position in a room.
+The session recorder keeps every prompt, every instruction, and every solver verdict in order. A recording of a desk rotated into a wall without a retry is why rotations are now checked first. I used those traces to hold claims to implemented behaviour, the same standard this page needs to meet.
+An edit’s path determines which checks stand behind it.
+The relationship is inspectable: the Office window is 160 cm wide, “Attached to east, at 18% along.” Its width and wall attachment are separate properties.
+Checked against what is implemented, not promised against everything.
+The rule behind the claims
+06What it adds up to
+Structured design information, connected to AI operations
+The person draws, judges, and decides; the model listens and interprets; structured tools resolve and check. That division is what Human–AI Design names. I developed HAD around it so that discussing a design can lead to an action on the plan, while the person remains its author.
+For the person, the design conversation continues through actions they can question, inspect, and reverse. For me, it is a pattern I keep reaching for: models interpret, structured tools decide, wherever geometry, rules, or records deserve precision. “Can you just put the bed in the bedroom?” now has an answer in the plan, with the placement explained and the decision reversible.
+A useful answer connects the request to geometry a person can inspect and undo.
+Five rooms. Forty furnishings. One design model supplies the plan and the spatial view; nothing is drawn twice.
+Project at a glance
+What problem it targets
+Designing in conversation with an AI requires an assistant that understands the plan, acts without guessing geometry, and explains actions people can reverse.
+Understanding the drawing being discussed
+Turning design intent into actions through computational tools
+Keeping decisions explained, inspectable, and reversible
+What I developed
+A voice and text design assistant that sees the plan, asks about the goal, and acts through tools: switching your tool, handing you a part, or acting itself
+Design model with derived rooms and parametric doors and windows
+Task-specific scene context for conversation, planning, and precise moves
+Typed placement vocabulary and deterministic solvers with implemented checks
+Visible, undoable AI commits with provenance across 2D, 3D, and headset surfaces
+Core tech
+Design model: TypeScript document validated with Zod; rooms derived by wall-network face tracing; parametric doors and windows
+Spatial computation: Deterministic placement and transform solvers: wall ranking, dependency-ordered kits, door-swing and window-view clearance, overlap and containment checks; seeded randomized tests for overlap, containment and repeat determinism
+AI: gpt-realtime-2 over WebRTC for conversation and tool calls; GPT-5-class and Claude models for layout planning, gpt-5.2 by default; claude-haiku-4-5 for relational moves; typed outputs checked at every boundary
+Surfaces: React and SVG editor; three.js walkthrough; WebXR walkthrough for Quest browsers
+Platform: Cloudflare Workers; Supabase with row-level security; Vitest, 600+ tests
+Context
+Type: Independent prototype
+Role: Design, development, and deployment
+Year: 2025
+
+=== PAGE amirgoli.com/projects/standardscout ===
+All projects
+StandardScout.
+A RAG-based building-code copilot for ADA, ABA, and GSA P-100.
+LLM
+RAG
+Citations
+2025
+StandardScout is an online building-code copilot powered by LLMs. It combines a local RAG knowledge base for ADA, ABA, and GSA P-100 with optional PDF upload and web search, allowing users to enable one source or combine multiple sources depending on the task. Uploaded PDFs are stored only temporarily for the active session.
+StandardScout supports Text and Conversational modes. Each Q&A generates a simple blueprint-style technical diagram and returns friendly, citation-backed answers designed to support understanding.
+RAG (local + optional web)
+ADA + ABA + GSA P-100
+Text + Conversational UI
+Blueprint diagram generation
+Fine-tuned response tone
+Project at a glance
+What problem it targets
+Building codes are dense and cross-referenced. Designers need answers that are fast, accurate, and traceable back to sources.
+Goal: reduce search friction while keeping evidence visible
+Constraint: avoid hallucinated guidance and overtrust
+Audience: architects, students, and AEC practitioners
+What I built
+Local RAG over ADA, ABA, and GSA P-100 sections
+Optional user PDF upload for project-specific documents
+Optional web search to bring in public references when needed
+Two UI modes (Text and Conversational) with identical logic
+A blueprint-style diagram generation per Q&A
+Core tech
+LLM: OpenAI GPT-4.1 mini (tone-tuned)
+Retrieval: local RAG for standard documents
+Training: fine-tuning and QLoRA workflow for style control
+Output: blueprint-like vector diagram generation
+Privacy: uploaded PDFs are stored only for the session
+How it works
+StandardScout is built around a source-aware workflow. Users decide which evidence streams are active, and the assistant returns an answer that is tied to the activated sources.
+System overview: local standards retrieval plus optional user documents and web search, followed by citation-backed answers and blueprint-style diagrams.
+Demo
+Try StandardScout below and explore the source toggles and response citations.
+Links
+Hugging Face (https://huggingface.co/spaces/Amir-XR/StandardScout)
+
+=== PAGE amirgoli.com/projects/project-1 ===
+All projects
+ARTH.
+Adaptive Reuse Thinking for Housing — a VR learning environment.
+Unity XR
+VR
+User studies
+since 2024
+ARTH (Adaptive Reuse Thinking for Housing) is a Unity-based VR learning environment where learners transform an old factory/warehouse into a new interior program (e.g., office, living room, bedroom, or a full residential layout). The experience is structured as a hands-on adaptive reuse task: users clear existing industrial elements, then iteratively build and furnish a new layout using a digital tablet tool, grid-assisted placement, and three interaction modes (placing, demolition, and editing). Real-time “valid/invalid” feedback (green vs. red) encourages rapid iteration while keeping placements spatially plausible.
+A preliminary user study with students from different backgrounds suggested the experience is usable and engaging—overall results were promising.
+Unity
+VR
+XR Interaction
+Adaptive Reuse
+4E Cognition
+Project at a glance
+Learning scenario
+Starting point: an industrial warehouse/factory filled with outdated elements.
+Goal: transform the space into a functional and stylish residential interior through iterative design decisions.
+Core activities: site exploration, selective removal, spatial planning, construction of partitions/ceilings, furnishing, and material selection.
+My role
+Designed and implemented the VR experience flow, UI, and interaction logic
+Led study deployment and data collection (setup, participant sessions, and instrumentation)
+Synthesized findings and co-authored project manuscripts
+Tech stack
+Engine: Unity (C#)
+VR: XR Interaction Toolkit
+Interaction tools: virtual tablet library, laser pointer selection, physics-based constraints
+Project video
+If it doesn’t load, use the direct link below.
+Direct link: Open video on Google Drive (https://drive.google.com/file/d/1-a1VrK__LOlNVcse30K0oBG3ocFixkGo/preview)
+Experience flow
+ARTH is structured as a complete, learn-by-doing adaptive reuse workflow, from understanding the existing conditions to testing and refining a new spatial proposal:
+1) Orient + read the site
+Start inside the original warehouse and explore the existing elements and structure before changing anything.
+Walk the space at full scale and identify constraints (columns, beams, openings).
+Use exterior cues (e.g., surroundings and signage) to build spatial orientation.
+2) Clear what’s obsolete
+Switch to demolition mode to remove outdated industrial components while preserving primary structural elements.
+Remove non-structural partitions and machinery to reveal design opportunities.
+Use removal as an explicit “adaptive reuse” decision: what stays vs. what goes.
+3) Build + furnish iteratively
+Use placing mode (tablet + ray selection) to create layouts, then editing mode to refine.
+Place walls/ceilings with grid assistance for cleaner alignment.
+Place furniture with collision checks to prevent unrealistic intersections.
+Adjust orientation and position through direct manipulation.
+Tablet interface + placement feedback
+The tablet UI is the “external workspace” inside VR: it reduces menu friction and keeps the learner focused on spatial reasoning rather than tool hunting. A grid system and constraint checks provide immediate feedback, supporting realistic decision-making.
+Before vs. after. The original warehouse condition (left) and the cleared design space with the tablet interface for selecting components and materials (right).
+Placement feedback: invalid placements highlight in red, valid placements highlight in green, then the object is committed to the scene.
+Grid + constraints (why it matters)
+Structural placement: grid guidance helps align walls and ceilings for cleaner spatial organization.
+Conflict detection: green vs. red feedback reveals collisions and prevents unrealistic intersections.
+Lightweight “structural logic”: ceilings can start above walls, but extending them requires additional supporting walls—encouraging planning and load-bearing awareness.
+Learning design: 4E cognition as a blueprint
+ARTH is designed around the 4E cognition framing—treating learning as something that happens through the body, through action, inside context, and with the help of tools.
+4E cognition framing used to guide experience design: embodied interaction, embedded context, enacted learning-by-doing, and extended tools that offload and support reasoning.
+Embodied
+Full-scale navigation, reaching, pointing, grabbing, and spatial manipulation.
+Physical engagement supports “thinking with the body” in layout decisions.
+Embedded
+Learning occurs inside a realistic industrial shell with constraints and contextual cues.
+Adaptive reuse is framed as context-sensitive decision-making (site + structure + program).
+Enacted
+Knowledge emerges through action: remove, place, test, revise, and iterate.
+Immediate feedback makes consequences of decisions visible in real time.
+Extended
+The tablet UI and placement system act as external cognitive supports.
+Tools reduce memory/coordination load, freeing attention for spatial reasoning.
+Outcome
+A VR prototype that supports an end-to-end adaptive reuse scenario: from exploration and demolition to building, furnishing, and refinement.
+A reusable interaction toolkit for mode switching, tablet-based selection, grid-assisted placement, and constraint-driven feedback.
+Study-ready deployment setup; early evaluation feedback was promising.
+Links
+Demo video (Google Drive) (https://drive.google.com/file/d/1-a1VrK__LOlNVcse30K0oBG3ocFixkGo/view)
+Related writing / publications
+
+=== PAGE amirgoli.com/projects/project-2 ===
+All projects
+GaoDe.
+An architectural design serious game with Leap Motion, vision & voice.
+HCI
+Multimodal
+Serious game
+2020
+GaoDe, Game of Design, is an open-ended educational serious game that lets architecture students practice design through self-assessment inside a familiar CAD workflow. Instead of keyboard/mouse-only input, it uses a multi-modal natural user interface that combines hand gestures, machine vision, and offline speech commands to support playful exploration without “right or wrong” solutions.
+Read the paper (open access) (https://pmc.ncbi.nlm.nih.gov/articles/PMC9096335/)
+Rhino
+Grasshopper
+Python
+Leap Motion
+Machine vision
+Offline speech
+HCI
+Game-based learning
+Project at a glance
+Context
+Master’s project (2020) • Educational technology • Parametric CAD environment
+Domain: early architectural design education
+Supervisor: Dr. Ali Andaji
+Core idea: students compete with themselves, not each other
+Outcome: immediate feedback for self-assessment and iteration
+What students do
+Select one of five iconic-building game modes (each with different rules)
+Model and navigate in 3D using gestures + finger-count actions + short voice commands
+Compare outcomes with reference targets, then iterate
+Finish a session and reflect on choices (self-assessment)
+Problem and goal
+In early studio education, students often learn design concepts but struggle to apply them confidently in open-ended tasks. GaoDe reframes practice as a playful, low-risk environment: learners explore alternatives, receive feedback, and steer their own progress through self-assessment rather than external grading.
+The goal is to strengthen the hands–eyes–mind loop central to design thinking, while staying embedded inside the CAD ecosystem students already use.
+System architecture
+Leap Motion (gesture recognition)
+3D hand/finger tracking mapped to modeling actions and camera control
+Example pattern: clench one hand; move the other around it to navigate
+Webcam + CNN (finger-count recognition)
+Simple, high-confidence actions using number of visible fingers
+Example mapping: one finger = save; five fingers = finish
+Offline speech (keyword spotting)
+Short commands (e.g., “yes”, “up/down/left/right”, “stop”)
+Intentionally gated (e.g., a yellow marker) to reduce accidental triggers
+Processing framework: multimodal inputs feed game logic + parametric modeling actions inside Rhino/Grasshopper.
+Interaction design (examples)
+Click any image to open full size.
+Gesture-based camera control (Leap Motion).
+Finger-count actions (webcam + CNN): save / finish.
+Offline voice commands with color-gated activation.
+Five game modes
+The initial GaoDe prototype includes five games based on iconic buildings. Each mode targets a different aspect of design perception and uses distinct interaction rules to sustain motivation and avoid repetition.
+1) Brick Country House (Mies van der Rohe)
+Volumetric ordering and spatial partitioning using guided walls and block placement.
+Learning focus: volumetric reasoning + ordered iteration
+Key interaction: palm orientation and pointing to place blocks
+2) Fallingwater (Frank Lloyd Wright)
+Target style is not fully revealed during play; students control proportions and orientation, then “reveal” the style at the end.
+Learning focus: visualization under uncertainty + proportion control
+Key interaction: stack elements, then transform into a Fallingwater-like composition
+3) Dancing House (Frank Gehry)
+Two-hand gestures control soft curved towers; finger spacing influences curvature.
+Learning focus: expressive form-making + continuous control
+Key interaction: two-hand finger spacing shapes curvature
+4) House III (Peter Eisenman)
+Rule-based transformations and non-orthogonal compositions (including 45° logic) using ordered two-fist generation.
+Learning focus: transformation rules + non-orthogonal composition
+Key interaction: two-fist ordering controls cube generation
+5) Capsule Tower (Kisho Kurokawa)
+Fast-paced vertical aggregation; rhythmic fist movement drives modular capsule placement.
+Learning focus: vertical composition + modular aggregation
+Key interaction: rhythmic hand movement drives generative placement
+Project video
+If it doesn’t load, use the direct link below.
+Direct link: Open video on Google Drive (https://drive.google.com/file/d/1kllvV_TSMkaUgj0LKeozu8s9dpi2kJJ5/preview)
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+Links
+Open-access paper (PubMed Central) (https://pmc.ncbi.nlm.nih.gov/articles/PMC9096335/)
+
+=== PAGE amirgoli.com/projects/project-3 ===
+All projects
+BESOLOGY.
+Parametric topology optimization of high-rise structural systems.
+Topology
+Parametric
+Structures
+2021
+BESOLOGY is my 2020 master’s dissertation project that integrates parametric design with BESO topology optimization to generate efficient and expressive exterior bracing systems for tall buildings. The workflow couples load generation (wind + gravity), finite element analysis, and iterative add/remove logic to explore structural forms that are both lightweight and architecturally legible.
+Rhino + Grasshopper
+BESO (Ameba)
+WS-Snake wind tool
+Finite element analysis
+High-rise lateral system
+Project at a glance
+Context
+Master’s dissertation (2020) • Structural/architectural computation
+Institution: Pars University
+Supervisor: Dr. Matin Alaghmandan
+Focus: exterior lateral bracing for tall buildings under wind and gravity loads
+What I built
+A Grasshopper-based workflow that links geometry, loading, analysis, and optimization
+WS-Snake: a custom wind-load component that converts code-based pressures into nodal forces
+A repeatable setup to study 2D and 3D high-rise bracing problems across multiple load cases
+Problem and goal
+For tall buildings, designers must balance stiffness (to resist wind and lateral drift) with weight (to reduce material use and cost). Exterior bracing systems such as diagrids can be structurally efficient, but selecting a bracing layout is often a slow loop of manual modeling, analysis, and redesign.
+The goal of BESOLOGY was to create a designer-friendly, parametric framework that lets architects and engineers quickly explore a family of exterior structural systems, while keeping the analysis and loading logic explicit and repeatable.
+Method overview
+The core idea is to treat the exterior bracing as a design domain and apply bi-directional evolutionary structural optimization (BESO) to iteratively remove inefficient elements and add efficient elements until the design reaches a target material volume (or stiffness objective) under the selected load cases.
+High-level workflow: model the design domain, generate wind + gravity loads, run FE analysis, apply BESO add/remove steps, and iterate to convergence.
+Grasshopper (parametric layer)
+Geometry definition of the bracing domain and constraints
+Parameter control (module size, symmetry, resolution, target volume fraction)
+Automated load mapping (wind + gravity) to analysis nodes
+Ameba (BESO + analysis layer)
+Finite element meshing and analysis per iteration
+Sensitivity-based add/remove logic (BESO)
+Convergence checking and smoothing/post-processing
+Outputs
+Families of bracing patterns for different load cases and volume fractions
+Comparative results for 2D vs 3D problems
+Conceptual tower form studies and visualization
+WS-Snake wind-load tool
+To make wind loading practical inside a design workflow, I developed WS-Snake, a Grasshopper component that estimates wind pressure and suction values and distributes them as nodal forces on the façade. The tool follows a code-style workflow (e.g., exposure, height effects, and directionality) and supports studying how different building orientations and forms affect loading patterns.
+What it does
+Takes wind speed, exposure, building height, and orientation as inputs
+Computes pressure coefficients for each façade segment
+Outputs nodal forces that can be fed directly into the FE model
+Why it matters
+Brings wind loading into early-stage parametric exploration
+Reduces manual translation between code tables and analysis software
+Makes load assumptions transparent and reproducible
+WS-Snake definition: inputs for exposure, velocity, and building orientation feed a pressure output.
+2D and 3D high-rise problem setups and example optimized patterns.
+Case study setup
+One of the main studies uses a simplified tall-building case to evaluate the workflow under realistic combined loads. The exterior system is treated as the optimization domain, while gravity and wind loads are applied through the automated pipeline.
+Geometry
+48 stories, 4 m story height
+36 m × 36 m plan, 192 m total height
+Exterior diagrid domain divided into modules (module angle ≈ 69°)
+Optimization control
+BESO iterates by adding/removing elements based on sensitivity
+Targets different material volume fractions to study performance vs weight
+Post-processing smooths voxel-like boundaries into buildable geometry
+Precedent inspiration: diagrid and exoskeleton typologies motivate an exterior structural system that is both efficient and visually legible.
+Results and design exploration
+The workflow produces a family of bracing patterns, not just a single answer. By changing volume fraction targets, boundary conditions, and load combinations, the system reveals how structural logic “wants” to organize itself across the façade.
+Optimized bracing pattern example.
+Optimized bracing pattern example.
+Concept render: translating an optimized exterior system into an architectural high-rise proposal.
+Form finding (aerodynamic study)
+Beyond bracing topology, I explored how overall tower form influences wind response. A set of parametric massing options were compared using CFD-style analysis outputs (e.g., drag trends) to understand how geometry can reduce wind demand before structural optimization even begins.
+Form-finding: comparing alternative tower silhouettes and their relative aerodynamic behavior.
+Visualization of one of the explored forms.
+Key contributions
+Integrated pipeline: a single parametric loop connecting geometry, code-style wind loading, FE analysis, and BESO optimization.
+Designer-facing wind loading: WS-Snake reduced friction in applying wind pressures to early-stage models.
+Exploration mindset: the system produces families of solutions, enabling informed structural and architectural decisions.
+Buildability awareness: smoothing/post-processing steps bridge raw optimization outputs and realistic structural detailing.
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+Links
+Related journal article (DOI) (https://doi.org/10.1061/(ASCE)AE.1943-5568.0000511)
+
+=== PAGE amirgoli.com/projects/project-4 ===
+All projects
+OROSI.
+A responsive light + kinetic system inspired by Iranian Orosi windows.
+Pavilion
+Computational
+Interaction
+OROSI Interactive Pavilion is a Digital Futures 2021 workshop group project that translates the logic of Orosi—Iranian latticed windows with colorful glass—into an interactive pavilion. The system uses a modular ceiling grid, three kinetic colored layers (blue, green, red), and a field of hanging fabric modules to produce dynamic daylight effects and an engaging interior experience.
+The pavilion responds to environmental stimuli (wind direction/speed) and human stimuli (presence, proximity, movement). Panels rotate for ventilation alignment, while fabrics move up/down and color layers slide to shift the perceived atmosphere—creating a memorable, responsive space rather than a static façade.
+Digital Futures 2021
+Interactive pavilion
+Kinetic layers (RGB)
+Sensors + actuators
+Concept + software + visualization
+Project at a glance
+Design intent
+Invoke traditional Orosi principles (pattern + colored light) for visual comfort and a richer interior experience
+Extend Orosi beyond the façade into a spatial pavilion with modular kinetic panels
+Create a system that feels alive: shifting colors, moving fabrics, and breathable envelope behaviors
+Inputs → actions
+Wind: rotate panels toward wind direction for ventilation
+Human proximity/motion: change panel color logic + raise/lower hanging fabrics
+Color system: three sliding layers (blue/green/red) blend into different atmospheres
+Project video
+If it doesn’t load, use the direct link below.
+Direct link: Open video on Google Drive (https://drive.google.com/file/d/1V6gu4zPW5gRHn1GVsYRYryNXuHkLlAZB/view)
+Background: Orosi as a precedent for adaptive daylight
+Orosi is a traditional Iranian architectural element: a latticed window filled with colorful pieces of glass and Iranian–Islamic patterns. Beyond aesthetic value, it shapes daylight by filtering sun rays into colored projections—functioning as a passive strategy to adjust light quality and atmosphere. This project builds on that principle and asks: what if Orosi becomes an interactive spatial system rather than a fixed window?
+Precedent: immersive colored light as a spatial medium.
+Reference: color projection and patterning inform the pavilion’s atmosphere goals.
+Design concept: a kinetic pavilion of panels + hanging fabrics
+The pavilion is composed of a modular ceiling grid and layered panel units that translate Orosi’s colored-light logic into a physical system. Instead of glass, the concept uses colored sliding sheets and hanging fabrics to filter and modulate light. The hanging elements also make the interaction legible: users can see and feel the pavilion respond in real time.
+Axonometric concept: modular grid + hanging colored elements (three-layer kinetic color system).
+Panel grid: a patterned carrier for kinetic layers and modular units.
+Hanging fabrics: translucency + overlap produce blended atmospheres that change through motion.
+Interaction logic (experience behavior)
+The goal was to create a pavilion that offers a mesmerizing and memorable experience by responding to both environment and human activity. The height of the fabric modules and the perceived color of the panels react to physical movement and proximity. As a person walks through the pavilion, the fabrics vary in height with distance, and the color logic shifts—e.g., a panel may transition toward blue as a user approaches and alter when the user is directly beneath it.
+Storyboard silhouettes: the pavilion reacts across movement, gathering, and pause moments.
+Elevation sequence: visible changes in fabric height and color distribution as users move.
+Stimuli → actions: wind drives panel rotation; human presence/motion drives color transitions and fabric movement.
+System architecture: sensing, computation, and actuation
+The concept is organized as a simple input–process–output loop. Environmental and human metrics are sensed, interpreted in a control layer, and translated into mechanical actions through actuators.
+Inputs (stimuli)
+Environmental metrics: wind direction / speed
+Human metrics: proximity and physical movement
+Possible digital layer: smartphone data analytics (conceptual)
+Sensing + control
+Wind sensor reads direction for rotation behavior
+Ultrasonic proximity sensor detects a user below a module
+Software logic maps sensor readings to target states (open/close, rotate, slide, expand/contract)
+Actuation
+Servo motor: rotates panels for ventilation alignment
+Linear actuator: slides color layers into one another
+Shape Memory Alloy (SMA): contracts/extends to raise/lower fabrics
+Pipeline: metrics → sensors/software → actuators → performance + experiential outcomes.
+Exploded mechanism: layered sheets (RGB) slide via linear actuation; rotation supports ventilation behavior.
+SMA concept: contraction/extension at two attachment points moves hanging fabrics up/down.
+Performance + experiential targets
+Optimal daylighting/shading: treat color + translucency as a controllable daylight filter.
+Ventilation awareness: rotating panels align with wind direction to improve air movement.
+Memorable atmosphere: blended RGB layers create changing spatial moods as users move.
+User engagement: motion and color provide immediate feedback to presence and proximity.
+Final concept: responsive fabrics + kinetic color layers produce a dynamic interior experience.
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+Links
+Watch the project video
+
+=== PAGE amirgoli.com/projects/project-5 ===
+All projects
+Fabrication projects.
+Selected fabrication projects — robotic, CNC, laser, full-scale.
+Robotic
+CNC + laser
+Prototyping
+This page collects selected digital fabrication projects that connect computational design with physical making, from robotic toolpaths and pick-and-place experiments to CNC-produced, full-scale plywood structures.
+Jump to: ROBOTISM • INTEGRITY • CLIMATE‑RESPONSIVE FACADE
+Parametric design
+Plywood structures
+Robots + CNC
+Assembly planning
+ROBOTISM
+Robotic Fabrication Workshop (Pick & Place + Light Painting)
+Workshop project • Group work • KUKA KR6 (KRC2/KRL) • Rhino/Grasshopper toolpaths
+ROBOTISM is a 10-day workshop project in robotic fabrication and computational design. Working in teams, we learned the fundamentals of robot programming and toolpath thinking, then applied them in two tracks: (1) light painting using robot-generated motion paths, and (2) pick-and-place fabrication using a KUKA KR6 equipped with a pneumatic gripper. The final outcome was a full-scale plywood pavilion assembled from robot-placed components and completed with a collaborative human–robot fastening workflow.
+KUKA KR6
+KRC2 + KRL
+Rhino + Grasshopper
+G-code
+Pick & Place
+18mm plywood
+Project at a glance
+Context
+Workshop project • Group work • Robotic fabrication + computational design
+Institution: University of Tehran
+Role: Design, software, and fabrication
+Robot platform: KUKA KR6 with KRC2 controller
+Supervisor: Dr. Ramtin Haghnazar (and team)
+Key constraints
+Material limit: ~40 m² of 18mm plywood
+Robot reach: ~1.6 m (influenced segmentation and assembly planning)
+Process requirement: collision-aware paths and stable intermediate states
+Outcomes
+Light-painted drawings generated from Grasshopper-defined curves and robot motion paths
+Pick-and-place prototypes exploring stability, stacking logic, and assembly sequencing
+A fabricated pavilion split into 9 transportable sections and assembled on campus
+Workshop process
+The workshop began with an introduction to KRL syntax and the fundamentals of generating machine-readable motion instructions. After the initial training, we worked in small groups through a sequence of exercises aimed at building intuition for toolpaths, robot constraints, and fabrication-ready geometry.
+1) Toolpath thinking
+We practiced defining continuous motion paths and understanding how speed, continuity, and reach constraints shape what is fabricable.
+2) From parametric curves to motion
+Curves were authored in Rhino/Grasshopper, then translated into robot-readable instructions (G-code/KRL workflow depending on the exercise).
+3) Physical validation
+Each digital path/sequence was validated in the real workspace—checking collisions, grip reliability, and whether the assembly remains stable during placement.
+Exercise 1: Light painting
+For the first exercise, we defined continuous curve patterns in Grasshopper 3D and used them to generate a robot motion path. After producing the corresponding instructions, we mounted a simple LED on the robot head and captured long-exposure photographs while the robot traced the curves in space.
+Light painting in the lab using an LED tool mounted on the robot.
+Parametric curve pattern translated into robot motion.
+Exploring continuity, speed, and curvature in a single uninterrupted path.
+Exercise 2: Pick & place prototypes
+In the next exercise, each group designed a structure using wooden pieces with fixed dimensions and counts. The objective was to assemble the structure via pick-and-place while ensuring stability throughout the sequence—prioritizing an assembly logic that could stand without relying on screws or glue during placement.
+Early stacking tests to verify grip, alignment tolerance, and stability.
+Sequencing matters: stable intermediate states reduce failure during placement.
+Iterating on geometry and stacking logic to increase height while maintaining balance.
+Final product: Plywood pavilion
+After the introductory tasks, teams proposed pavilion concepts at the scale of 1:1. Given the available material (~40 m² of 18mm plywood), designs were reviewed by a jury and one concept was selected for fabrication. The final design was refined and prepared for robotic assembly.
+Segmentation + assembly planning
+Because the robot reach was limited (~1.6 m) and the build site introduced placement constraints, the arch was divided into transportable sections. The strategy was to halve the arch and split the halves into 4 and 5 parts (a total of 9 sections).
+Surface
+Contoured surface
+Locating plywoods
+The nine sections
+Connection strategy
+Two approaches were explored for connecting pieces during assembly: (1) a robotic gluing routine using a glued roller, or (2) a collaborative workflow where a person fastens parts after robot placement using a pneumatic nail gun. Due to time constraints and practical considerations, the collaborative method was selected for the final build.
+Robotic placement along the pavilion curve with a human-in-the-loop fastening strategy.
+Process montage: simulation views, workshop fabrication scenes, and on-site installation steps.
+On-site installation
+The fabricated sections were transported to campus and assembled on site. Installation was completed in approximately two hours, demonstrating how up-front planning (segmentation, sequencing, and connection strategy) can make large-scale fabrication workflows feasible within tight workshop timelines.
+Transporting and positioning a fabricated section.
+Collaborative assembly: alignment + fastening during installation.
+Final adjustments as the pavilion geometry is locked in place.
+What this project demonstrates
+Bridging parametric design and fabrication
+Parametric geometry becomes fabrication-ready only when translated into stable sequences, tolerances, and collision-aware robot motions.
+Designing for constraints
+Robot reach, end-effector behavior, and material limits directly shape form, segmentation, and assembly strategy.
+Human–robot collaboration
+Hybrid workflows (robot placement + human fastening) can be a practical solution for time-limited contexts such as workshops and rapid prototyping.
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+INTEGRITY
+Nexorade Plywood Pavilion
+Academic project • Group work • University of Art • Role: conceptualization, fabrication
+INTEGRITY is a full-scale plywood pavilion developed as a digital fabrication project using a Nexorade structural logic. The project was designed and tested digitally, produced from 18 mm plywood sheets using CNC cutting, and assembled on site using screwed connections (no adhesives).
+Nexorade structure
+18mm plywood
+CNC cutting
+Screw assembly
+Full-scale installation
+Project at a glance
+Project details
+Type: Academic project (group work)
+Institution: The University of Art
+Role: Conceptualization, design development, and fabrication
+Supervisor: Dr. Ramtin Haghnazar (and team)
+Material + making
+Material: 18 mm plywood sheets
+Production: CNC-based digital fabrication
+Assembly: screw-fastened elements and on-site installation
+Goal
+Translate a parametric surface into a buildable lattice
+Develop repeatable element logic and connection details
+Validate constructability through full-scale prototyping and assembly
+Parametric workflow
+The digital pipeline starts with defining main curves and a guiding surface, then generating a lattice pattern that is adjusted by rotating and extending elements to achieve structural continuity. Element geometry and connection details are finalized to support straightforward assembly and accurate positioning during fabrication.
+Diagram sequence: curves → surface → pattern → element rotation/extension → pavilion form.
+Element development: extrusion along surface normals, extension logic, and final element shaping for assembly.
+Fabrication and assembly
+After digital testing and finalization, elements were produced and labeled for assembly. CNC milling supported accurate cuts and alignment features, while the on-site build relied on screw fastening and coordinated lifting/positioning to form the final pavilion geometry.
+CNC cutting/milling used to produce plywood components.
+Assembly procedure.
+On-site positioning to complete the final structure.
+Detail view: Nexorade lattice geometry and repetitive element logic that supports the global form.
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+Climate‑responsive facade
+CRF: Biomimetic Kinetic Shading Inspired by Chameleon Eyes
+Academic project
+Climate‑Responsive Façade (CRF) is a biomimetic, textile-based kinetic envelope prototype designed to improve visual comfort (daylight quality + glare control) in hot and arid climates. Inspired by how chameleons move their eyes independently, each façade module can adjust its aperture and orientation in real time, enabling localized shading responses for different zones behind the same façade.
+The workflow connects parametric design (Rhino/Grasshopper + Python) to daylighting simulations (ClimateStudio/Radiance), then validates the system through a physical prototype actuated by linear actuators and controlled via an Arduino with LDR light sensors. The result is a façade concept that offers granular control over daylight penetration while preserving openness and reducing discomfort glare.
+Biomimicry
+Kinetic facade
+Rhino + Grasshopper
+ClimateStudio / Radiance
+Arduino + LDR
+Linear actuators
+Fabric prototyping
+Project at a glance
+Context
+Type: Academic project (group work)
+Institution: The Pars University
+Supervisor: Dr. Matin Alaghmandan
+Role: Conceptualization, software development, simulation, prototyping
+System concept
+Module geometry: regular hexagon (high packing efficiency + multi-directional response)
+Mechanism: 3 fixed arms + 3 movable arms controlling the opening
+Skin: stretch textile that tolerates multi-direction movement while staying taut
+Control modes: manual (user-defined) and responsive (sensor + sun-path driven)
+Biomimetic idea and module behavior
+Biomimetic reference: chameleons track targets with independently moving eyes, inspiring independent module motion across the facade.
+Each hexagonal unit can open/close its aperture by coordinating three movable arms against a fixed frame.
+Sun-path driven configuration studies that map solar angles to module states.
+Physical prototype: actuation + textile behavior
+The prototype validates real-time adaptability using a lightweight structure and a stretch-fabric skin. Three linear actuators drive the movable arms of each unit; LDR sensors read local light levels and feed the controller; and an Arduino UNO coordinates actuation through relays. The stretch textile accommodates multi-direction motion while maintaining continuous surface tension.
+Mechanism study: arm movement + fabric deformation define the aperture geometry.
+Prototype validation: open/closed states achieved via actuator-driven arms and a tensioned textile skin.
+Video demo
+If it doesn’t load, use the direct link below.
+Open the video on Google Drive (https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view)
+What this project demonstrates
+Multi-scale integration
+Bridges biomimetic concept design, parametric control logic, simulation evaluation, and physical prototyping in one pipeline.
+Granular comfort control
+Independent modules allow localized shading responses—supporting comfort without forcing a single global “open/closed” facade state.
+Soft kinetics
+Stretch textiles enable richer motion and lighter mechanisms compared to rigid-panel systems—well-suited for responsive envelope research.
+One-page portfolio
+Tip: open the full-size version to read the diagrams and captions.
+
+=== PAGE amirgoli.com/publications ===
+Publications.
+A scholarly journey through design, computation, and AI, written down as it happens. Each piece is a small attempt to understand how design and technology shape one another.
+Google Scholar (https://scholar.google.com/citations?user=68H-5CAAAAAJ)
+ResearchGate (https://www.researchgate.net/profile/Amir-Goli)
+ORCID (https://orcid.org/0000-0002-4929-6645)
+Type
+Year
+2026
+AI-Assisted Archival Analysis for Facade System Retrofits in Heritage Buildings
+Milosevic, S., Goli, A., & Aksamija, A.
+Proceedings of the Facade World Congress 2026, Pittsburgh, PA, September 28–October 2. facadetectonics.org (https://www.facadetectonics.org/papers/ai-assisted-archival-analysis-for-facade-system-retrofits-in-brutalist-buildings)
+Conference
+The Role of Virtual Reality in Enhancing Social Interactions for Construction of Tacit Knowledge in Architecture
+Goli, A., & Dastmalchi, M. R.
+In Routledge Handbook of Interior Architecture (Ch. 35). doi:10.4324/9781003475057-35
+Book chapter
+A Framework for Prompt Writing for Text-to-Image Generation in Interior Design Education
+Ossen, D. R., & Goli, A.
+In Routledge Handbook of Interior Architecture (Ch. 32). doi:10.4324/9781003475057-32
+Book chapter
+2025
+Virtual Reality for Adaptive Reuse Thinking in Architecture Education
+Goli, A., & Dastmalchi, M. R.
+ACADIA 2025, vol. 2, pp. 464–472. doi:10.52842/conf.acadia.2025.2.464
+Conference
+Influence of water temperature on mist spray effectiveness for thermal comfort in semi-outdoor spaces in extremely hot and arid climates
+Soliman, A. M., Ossen, D. R., Alwarafi, A., & Goli, A.
+Buildings. doi:10.3390/buildings15091410
+Journal
+Development of a human brain matrix through advanced digital fabrication and 3D scanning
+Dastmalchi, M., Goli, A., & Haeri, M.
+Journal of Neuropathology & Experimental Neurology, 84(6), 546. doi:10.1093/jnen/nlaf040
+Poster
+2024
+Enhancing tacit knowledge construction in architectural engineering education through 4E cognition and virtual reality
+Goli, A., & Dastmalchi, M. R.
+IEEE Frontiers in Education (FIE). doi:10.1109/FIE61694.2024.10893406
+Conference
+Embodied learning in virtual reality: Comparing direct and indirect interaction effects on learning outcomes
+Dastmalchi, M. R., & Goli, A.
+IEEE Frontiers in Education (FIE). doi:10.1109/FIE61694.2024.10892964
+Conference
+From theory to practice: An immersive VR framework for developing tacit knowledge in architectural education
+Goli, A., & Dastmalchi, M. R.
+IEEE ISMAR (poster, accepted).
+Poster
+2022
+Architectural design game: A serious game approach to promote teaching and learning using multimodal interfaces
+Goli, A., Teymournia, F., Naemabadi, M., & Andaji, A.
+Education and Information Technologies. doi:10.1007/s10639-022-11062-z
+Journal
+2021
+Parametric structural topology optimization of high-rise buildings considering wind and gravity loads
+Goli, A., Alaghmandan, M., & Barazandeh, F.
+Journal of Architectural Engineering. doi:10.1061/(asce)ae.1943-5568.0000511
+Journal
+No publications match the selected filters.
+
+=== PAGE amirgoli.com/activities ===
+Activities.
+Selected service across research, peer review, and academic life, beyond the writing :)
+Graduate Research Assistantship
+Supported faculty projects across conversational AI, VR, architectural history, fabrication, and sustainability. Produced literature syntheses, experimental study protocols, data and automation pipelines, prototype tools, and draft manuscripts.
+Contributed to an interdisciplinary collaboration with the KU Medical Center to develop a Human Brain Cutting Matrix using digital fabrication and 3D scanning, with outcomes progressing through KU tech-transfer and patenting workflows.
+KU School of Architecture & Design
+Unity prototyping
+Human–AI collaboration
+Study design
+Applied fabrication
+Engagement
+Conference participation
+Presenter, attendee, and community member in VR, HCI, and architectural-education research; engaged with communities around conversational AI in immersive environments and design cognition.
+Volunteer at IEEE VR and ISMAR
+Student volunteer at IEEE VR and ISMAR. Presented interactive VR showcases across University of Kansas campuses through hands-on demos.
+Prototype development in the studio
+Built Unity-based VR prototypes that integrate conversational AI and modern LLM and VLM pipelines, including RAG and fine-tuning with QLoRA. Studied how embodiment and dialogue style shape reasoning and learning outcomes.
+Peer review service
+Journals
+Frontiers in Virtual Reality
+The Journal of Multimedia Tools and Applications
+Journal of Infrastructure Policy and Development
+Conferences
+IEEE ISMAR
+CAADRIA
+IEEE Frontiers in Education
+ICHELT
+IEEE Digital Education and MOOCs Conference
+Awards
+Graduate Student Award for Distinguished Service, University of KansasNominee
+The Honor Society of Phi Kappa Phi (ΦΚΦ)
+KU Graduate Student Travel Funds2023, 2024, and 2025
+University Graduate FellowshipUniversity of Kansas
+Architectural Technology program, Pars UniversityFirst rank
+
+=== PAGE amirgoli.com/contact ===
+Get in touch,
+Let’s talk about applied AI, engineering knowledge, and the information problems you’re working on. You can reach me by email or on LinkedIn.
+Email
+amirgoli [at] ku [dot] edu
+LinkedIn
+@amir-goli (https://www.linkedin.com/in/amir-goli-527738135/)
+Google Scholar
+Profile (https://scholar.google.com/citations?user=68H-5CAAAAAJ)
+ORCID
+0000-0002-4929-6645 (https://orcid.org/0000-0002-4929-6645)
+ResearchGate
+Profile (https://www.researchgate.net/profile/Amir-Goli)
+University
+University of Kansas
+Collaboration
+I’m open to collaborations and applied AI projects involving technical documents, engineering knowledge, and evidence-grounded systems. If you’re working with complex records and want to make them more useful to people, I’d like to hear about it.
+Document intelligence
+Multimodal retrieval
+Evidence & human review
+Or just talk
+The avatar in the left column is a working AI assistant. Hold the mic and ask anything about the research, projects, or this site. It pulls from a current CV and answers aloud.
+This site has a working AI assistant. Tap the floating mic at the bottom-right to open it, then ask anything about the research, projects, or this site. It pulls from a current CV and answers aloud.
+
+=== PORTFOLIO amirgoli.com/portfolio/ ===
+Computational design portfolio
+Amir Goli.
+Computational and AI tools that streamline design and engineering workflows.
+Selected works
+Introduction
+Who I am
+I build computational and AI tools that streamline design and engineering workflows.
+Now
+PhD student in Architectural and Building Sciences/Technology, The University of Kansas (2023–present)
+Graduate Research Assistant since August 2023
+Before
+Master of Architectural Technology, Pars University; Bachelor of Architectural Engineering, Shahid Chamran University of Ahvaz
+Graduate Teaching Assistant (Sep 2020–Dec 2021), teaching Rhino and Grasshopper computational design
+Industry
+Innovation Lab Intern, Dimensional Innovations, summer 2026
+Developed tools that make a CAD archive searchable
+Rhino + Grasshopper
+Python
+C# + Unity
+FDM printing
+CNC milling
+Robotic toolpaths
+Introduction
+Chapter 01
+New ways to work with 3D form
+Gesture, voice and VR interfaces for modeling and reviewing design
+01 · New ways to work with 3D form
+Modeling in Rhino with hands, vision and voice
+I developed an educational design game inside Rhino and Grasshopper: Python turns hand, vision and voice input into modeling actions with immediate feedback.
+Hand tracking
+Finger counting
+Speech commands
+Python in Grasshopper
+Geometry and feedback
+Game modes
+Five, each based on a well-known building
+In one mode
+Finger spacing sets the curvature of two towers
+Published
+Education and Information Technologies, 2022
+Project page →Full video ↗ (https://drive.google.com/file/d/1kllvV_TSMkaUgj0LKeozu8s9dpi2kJJ5/view)
+01 · Interaction
+01 · New ways to work with 3D form
+Building and testing a space at full scale in VR
+Tools
+A tablet, grid-assisted placement and three modes: place, demolish, edit
+Feedback
+Green marks a valid placement, red an invalid one
+My role
+I designed and implemented the flow, interface and interaction logic, and ran the study sessions
+Result
+A preliminary user study suggested it is usable and engaging
+A Unity (C#) VR environment where learners turn an old warehouse into a new interior.
+Project page →Full video ↗ (https://drive.google.com/file/d/1-a1VrK__LOlNVcse30K0oBG3ocFixkGo/view)
+01 · Interaction
+Chapter 02
+Reusable tools and generative form
+A wind-load component and a topology-optimization workflow for tall-building structure
+02 · Reusable tools and generative form
+A repeatable loop from geometry and loads to structural form
+Geometry, loads and the resulting form stay connected in one repeatable process.
+Design domain
+Grasshopper geometry
+Loads
+Wind from WS-Snake; separate gravity cases
+Analysis
+Finite element mesh and analysis
+Add / remove
+BESO step; Ameba supplies the solver
+Converged pattern
+Target volume reached
+repeat until converged
+What a designer can change
+Symmetry
+Repeated patterns
+Protected regions
+Target volume
+Load cases
+2D and 3D test problems
+Project page →
+02 · Tools and form
+02 · Reusable tools and generative form
+A Grasshopper component that brings wind loads into the model
+Wind loading usually sits in code tables and separate analysis software, away from the design model.
+I developed WS-Snake and its Python components. It calculates facade pressure and suction from wind direction, exposure, orientation and height, and applies them as nodal loads on the structural model.
+Method
+National Building Code of Canada 2015
+Released
+Publicly in 2019, on Food4Rhino
+Pressure
+Suction
+Nodes
+The components on the canvas
+Project page →
+02 · Tools and form
+02 · Reusable tools and generative form
+Families of bracing patterns, not one answer
+Case study
+48 stories, 192 m tall, on a 36 m × 36 m plan
+My part
+Master’s dissertation: I did the modeling, optimization, load setup, analysis, figures and writing
+Published
+Goli, Alaghmandan and Barazandeh, Journal of Architectural Engineering 27(4), 2021
+Project page →
+02 · Tools and form
+02 · Reusable tools and generative form
+Form finding: comparing tower shapes by their drag
+Beyond the bracing topology, I explored how the tower’s overall form shapes its wind response.
+Massing options
+Parametric massing options compared on CFD-style outputs such as drag trends, to see how geometry can reduce wind demand before structural optimization begins.
+Project page →
+02 · Tools and form
+Chapter 03
+From digital model to physical making
+Robotic, CNC and kinetic prototypes built with project teams
+03 · From digital model to physical making
+Robot motion paths from parametric curves
+In a 10-day group workshop at the University of Tehran, Grasshopper curves drove a KUKA KR6 robot: LED light painting, then pick-and-place with a pneumatic gripper.
+Pavilion
+About 40 m² of 18 mm plywood. The robot’s ~1.6 m reach set nine transportable sections; the robot placed parts, people fastened them, and it went up on site in about two hours.
+My part
+Grasshopper geometry and robot motion paths, with the workshop team
+Form finding: surface, contours, part placement, sections
+Project page →
+03 · Fabrication
+Project page →Full video ↗ (https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view)
+03 · Fabrication
+03 · From digital model to physical making
+A kinetic textile module that opens and closes with light
+A hexagonal shading module, inspired by chameleon eyes: three fixed and three movable arms stretch a textile skin.
+I developed the Rhino/Grasshopper and Python workflow linking aperture and orientation to ClimateStudio/Radiance daylight and glare studies.
+Prototype
+Linear actuators, Arduino and light sensors
+Team
+Group project, Pars University; supervisor Dr. Matin Alaghmandan. My part: concept, software, simulation and prototyping.
+Project page →Full video ↗ (https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view)
+03 · Fabrication
+03 · From digital model to physical making
+Designed in Grasshopper, tested in daylight simulation
+My part
+In a group project at Pars University, I developed the Rhino/Grasshopper and Python workflow for the shading modules.
+Two modes
+Each module’s aperture and orientation, set by hand or by sensor readings and the sun path.
+Simulation
+Configurations linked to ClimateStudio/Radiance daylight and glare studies.
+Grasshopper definition with Python control
+Daylight and glare simulation · December 21
+Chapter 04
+Interpreting intent with specialists
+A parametric cutting guide for neuropathology, developed with KU Medical Center
+04 · Interpreting intent with specialists
+A routine cut that depends on a steady hand
+In neuropathology, fixed whole brains are cut by hand into coronal slabs before study.
+Small changes in blade angle or pressure give slabs of uneven thickness. Fixed-size cutting boxes cannot fit the range of specimen sizes, and boxes custom-made from scans are too costly for routine work.
+My contribution
+The Grasshopper-based parametric design, within a collaborative device-development and research project.
+Freehand
+Guided by slots
+Schematic side view, not measured data
+Design side
+KU School of Architecture & Design
+Computational design and fabrication
+Specialist side
+KU Medical Center Pathology and Laboratory Medicine, with the KU Alzheimer’s Disease Research Center
+Requirements, slicing and measurement
+04 · Parametric cutting guide
+04 · Interpreting intent with specialists
+From a specialist’s requirements to a printed prototype
+Requirement
+Geometric rule
+Hold the specimen in a consistent orientation
+A cradle with the superior surface down and the occipital pole against a stop
+Parallel, evenly spaced cuts
+Guide slots every 4.5 mm; alternate slots give 9 mm slabs
+Fit different specimen sizes without compression
+Adjustable side stabilizers and a movable occipital stop
+Lift the slabs out in order
+A modular body that separates into two halves
+Patent drawing
+Printed prototype
+Process
+Fused deposition modeling in PLA
+Print time
+About 24–30 hours for a full set
+Material cost
+Under $30 per device
+04 · Parametric cutting guide
+04 · Interpreting intent with specialists
+What the guide changed, and where it stands
+80.4%
+lower within-slice thickness variability with the guide than freehand
+Freehand · SD 1.454 mm
+Guided · SD 0.285 mm
+A small, nonrandomized comparison of fixed human brains cut by an experienced prosector; the findings apply to the tested conditions.
+Within-slice range
+3.13 mm → 0.57 mm
+Mean range within a slab
+Observed slicing time
+About 73% shorter
+Descriptive observation, no statistical test
+Patent
+U.S. provisional patent application filed December 2025 · patent pending
+Manuscript
+Revised manuscript resubmitted to PLOS ONE, 2026 ·
+Abstract
+Meeting abstract, Journal of Neuropathology & Experimental Neurology 84(6), 2025
+04 · Parametric cutting guide
+Chapter 05
+Design knowledge that can be reused
+Making twenty years of CAD searchable by what a part is, not what it was named
+05 · Design knowledge that can be reused
+Have we built this before?
+360,000+
+SolidWorks files
+~20
+Years of projects
+At Dimensional Innovations, earlier solutions were hard to find without remembering a filename.
+As an Innovation Lab intern in summer 2026, I developed a prototype that makes this archive searchable by design need.
+CAD archive
+Parts, assemblies and drawings in project folders
+Evidence
+Geometry, drawings, bills of materials, assembly links
+Knowledge graph
+Structured descriptions that cite the evidence
+Semantic space
+Retrieval methods compared against a baseline
+Search and reuse
+Find by design need, then open the source file
+Project page →Full video ↗ (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
+05 · Design memory
+05 · Design knowledge that can be reused
+Search by what it is, not what it was named
+Screen recording of the internship prototype
+01
+Describe the part in plain words
+02
+Earlier designs come back ranked, each with the reason it matched
+03
+One click leads back to the source file
+Project page →Full video ↗ (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
+05 · Design memory
+Computational design portfolio
+Thank you.
+I would be glad to take your questions and talk through any project in more depth.
+amirgoli.com
