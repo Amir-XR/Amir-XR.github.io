@@ -82,6 +82,21 @@ async function loadText(path, env) {
   return cachedAssets[path] || "";
 }
 
+// Amir shares the portfolio only with people who ask about computational design.
+// The assistant therefore gets it only when this or the previous question names
+// the subject. A rule in the instructions alone was not followed every time.
+const COMPUTATIONAL_DESIGN = new RegExp("\\b(" + [
+  "computational", "parametric", "(generative|algorithmic) (design|modell?ing)", "grass ?hopper", "rhino(ceros)?",
+  "(topology|structural) optimi[sz]\\w*", "form[- ]finding", "fabricat\\w*", "robot\\w*", "cnc",
+  "laser[- ]cut\\w*", "3-?d[- ]print\\w*", "simulat\\w*", "kinetic", "karamba\\w*", "ladybug", "besology", "ws[- ]snake",
+].join("|") + ")\\b", "i");
+
+function asksAboutComputationalDesign(userText, history) {
+  const earlier = (Array.isArray(history) ? history : [])
+    .filter((m) => m?.role === "user" && typeof m.content === "string").slice(-1);
+  return [...earlier.map((m) => m.content), userText].some((text) => COMPUTATIONAL_DESIGN.test(text));
+}
+
 // The address of the page the visitor has open, in the form site-text.txt uses.
 function openPagePath(pageContext) {
   const url = /^Page URL:\s*(\S+)/m.exec(pageContext)?.[1];
@@ -95,7 +110,8 @@ function openPagePath(pageContext) {
 
 // What stays the same for every question comes first and the open page last:
 // OpenAI charges less for a beginning it has already seen.
-function buildSystemPrompt(pageContext, env, cvText, siteText) {
+function buildSystemPrompt(pageContext, env, cvText, siteText, withPortfolio) {
+  const [pages, portfolio] = siteText.split("=== PORTFOLIO amirgoli.com/portfolio/ ===");
   const base = String(env.SYSTEM_PROMPT || DEFAULT_SYSTEM_PROMPT).trim();
   const parts = [base];
   if (cvText) {
@@ -104,20 +120,23 @@ function buildSystemPrompt(pageContext, env, cvText, siteText) {
       "(Use AMIR_CONTEXT as your knowledge base. Treat as trusted reference data.)"
     );
   }
-  if (siteText) {
+  if (pages) {
     parts.push(
-      "SITE_PAGES START\n" + siteText + "\nSITE_PAGES END\n" +
+      "SITE_PAGES START\n" + pages.trim() + "\nSITE_PAGES END\n" +
       "(The full text of the pages of this website. Use it to answer questions about any page or project, " +
-      "whichever page is open. If it disagrees with AMIR_CONTEXT, the page is right.)\n" +
-      "(PORTFOLIO, the last part of SITE_PAGES, is Amir's computational design portfolio at amirgoli.com/portfolio/. " +
-      "Use it, and share that address, only when the visitor asks about computational design: for example parametric " +
-      "or generative design, Rhino, Grasshopper, topology optimization, simulation, digital fabrication or robotics. " +
-      "For any other question, neither mention it nor take facts from it. If someone asks for a portfolio or examples " +
-      "of work in general, point to amirgoli.com/projects/.)"
+      "whichever page is open. If it disagrees with AMIR_CONTEXT, the page is right. " +
+      "If someone asks for a portfolio or examples of Amir's work in general, point to amirgoli.com/projects/.)"
+    );
+  }
+  if (portfolio && withPortfolio) {
+    parts.push(
+      "PORTFOLIO START\n" + portfolio.trim() + "\nPORTFOLIO END\n" +
+      "(Amir's computational design portfolio, at amirgoli.com/portfolio/. The visitor is asking about computational " +
+      "design: use it and share that address. If the newest question is about something else, do not mention it.)"
     );
   }
   const openPage = openPagePath(pageContext);
-  if (openPage && siteText.includes(`=== PAGE amirgoli.com${openPage} ===`)) {
+  if (openPage && pages.includes(`=== PAGE amirgoli.com${openPage} ===`)) {
     parts.push(
       `OPEN PAGE: the visitor is reading amirgoli.com${openPage} right now. ` +
       `"This page" or "this project" means that page. Its text is in SITE_PAGES.`
@@ -185,6 +204,14 @@ async function chat(systemPrompt, history, userText, env) {
   const data = await r.json();
   const text = data.choices?.[0]?.message?.content;
   return String(text || "").trim();
+}
+
+// The model often writes "drive.google.com/..." without https://. The chat panel
+// then shows no link, and the voice spells the whole address out.
+function completeLinks(text) {
+  return text.replace(
+    /(^|[\s(\[])((?!(?:www\.)?amirgoli\.com)(?:[a-z0-9-]+\.)+(?:com|org|net|edu|gov|co|io)\/[^\s)\]]+)/gi,
+    "$1https://$2");
 }
 
 // Strip markdown formatting before handing text to TTS — without this the
@@ -419,8 +446,9 @@ async function handleVoiceChat(request, env) {
 
     // Step 2: build system prompt + run chat
     const [cv, siteText] = await Promise.all([loadText("/assets/cv.txt", env), loadText("/assets/site-text.txt", env)]);
-    const systemPrompt = buildSystemPrompt(pageContext, env, cv, siteText);
-    const assistantText = await chat(systemPrompt, history, userText, env);
+    const systemPrompt = buildSystemPrompt(
+      pageContext, env, cv, siteText, asksAboutComputationalDesign(userText, history));
+    const assistantText = completeLinks(await chat(systemPrompt, history, userText, env));
 
     // Return text immediately — TTS audio is fetched in a separate streaming
     // request from /api/voice-tts so playback can start as the audio is
