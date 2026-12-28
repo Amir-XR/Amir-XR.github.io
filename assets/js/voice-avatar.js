@@ -251,6 +251,11 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       (ua.includes("Mac") && navigator.maxTouchPoints > 1);
   })();
 
+  // Safari on the Mac shares one of those quirks: like iOS, it does not play a
+  // WAV stream of unknown length, so both get the reply as one finished file.
+  const needsWholeAudio = isIOS ||
+    /^((?!chrome|chromium|android|edg|firefox).)*safari/i.test(navigator.userAgent || "");
+
   const remoteAudio = (() => {
     const a = document.createElement("audio");
     a.autoplay = false;  // we explicitly play after src is set
@@ -475,6 +480,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     interruptBtn = stop;
 
     stop.addEventListener("click", () => {
+      speechTurn++;  // drop a reply that is still loading
       try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
       stop.disabled = true;
       setStatus("Hold to talk");
@@ -625,6 +631,32 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     });
   }
 
+  let speechTurn = 0;
+  let speechFileUrl = "";
+
+  // The address to play for a reply: a stream that starts at once or, where
+  // that does not play, the finished file. Returns "" if the visitor pressed
+  // Stop while the file was loading.
+  async function getSpeechUrl(text) {
+    if (!needsWholeAudio) {
+      // Text is passed as base64 in the URL so audio.src can do a plain GET.
+      const t = btoa(unescape(encodeURIComponent(text)));
+      return TTS_URL + "?t=" + encodeURIComponent(t);
+    }
+    const turn = ++speechTurn;
+    const res = await fetch(TTS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error(`voice-tts API ${res.status}: ${await res.text().catch(() => "")}`);
+    const file = await res.blob();
+    if (turn !== speechTurn) return "";
+    if (speechFileUrl) URL.revokeObjectURL(speechFileUrl);
+    speechFileUrl = URL.createObjectURL(file);
+    return speechFileUrl;
+  }
+
   async function sendToWorker(audioBlob) {
     setStatus("Processing...");
     if (interruptBtn) interruptBtn.disabled = false;
@@ -668,12 +700,18 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     renderDialog();
 
     if (assistantText) {
-      // Stream TTS via the audio element. The browser starts playback as
-      // soon as the first chunk arrives — typically ~300 ms after the GET
-      // hits the worker, instead of waiting for the full mp3 to synthesize.
-      // Text is passed as base64 in the URL so audio.src can do a plain GET.
-      const t = btoa(unescape(encodeURIComponent(assistantText)));
-      remoteAudio.src = TTS_URL + "?t=" + encodeURIComponent(t);
+      let speechUrl = "";
+      try {
+        speechUrl = await getSpeechUrl(assistantText);
+      } catch (e) {
+        console.error("voice-tts failed:", e);
+        setStatus("Audio error. Hold to talk.");
+      }
+      if (!speechUrl) {
+        if (interruptBtn) interruptBtn.disabled = true;
+        return;
+      }
+      remoteAudio.src = speechUrl;
       ensureAudioAnalyser();  // (one-time setup; safe to call repeatedly)
       try { if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume(); } catch {}
       setStatus("Speaking...");
