@@ -1,12 +1,14 @@
 /**
  * Cloudflare Pages (Advanced mode): _worker.js
  *
- * The voice assistant runs in two requests:
+ * The voice assistant runs in three requests:
  *   POST /api/voice-chat
  *     1. STT  — POST https://api.openai.com/v1/audio/transcriptions   (gpt-transcribe)
  *     2. Chat — POST https://api.openai.com/v1/chat/completions       (gpt-6-luna, with cv.txt + site-text.txt, the text of every page)
  *   GET or POST /api/voice-tts
  *     3. TTS  — wss://api.openai.com/v1/realtime                      (gpt-realtime-2.1-mini, voice=ash)
+ *   POST /api/voice-gestures, at the same time as the speech
+ *     4. Gestures — POST https://api.openai.com/v1/decisions          (gpt-6-luna picks one, or none, per sentence)
  *
  * OpenAI switches off its text-to-speech endpoint (/v1/audio/speech) on
  * 6 January 2027, and a Realtime model takes its place. Only this worker talks
@@ -397,6 +399,82 @@ async function ttsFile(text, env, request) {
   return wavResponse(new Blob([wavHeader(size), ...pieces]), request, env);
 }
 
+// ---------- gestures of the avatar ----------
+
+const GESTURE_MODEL = "gpt-6-luna";     // the only model the Decisions API has
+const GESTURE_TIMEOUT_MS = 2500;        // the speech does not wait for this
+const GESTURE_MAX_SENTENCES = 16;
+const GESTURE_CHOICES = [
+  { value: "none", description: "No gesture. Right for most sentences: plain facts, details, email addresses, and whenever another choice does not clearly fit." },
+  { value: "nod", description: "A nod. The sentence itself says yes to the visitor's question or confirms it." },
+  { value: "explain", description: "Both hands open in front of the body. The sentence explains how something works or why, or gives the main idea of a project." },
+  { value: "page", description: "An open hand towards the web page beside the speaker. The sentence sends the visitor to a page of amirgoli.com." },
+  { value: "unsure", description: "Open palms and a tilted head. The speaker does not know, or the information is not available. Not for a polite maybe." },
+];
+
+// Splits the spoken text. A full stop inside an address or after a title or an
+// initial does not end a sentence.
+function splitSentences(text) {
+  const sentences = [];
+  let start = 0;
+  for (const m of text.matchAll(/[.!?]["”’)]*\s+(?=["“‘(]?[A-Z0-9])/g)) {
+    const piece = text.slice(start, m.index + 1);
+    if (/(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|Prof|St|vs|e\.g|i\.e|(?:[A-Z]\.)*[A-Z])\.$/.test(piece)) continue;
+    sentences.push(text.slice(start, m.index + m[0].length).trim());
+    start = m.index + m[0].length;
+  }
+  sentences.push(text.slice(start).trim());
+  return sentences.filter(Boolean);
+}
+
+// How long a sentence takes to say, counted in letters. Digits and the signs in
+// an address are spoken as words, and a pause follows the sentence.
+function spokenLength(sentence) {
+  const digits = (sentence.match(/\d/g) || []).length;
+  const signs = (sentence.match(/[./@_-](?=\w)/g) || []).length;
+  const commas = (sentence.match(/[,;:—](?=\s)/g) || []).length;
+  return sentence.length + digits * 3 + signs * 4 + commas * 3 + 6;
+}
+
+// One gesture, or "none", for each sentence of an answer.
+async function chooseGestures(text, question, env) {
+  const sentences = splitSentences(text).slice(0, GESTURE_MAX_SENTENCES);
+  const r = await fetch("https://api.openai.com/v1/decisions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    signal: AbortSignal.timeout(GESTURE_TIMEOUT_MS),
+    body: JSON.stringify({
+      model: GESTURE_MODEL,
+      input: `A calm speaker answers a visitor aloud.\n\nVisitor: ${question || "(not known)"}\n\nAnswer, sentence by sentence:\n` +
+        sentences.map((s, i) => `${i + 1}. ${s}`).join("\n"),
+      questions: sentences.map((_, i) => ({
+        type: "choice",
+        name: `s${i + 1}`,
+        instructions: `Which gesture does the speaker make with sentence ${i + 1} of the answer? Most sentences need none.`,
+        choices: GESTURE_CHOICES,
+      })),
+    }),
+  });
+  if (!r.ok) {
+    const t = await r.text().catch(() => "");
+    throw new Error(`Gestures failed (${r.status}): ${t}`);
+  }
+  const answers = (await r.json()).answers || [];
+  return sentences.map((sentence, i) => {
+    // A refused question has no choice: no gesture then.
+    const answer = answers.find((a) => a?.name === `s${i + 1}`);
+    const known = GESTURE_CHOICES.some((c) => c.value === answer?.choice);
+    return {
+      length: spokenLength(sentence),
+      gesture: known ? answer.choice : "none",
+      confidence: known ? Number(answer.confidence) || 0 : 0,
+    };
+  });
+}
+
 // ---------- request handler ----------
 
 async function handleVoiceChat(request, env) {
@@ -509,6 +587,26 @@ async function handleVoiceTts(request, env) {
   }
 }
 
+async function handleVoiceGestures(request, env) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed" }, request, env, 405);
+  }
+  let body = null;
+  try { body = await request.json(); } catch {}
+  // The same text that is read aloud, so that the lengths fit the speech.
+  const text = typeof body?.text === "string" ? stripMarkdownForTTS(body.text).slice(0, TTS_MAX_CHARS) : "";
+  if (!text) return jsonResponse({ error: "Empty text" }, request, env, 400);
+  const question = typeof body.question === "string" ? body.question.trim().slice(0, 500) : "";
+  try {
+    return jsonResponse({ sentences: await chooseGestures(text, question, env) }, request, env);
+  } catch (e) {
+    return jsonResponse({ error: String(e && e.message || e) }, request, env, 502);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -517,6 +615,9 @@ export default {
     }
     if (url.pathname === "/api/voice-tts") {
       return handleVoiceTts(request, env);
+    }
+    if (url.pathname === "/api/voice-gestures") {
+      return handleVoiceGestures(request, env);
     }
     if (url.pathname === "/api/realtime-token") {
       return jsonResponse(

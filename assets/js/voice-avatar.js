@@ -5,13 +5,15 @@
 //   Release mic    → stop, POST audio to /api/voice-chat,
 //                    receive { user_text, assistant_text, audio_base64 },
 //                    play audio + render chat
+//   While it plays → /api/voice-gestures names a gesture per sentence, the
+//                    avatar shows a few of them (avatar-gestures.js, -body.js)
 //   Tap stop while AI plays → cancel playback + new turn allowed
 //
 // Why this design: after extensive iteration, the OpenAI Realtime + WebRTC
 // path was unreliable across browsers (Firefox in particular). This boring
 // HTTP pipeline trades ~3s of extra latency for full reliability.
 
-const VOICE_AVATAR_VERSION = "2026-12-28-design";
+const VOICE_AVATAR_VERSION = "2026-12-29-gestures";
 console.info(
   "%c[voice-avatar] %cv" + VOICE_AVATAR_VERSION + " — HTTP pipeline, native <audio> on iOS",
   "color:#c5a3d6;font-weight:700",
@@ -20,6 +22,7 @@ console.info(
 
 const API_URL = window.AVATAR_API_URL || "/api/voice-chat";
 const TTS_URL = window.AVATAR_TTS_URL || "/api/voice-tts";
+const GESTURES_URL = window.AVATAR_GESTURES_URL || "/api/voice-gestures";
 
 // localStorage key for chat history that persists across pages.
 const HISTORY_KEY = "amirgoli_voice_chat_v2";
@@ -29,7 +32,6 @@ const elHold = document.getElementById("holdToTalk");
 const elStatus = document.getElementById("voiceStatus");
 const elChat = document.getElementById("voiceChat");
 const mvIdle = document.getElementById("avatarIdle");
-const mvTalk = document.getElementById("avatarTalk");
 
 if (!elHold || !elStatus || !elChat || !mvIdle) {
   console.warn("voice-avatar.js: widget elements not found");
@@ -157,99 +159,26 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   }
 
   // ============================================================
-  // ----------  AVATAR (poses + crossfade + head bob) ----------
+  // ----------  AVATAR (what the figure does)  ------------------
   // ============================================================
-  const AVATAR_BASE = (() => {
-    const src = mvIdle.getAttribute("src") || "assets/avatar/model_Idle.glb";
-    const i = src.lastIndexOf("/");
-    return i >= 0 ? src.slice(0, i + 1) : "assets/avatar/";
-  })();
+  // One figure with one resting movement. avatar-body.js lays the states and
+  // gestures over it. Until that is loaded, or if it fails, the figure rests.
+  let avatarState = "rest";  // "rest" | "listening" | "thinking" | "speaking"
+  let avatarBody = null;
+  let avatarGestures = null;
+  const stamp = new URL(import.meta.url).search;  // same version as this file
+  Promise.all([import("./avatar-body.js" + stamp), import("./avatar-gestures.js" + stamp)])
+    .then(([body, gestures]) => {
+      avatarBody = new body.AvatarBody(mvIdle);
+      avatarGestures = gestures;
+      avatarBody.state(avatarState);
+    })
+    .catch((e) => console.warn("[avatar] states and gestures are off:", e));
 
-  let posesData = null;
-  let currentPose = null;
-
-  // Single-viewer pose system: change mvIdle.src to swap poses. The legacy
-  // mvTalk viewer has been removed from new pages; old cached pages may still
-  // have it, so hide it defensively if it exists.
-  mvIdle.classList.remove("voice-hidden");
-  mvIdle.style.opacity = "1";
-  if (mvTalk) {
-    mvTalk.classList.add("voice-hidden");
-    mvTalk.style.display = "none";
+  function setAvatar(state) {
+    avatarState = state;
+    if (avatarBody) avatarBody.state(state);
   }
-
-  function setGesture(name) {
-    if (!posesData || !posesData.poses) {
-      console.warn(`[avatar] setGesture(${name}) skipped — posesData not loaded`);
-      return false;
-    }
-    const pose = posesData.poses[name];
-    if (!pose || !pose.file) {
-      console.warn(`[avatar] setGesture(${name}) skipped — no such pose in manifest`);
-      return false;
-    }
-    if (currentPose === name) return true;
-    const newSrc = AVATAR_BASE + pose.file;
-    currentPose = name;
-
-    // Camera angle: rotate the avatar -23deg only on the idle (resting) pose.
-    // For talking / gesture poses, keep the camera centered (0deg) so the
-    // animation reads cleanly.
-    const isIdle = name === "idle" || name === (posesData?.default || "idle");
-    const theta = isIdle ? "-23deg" : "0deg";
-    mvIdle.setAttribute("camera-orbit",     `${theta} 75deg 2.05m`);
-    mvIdle.setAttribute("min-camera-orbit", `${theta} 75deg 1.9m`);
-    mvIdle.setAttribute("max-camera-orbit", `${theta} 75deg 2.2m`);
-
-    mvIdle.src = newSrc;
-    // Force-play the new clip after it loads. model-viewer's autoplay can
-    // occasionally land on the last frame after a dynamic src change.
-    const kick = () => { try { mvIdle.play({ repetitions: Infinity }); } catch { try { mvIdle.play(); } catch {} } };
-    mvIdle.addEventListener("load", kick, { once: true });
-    setTimeout(kick, 60);
-    return true;
-  }
-
-  // Loop watchdog: model-viewer sometimes drops looping after a src change,
-  // so if the clip is at the end and we haven't reset recently, rewind it.
-  let lastLoopResetAt = 0;
-  (function loopWatchdog() {
-    try {
-      const d = mvIdle.duration;
-      const t = mvIdle.currentTime;
-      const now = performance.now();
-      if (d > 0.1 && t >= d - 0.05 && now - lastLoopResetAt > 100) {
-        mvIdle.currentTime = 0;
-        try { mvIdle.play(); } catch {}
-        lastLoopResetAt = now;
-      }
-    } catch {}
-    requestAnimationFrame(loopWatchdog);
-  })();
-
-  (async function initPoses() {
-    try {
-      const r = await fetch(AVATAR_BASE + "poses.json", { cache: "no-store" });
-      if (!r.ok) return;
-      posesData = await r.json();
-      const def = posesData.default || "idle";
-      const file = posesData.poses?.[def]?.file;
-      if (file) {
-        try {
-          mvIdle.src = AVATAR_BASE + file;
-          mvIdle.addEventListener("load", () => { try { mvIdle.play(); } catch {} }, { once: true });
-        } catch {}
-        currentPose = def;
-      }
-    } catch (e) {
-      console.warn("poses.json failed:", e);
-    }
-  })();
-
-  // Head bob — driven by the playing audio's amplitude.
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const avatarWrap = mvIdle.parentElement;
-  if (avatarWrap) avatarWrap.style.willChange = "transform";
 
   // ============================================================
   // ----------  AUDIO PLAYBACK + amplitude analysis  ------------
@@ -284,7 +213,6 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   let audioCtx = null;
   let analyserNode = null;
   let analyserBuf = null;
-  let smoothedRms = 0;
 
   // Create the AudioContext (for unlock + non-iOS analyser). On iOS we
   // deliberately stop here — we do NOT route remoteAudio through WebAudio,
@@ -316,7 +244,6 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       source.connect(analyserNode);
       analyserNode.connect(audioCtx.destination);  // also route to speakers
       analyserBuf = new Float32Array(analyserNode.fftSize);
-      requestAnimationFrame(amplitudeTick);
     } catch (e) {
       console.warn("audio analyser setup failed:", e);
     }
@@ -381,66 +308,86 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     }
   }
 
-  function amplitudeTick() {
-    if (!analyserNode) return;
+  // ---------- gestures while the voice plays ----------
+  // The page lies beside the figure only on wide screens. On small ones the
+  // assistant covers it, so nothing there can be shown with the hand.
+  const pageIsBeside = matchMedia("(min-width: 981px)");
+  let voiceSpeed = 0;   // learned from the answers so far
+  let speech = null;    // the answer that is read aloud now
+
+  // Asks for the gestures of an answer. Nothing waits for it: if it is late or
+  // fails, the figure speaks without them.
+  function prepareGestures(text, question) {
+    const mine = speech = { heard: [], sentences: null, plan: null, follower: null, levels: null, starts: null };
+    if (!avatarBody || avatarBody.reduced) return;
+    fetch(GESTURES_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, question }),
+    }).then(async (res) => {
+      if (!res.ok) throw new Error(`voice-gestures API ${res.status}: ${await res.text().catch(() => "")}`);
+      mine.sentences = (await res.json()).sentences;
+    }).catch((e) => console.warn("[avatar] no gestures for this answer:", e));
+  }
+
+  function loudnessNow() {
+    if (!analyserNode) return 0;
     analyserNode.getFloatTimeDomainData(analyserBuf);
     let sum = 0;
     for (let i = 0; i < analyserBuf.length; i++) sum += analyserBuf[i] * analyserBuf[i];
-    const rms = Math.sqrt(sum / analyserBuf.length);
+    return Math.sqrt(sum / analyserBuf.length);
+  }
 
-    // Head bob — driven by amplitude. Pose is driven by audio events (below).
-    if (avatarWrap && !reduceMotion) {
-      smoothedRms = smoothedRms * 0.85 + rms * 0.15;
-      const intensity = Math.min(smoothedRms / 0.012, 2);
-      const bob = -(intensity * 5);
-      const sway = Math.sin(performance.now() * 0.0035) * intensity * 1.2;
-      avatarWrap.style.transform = `translateY(${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg)`;
+  // Runs with every picture while the voice plays.
+  function followSpeech(s) {
+    if (s !== speech || remoteAudio.paused || remoteAudio.ended) { s.running = false; return; }
+    requestAnimationFrame(() => followSpeech(s));
+    const now = remoteAudio.currentTime;
+    if (!s.levels) s.heard.push({ t: now, level: loudnessNow() });
+    if (!s.sentences?.length) return;
+    const { planGestures, sentenceStarts, SpeechFollower, VOICE_SPEED, RULES } = avatarGestures;
+    const start = (i, t) => {
+      if (s.plan[i] && now - t <= RULES.late) avatarBody.gesture(s.plan[i]);
+      s.plan[i] = "";
+    };
+    s.plan ||= planGestures(s.sentences, { page: pageIsBeside.matches, speed: voiceSpeed || VOICE_SPEED });
+    if (s.levels) {
+      // Finished file: every start is known, so the hand can set off just before.
+      s.starts ||= sentenceStarts(s.sentences, s.levels);
+      s.starts.forEach((t, i) => { if (now >= t - RULES.early) start(i, t - RULES.early); });
+      return;
     }
-
-    requestAnimationFrame(amplitudeTick);
+    s.follower ||= new SpeechFollower(s.sentences, voiceSpeed || VOICE_SPEED);
+    for (const { t, level } of s.heard) {
+      const i = s.follower.hear(t, level);
+      if (i >= 0) start(i, t);
+    }
+    s.heard.length = 0;
+    voiceSpeed = s.follower.speed;
   }
 
-  // iOS head-bob fallback: since we don't route through WebAudio on iOS,
-  // there's no real-time amplitude. Instead we drive a sinusoidal bob/sway
-  // off `performance.now()` whenever the audio element is playing.
-  if (isIOS) {
-    (function iosBobTick() {
-      if (avatarWrap && !reduceMotion) {
-        if (!remoteAudio.paused) {
-          const t = performance.now() * 0.005;
-          const bob = -Math.abs(Math.sin(t)) * 4;
-          const sway = Math.sin(t * 0.6) * 1.3;
-          avatarWrap.style.transform = `translateY(${bob.toFixed(2)}px) rotate(${sway.toFixed(2)}deg)`;
-        } else if (avatarWrap.style.transform) {
-          avatarWrap.style.transform = "";
-        }
-      }
-      requestAnimationFrame(iosBobTick);
-    })();
-  }
-
-  // Pose + status are driven by the audio element's events.
+  // Avatar + status are driven by the audio element's events.
   remoteAudio.addEventListener("play", () => {
-    setGesture("talk");
-    setStatus("Speaking...");
     if (interruptBtn) interruptBtn.disabled = false;
   });
   remoteAudio.addEventListener("playing", () => {
-    setGesture("talk");
+    if (remoteAudio.muted) return;  // the silent sound that unlocks iPhones
+    setAvatar("speaking");
     setStatus("Speaking...");
+    if (speech && avatarGestures && !speech.running) { speech.running = true; followSpeech(speech); }
   });
-  remoteAudio.addEventListener("pause", () => {
-    setGesture("idle");
+  const voiceStopped = () => {
+    if (interruptBtn) interruptBtn.disabled = true;
+    // Not the end of an answer: the silent sound that unlocks iPhones, or the
+    // visitor is already asking the next question.
+    if (avatarState !== "speaking") return;
+    setAvatar("rest");
     if (remoteAudio.ended || remoteAudio.currentTime === 0) setStatus("Hold to talk");
-    if (interruptBtn) interruptBtn.disabled = true;
-  });
-  remoteAudio.addEventListener("ended", () => {
-    setGesture("idle");
-    setStatus("Hold to talk");
-    if (interruptBtn) interruptBtn.disabled = true;
-  });
+  };
+  remoteAudio.addEventListener("pause", voiceStopped);
+  remoteAudio.addEventListener("ended", voiceStopped);
   remoteAudio.addEventListener("error", () => {
-    setGesture("idle");
+    setAvatar("rest");
     setStatus("Audio error. Hold to talk.");
     if (interruptBtn) interruptBtn.disabled = true;
     console.error("[avatar] audio error", remoteAudio.error);
@@ -496,7 +443,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
       stop.disabled = true;
       setStatus("Hold to talk");
-      setGesture("idle");
+      setAvatar("rest");
     });
 
     // Footer with clear-chat
@@ -607,6 +554,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     isRecording = true;
     elHold.classList.add("is-recording");
     setStatus("Recording. Release to send.");
+    setAvatar("listening");
   }
 
   function stopRecording() {
@@ -645,6 +593,10 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     if (!res.ok) throw new Error(`voice-tts API ${res.status}: ${await res.text().catch(() => "")}`);
     const file = await res.blob();
     if (turn !== speechTurn) return "";
+    if (speech && avatarGestures) {
+      try { speech.levels = avatarGestures.wavLevels(await file.arrayBuffer()); } catch {}
+      if (turn !== speechTurn) return "";
+    }
     if (speechFileUrl) URL.revokeObjectURL(speechFileUrl);
     speechFileUrl = URL.createObjectURL(file);
     return speechFileUrl;
@@ -679,10 +631,12 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
 
   async function askWorker(request) {
     setStatus("Thinking...");
+    setAvatar("thinking");
 
     const failed = (status, ...details) => {
       renderDialog();
       setStatus(status);
+      setAvatar("rest");
       if (interruptBtn) interruptBtn.disabled = true;
       console.error(...details);
     };
@@ -716,6 +670,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
 
     if (assistantText) {
       if (interruptBtn) interruptBtn.disabled = false;
+      prepareGestures(assistantText, userText);
       let speechUrl = "";
       try {
         speechUrl = await getSpeechUrl(assistantText);
@@ -724,22 +679,23 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
         setStatus("Audio error. Hold to talk.");
       }
       if (!speechUrl) {
+        setAvatar("rest");
         if (interruptBtn) interruptBtn.disabled = true;
         return;
       }
       remoteAudio.src = speechUrl;
       ensureAudioAnalyser();  // (one-time setup; safe to call repeatedly)
       try { if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume(); } catch {}
-      setStatus("Speaking...");
-      setGesture("talk");
       try {
-        await remoteAudio.play();
+        await remoteAudio.play();  // "Speaking..." once there is sound
       } catch (e) {
         console.warn("audio.play failed:", e);
         setStatus("Hold to talk");
+        setAvatar("rest");
       }
     } else {
       setStatus("Hold to talk");
+      setAvatar("rest");
     }
     if (interruptBtn) interruptBtn.disabled = remoteAudio.paused;
   }
@@ -764,7 +720,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       if (!remoteAudio.paused) {
         try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
         if (interruptBtn) interruptBtn.disabled = true;
-        setGesture("idle");
+        setAvatar("rest");
       }
       try {
         await ensureMicStream();
@@ -794,6 +750,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       const blob = await stopRecording();
       if (!blob || blob.size < 1500 || heldFor < MIN_HOLD_MS) {
         setStatus("Hold longer to talk");
+        setAvatar("rest");
         return;
       }
       await sendToWorker(blob);
