@@ -2,16 +2,19 @@
  * Which gestures of an answer are shown, and when.
  *
  * The worker names one gesture, or "none", for each sentence. planGestures()
- * keeps only a few of them. SpeechFollower listens to the voice and tells when
- * the next sentence begins: the speech comes without any times, so it knows
- * roughly when a sentence should end and waits there for a pause.
+ * decides which of them are shown. SpeechFollower listens to the voice and tells
+ * when the next sentence begins: the speech comes without any times, so it knows
+ * roughly when a sentence should end and waits there for a pause. Rhythm fills
+ * long still times with a small movement of one hand.
  */
 
 export const RULES = {
   // "unsure" was right in every real answer that had it, even with a low number.
-  confidence: { nod: 0.7, explain: 0.65, page: 0.65, unsure: 0.35 },
+  confidence: { nod: 0.7, explain: 0.35, page: 0.65, unsure: 0.35 },
   gap: 5,      // seconds between two gestures of the hands, about
-  most: 2,     // gestures of the hands in one answer, never the same one twice
+  once: ["page", "unsure"],  // at most once in an answer
+  first: 2.5,  // from here on the first small one may come, if nothing else has
+  still: 6.5,  // after this long without a gesture the next word after a pause gets a small one
   late: 0.4,   // a gesture that would start later than this is left out (seconds)
   early: 0.25, // in a finished file the hand sets off this long before the sentence
 };
@@ -20,7 +23,7 @@ export const RULES = {
 // the voice "ash" had 15.4 to 16.7. Each answer then corrects it for itself.
 export const VOICE_SPEED = 15.5;
 
-// Returns one entry per sentence: the name of a gesture, or "".
+// Returns one entry per sentence: the name of a gesture in avatar-body.js, or "".
 export function planGestures(sentences, { page = true, speed = VOICE_SPEED } = {}) {
   let at = 0;
   const all = sentences.map((s, i) => {
@@ -36,12 +39,14 @@ export function planGestures(sentences, { page = true, speed = VOICE_SPEED } = {
     .sort((a, b) => (a.gesture === "explain") - (b.gesture === "explain") || b.confidence - a.confidence)
     .forEach((s) => {
       if (s.gesture === "nod") { plan[s.i] = "nod"; return; }
-      const clash = (h) => h.gesture === s.gesture || Math.abs(h.at - s.at) < RULES.gap;
-      if (hands.length >= RULES.most || hands.some(clash)) return;
+      const clash = (h) => Math.abs(h.at - s.at) < RULES.gap || (h.gesture === s.gesture && RULES.once.includes(s.gesture));
+      if (hands.some(clash)) return;
       hands.push(s);
       plan[s.i] = s.gesture;
     });
-  return plan;
+  // Several explanations in one answer take turns: both hands, right, left.
+  let n = 0;
+  return plan.map((g) => (g === "explain" ? ["explain", "explainRight", "explainLeft"][n++ % 3] : g));
 }
 
 const QUIET = 0.07;       // share of the usual loudness that counts as a pause
@@ -57,6 +62,12 @@ export class SpeechFollower {
     this.from = 0;          // when the sentence before it began
     this.loud = 0;          // usual loudness of this voice
     this.quietSince = null;
+  }
+
+  // About when the sentence we wait for begins, or when the speech ends.
+  get due() {
+    if (this.next < 1 || this.lost) return Infinity;
+    return this.from + this.lengths[this.next - 1] / this.speed;
   }
 
   // Call it with the time in the sound and the loudness there, in order.
@@ -87,12 +98,33 @@ export class SpeechFollower {
     }
     // No pause where one should be: we no longer know which sentence this is,
     // and a missing gesture is better than one at the wrong moment.
-    if (t > due + slack) this.next = this.lengths.length;
+    if (t > due + slack) { this.next = this.lengths.length; this.lost = true; }
     return -1;
   }
 }
 
-// The same for a finished file, where every pause is known before it plays: the
+// Speakers move a hand a little on a word they stress, mostly after a pause.
+// Call it with the time in the voice and the loudness there, in order. Returns
+// the name of a small gesture, or "". `next` is about when the next planned
+// gesture comes or the speech ends, if that is known.
+export class Rhythm {
+  constructor() { this.last = RULES.first - RULES.still; this.loud = 0; this.quietSince = null; this.turn = 0; }
+
+  // Any other gesture of the hands counts as movement too.
+  moved(t) { this.last = t; }
+
+  hear(t, level, next = Infinity) {
+    this.loud = Math.max(level, this.loud * 0.9995);
+    if (level < this.loud * QUIET || level < 0.002) { this.quietSince ??= t; return ""; }
+    const pause = this.quietSince === null ? 0 : t - this.quietSince;
+    this.quietSince = null;
+    if (pause < 0.16 || t - this.last < RULES.still || next - t < 3) return "";
+    this.last = t;
+    return this.turn++ % 2 ? "beatLeft" : "beatRight";
+  }
+}
+
+// SpeechFollower's job for a voice that has arrived completely, where every pause is known before it plays: the
 // set of pauses that fits all sentences best. Returns the start of each one.
 export function sentenceStarts(sentences, levels) {
   const loud = levels.reduce((max, l) => Math.max(max, l.level), 0);
@@ -137,20 +169,4 @@ export function sentenceStarts(sentences, levels) {
     if (e.cost + off * off < result.cost) result = { cost: e.cost + off * off, starts: e.starts };
   }
   return result.starts;
-}
-
-// Loudness of a finished WAV file (16 bit, mono) in steps of 20 ms. iPhones do
-// not let the page listen to the sound while it plays.
-export function wavLevels(buffer) {
-  const view = new DataView(buffer);
-  const rate = view.getUint32(24, true);
-  const step = Math.round(rate / 50);
-  const samples = new Int16Array(buffer, 44, (buffer.byteLength - 44) >> 1);
-  const levels = [];
-  for (let i = 0; i + step <= samples.length; i += step) {
-    let sum = 0;
-    for (let k = i; k < i + step; k++) sum += samples[k] * samples[k];
-    levels.push({ t: (i + step) / rate, level: Math.sqrt(sum / step) / 32768 });
-  }
-  return levels;
 }

@@ -69,10 +69,16 @@ const POSES = {
 
 // ---------- gestures ----------
 // arrive, hold, leave: seconds. beat: one soft stroke while the pose is held.
-// with: what head and back do meanwhile. turn: a movement of the head alone.
+// amount: how much of the way to the pose. with: what head and back do meanwhile. turn: a movement of the head alone.
 const GESTURES = {
   nod:     { arrive: 0, turn: [{ at: [0, 0.3, 0.6, 0.86, 1.2], Head: [[0, 0, 0], [0.17, 0, 0], [-0.02, 0, 0], [0.1, 0, 0], [0, 0, 0]], Neck: [[0, 0, 0], [0.05, 0, 0], [0, 0, 0], [0.03, 0, 0], [0, 0, 0]] }] },
   explain: { arrive: 0.75, hold: 1.6, leave: 1, both: "explain", beat: { ForeArm: [0, 0, -0.16], Hand: [0.1, 0, 0] } },
+  // the same with one hand, so that several explanations in a row do not look alike
+  explainRight: { arrive: 0.75, hold: 1.5, leave: 1, right: "explain", beat: { ForeArm: [0, 0, -0.2], Hand: [0.12, 0, 0] } },
+  explainLeft:  { arrive: 0.75, hold: 1.5, leave: 1, left: "explain", beat: { ForeArm: [0, 0, -0.2], Hand: [0.12, 0, 0] } },
+  // smaller still: one hand goes along with a stressed word
+  beatRight: { arrive: 0.65, hold: 0.8, leave: 1, right: "explain", amount: 0.72, beat: { ForeArm: [0, 0, -0.2], Hand: [0.12, 0, 0] } },
+  beatLeft:  { arrive: 0.65, hold: 0.8, leave: 1, left: "explain", amount: 0.72, beat: { ForeArm: [0, 0, -0.2], Hand: [0.12, 0, 0] } },
   page:    { arrive: 0.75, hold: 1.6, leave: 1, left: "page", with: { Head: [0.02, 0.28, 0], Neck: [0, 0.1, 0], Spine2: [0, 0.05, 0] } },
   unsure:  { arrive: 0.8, hold: 1.3, leave: 1, both: "unsure", with: { Head: [0.03, 0, -0.16], Neck: [0, 0, -0.06] } },
 };
@@ -86,8 +92,8 @@ const STATES = {
                live: (t) => ({ Head: [0.02 * Math.sin(t * 0.8), 0.05 * Math.sin(t * 0.55), 0] }) },
   speaking:  { hold: { Spine: [0.02, 0, 0], Neck: [0.02, 0, 0] },
                live: (t) => ({
-                 Head: [0.022 * Math.sin(t * 2.3) + 0.016 * Math.sin(t * 3.7 + 1), 0.035 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 1.7 + 2), 0.018 * Math.sin(t * 1.3 + 0.5)],
-                 Spine2: [0.008 * Math.sin(t * 1.1), 0.018 * Math.sin(t * 0.7 + 1), 0],
+                 Head: [0.032 * Math.sin(t * 2.3) + 0.022 * Math.sin(t * 3.7 + 1), 0.06 * Math.sin(t * 0.9) + 0.032 * Math.sin(t * 1.7 + 2), 0.03 * Math.sin(t * 1.3 + 0.5)],
+                 Spine2: [0.012 * Math.sin(t * 1.1), 0.035 * Math.sin(t * 0.7 + 1), 0],
                }) },
 };
 
@@ -164,7 +170,7 @@ export class AvatarBody {
     if (g.left) put("Left", g.left);
     if (g.right) put("Right", g.right);
     this.turns.filter((x) => x.gesture).forEach((x) => this.releaseTurn(x, g.arrive));
-    const layer = { target, start: this.t, arrive: g.arrive, leave: g.leave, end: this.t + g.arrive + 0.16 + g.hold * k, out: {}, beat: g.beat };
+    const layer = { target, start: this.t, arrive: g.arrive, leave: g.leave, end: this.t + g.arrive + 0.16 + g.hold * k, out: {}, beat: g.beat, amount: g.amount ?? 1 };
     // A joint that the new gesture also uses goes straight over to it. The
     // others start their way back to rest now.
     this.layers.forEach((old) => this.release(old, g.leave, (bone) => !(bone in target)));
@@ -256,9 +262,9 @@ export class AvatarBody {
           const b = s > 0 && s < 1 ? Math.sin(Math.PI * s) ** 2 : 0;
           if (b) goal = goal.clone().multiply(this.quat((name[0] === "R" ? mirrored(stroke) : stroke).map((a) => a * b)));
         }
-        v.q.slerp(goal, into * (1 - back));
+        v.q.slerp(goal, into * (1 - back) * l.amount);
         // Fully arrived: older gestures no longer matter for this joint.
-        if (into >= 1 && back === 0) this.layers.forEach((old) => { if (old.start < l.start) delete old.target[name]; });
+        if (into >= 1 && back === 0 && l.amount === 1) this.layers.forEach((old) => { if (old.start < l.start) delete old.target[name]; });
       }
       l.done = done;
     });

@@ -7,13 +7,15 @@
 //                    play audio + render chat
 //   While it plays → /api/voice-gestures names a gesture per sentence, the
 //                    avatar shows a few of them (avatar-gestures.js, -body.js)
+//   Safari and iOS → get the voice in finished pieces (voice-pieces.js), the
+//                    other browsers play it as one stream
 //   Tap stop while AI plays → cancel playback + new turn allowed
 //
 // Why this design: after extensive iteration, the OpenAI Realtime + WebRTC
 // path was unreliable across browsers (Firefox in particular). This boring
 // HTTP pipeline trades ~3s of extra latency for full reliability.
 
-const VOICE_AVATAR_VERSION = "2026-12-29-gestures";
+const VOICE_AVATAR_VERSION = "2026-12-30-voice";
 console.info(
   "%c[voice-avatar] %cv" + VOICE_AVATAR_VERSION + " — HTTP pipeline, native <audio> on iOS",
   "color:#c5a3d6;font-weight:700",
@@ -124,7 +126,9 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     "What is evidence investigation?",
   ];
 
-  // `pending` is a typed question whose answer is still on its way.
+  // `pending` is a typed question whose answer is still on its way. `textWaits`:
+  // the answer is here, but its text appears together with the voice.
+  let textWaits = false;
   function renderDialog(pending) {
     if (!history.length && !pending) {
       elChat.innerHTML = `
@@ -143,6 +147,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     }
     const shown = pending
       ? [...history, { role: "user", content: pending }, { role: "assistant", content: "", pending: true }]
+      : textWaits ? [...history.slice(0, -1), { role: "assistant", content: "", pending: true }]
       : history;
     elChat.innerHTML = shown.map((m) => {
       const isUser = m.role === "user";
@@ -156,6 +161,22 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       `;
     }).join("");
     elChat.scrollTop = elChat.scrollHeight;
+  }
+
+  // Shows the text of the answer: when the voice begins, when it fails or is
+  // stopped, or after TEXT_LATEST_MS if the voice is slow.
+  const TEXT_LATEST_MS = 4000;
+  let textTimer = 0;
+  function holdText() {
+    textWaits = true;
+    clearTimeout(textTimer);
+    textTimer = setTimeout(showText, TEXT_LATEST_MS);
+  }
+  function showText() {
+    clearTimeout(textTimer);
+    if (!textWaits) return;
+    textWaits = false;
+    renderDialog();
   }
 
   // ============================================================
@@ -194,8 +215,8 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   })();
 
   // Safari on the Mac shares one of those quirks: like iOS, it does not play a
-  // WAV stream of unknown length, so both get the reply as one finished file.
-  const needsWholeAudio = isIOS ||
+  // WAV stream of unknown length, so both get the reply in finished pieces.
+  const needsFiles = isIOS ||
     /^((?!chrome|chromium|android|edg|firefox).)*safari/i.test(navigator.userAgent || "");
 
   const remoteAudio = (() => {
@@ -233,7 +254,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   }
 
   function ensureAudioAnalyser() {
-    if (analyserNode || isIOS) return;  // skip routing on iOS
+    if (analyserNode || needsFiles) return;  // there the loudness comes with the pieces
     ensureAudioContext();
     if (!audioCtx) return;
     try {
@@ -249,7 +270,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     }
   }
 
-  // iOS unlock: must run synchronously inside a user gesture, before any
+  // Unlock for iOS and Safari on the Mac: must run synchronously inside a user gesture, before any
   // await. The recorder workflow has many `await`s before the first audio
   // plays, so without this `audio.play()` is later blocked as a non-
   // user-initiated playback request, and any AudioContext we'd create is
@@ -259,11 +280,10 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   //      registers user activation on the element so future src-changes
   //      + play() calls work without a gesture for the rest of the session.
   let audioUnlocked = false;
-  // ~600 byte silent WAV (header-only, zero-length data). Universally
-  // supported and decodes instantly. Using WAV (not MP3) avoids any
-  // codec-init delay that might cause iOS to drop the gesture link.
-  const SILENT_WAV =
-    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+  // A tenth of a second of silence (8 kHz, 8 bit). It must not be empty: Safari
+  // reports a file without any sound in it as an error.
+  const SILENT_WAV = "data:audio/wav;base64," + btoa(
+    "RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0" + "\x80".repeat(800));
   function unlockAudioOnGesture() {
     if (audioUnlocked) return;
     audioUnlocked = true;
@@ -282,11 +302,12 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
         src.start(0);
       }
       // Unlock the <audio> element itself by playing a silent WAV, then
-      // immediately pause + clear src. iOS-only: other browsers (Firefox,
-      // Chrome desktop, Android) don't need this AND Firefox refuses to
+      // immediately pause + clear src. Safari on the Mac needs it as well: it
+      // allows sound only for a few seconds after the click, and an answer can
+      // take longer. Other browsers don't need this AND Firefox refuses to
       // decode our 0-byte WAV header, surfacing as a MediaError code 4
       // that the audio.error listener treats as a user-facing failure.
-      if (isIOS) {
+      if (needsFiles) {
         const prev = remoteAudio.getAttribute("src") || "";
         remoteAudio.muted = true;
         remoteAudio.src = SILENT_WAV;
@@ -318,7 +339,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   // Asks for the gestures of an answer. Nothing waits for it: if it is late or
   // fails, the figure speaks without them.
   function prepareGestures(text, question) {
-    const mine = speech = { heard: [], sentences: null, plan: null, follower: null, levels: null, starts: null };
+    const mine = speech = { heard: [], sentences: null, plan: null, follower: null, rhythm: null, at: [], fed: 0, whole: false };
     if (!avatarBody || avatarBody.reduced) return;
     fetch(GESTURES_URL, {
       method: "POST",
@@ -342,28 +363,44 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   function followSpeech(s) {
     if (s !== speech || remoteAudio.paused || remoteAudio.ended) { s.running = false; return; }
     requestAnimationFrame(() => followSpeech(s));
-    const now = remoteAudio.currentTime;
-    if (!s.levels) s.heard.push({ t: now, level: loudnessNow() });
-    if (!s.sentences?.length) return;
-    const { planGestures, sentenceStarts, SpeechFollower, VOICE_SPEED, RULES } = avatarGestures;
-    const start = (i, t) => {
-      if (s.plan[i] && now - t <= RULES.late) avatarBody.gesture(s.plan[i]);
+    const now = voiceFrom + remoteAudio.currentTime;
+    // In pieces the loudness is known ahead, in a stream only for this moment.
+    const levels = voice ? voice.levels : s.heard;
+    if (!voice) s.heard.push({ t: now, level: loudnessNow() });
+    const { planGestures, sentenceStarts, SpeechFollower, Rhythm, VOICE_SPEED, RULES } = avatarGestures;
+
+    if (s.sentences?.length) {
+      s.plan ||= planGestures(s.sentences, { page: pageIsBeside.matches, speed: voiceSpeed || VOICE_SPEED });
+      if (voice?.complete && !s.whole) {
+        // Every pause is known now, so the hand can set off just before.
+        s.whole = true;
+        s.at = sentenceStarts(s.sentences, levels).map((t) => t - RULES.early);
+      } else if (!s.whole) {
+        s.follower ||= new SpeechFollower(s.sentences, voiceSpeed || VOICE_SPEED);
+        for (; s.fed < levels.length; s.fed++) {
+          const i = s.follower.hear(levels[s.fed].t, levels[s.fed].level);
+          if (i >= 0) s.at[i] = levels[s.fed].t;
+        }
+        voiceSpeed = s.follower.speed;
+      }
+    }
+
+    s.rhythm ||= new Rhythm();
+    let next = Infinity;
+    (s.plan || []).forEach((gesture, i) => {
+      const t = s.at[i];
+      if (!gesture || t === undefined) return;
+      if (now < t) { if (gesture !== "nod") next = Math.min(next, t); return; }
+      if (now - t <= RULES.late && avatarBody.gesture(gesture) && gesture !== "nod") s.rhythm.moved(now);
       s.plan[i] = "";
-    };
-    s.plan ||= planGestures(s.sentences, { page: pageIsBeside.matches, speed: voiceSpeed || VOICE_SPEED });
-    if (s.levels) {
-      // Finished file: every start is known, so the hand can set off just before.
-      s.starts ||= sentenceStarts(s.sentences, s.levels);
-      s.starts.forEach((t, i) => { if (now >= t - RULES.early) start(i, t - RULES.early); });
-      return;
+    });
+    if (!s.whole && s.follower) {
+      const coming = s.plan[s.follower.next];
+      if (coming !== "" && coming !== "nod") next = Math.min(next, s.follower.due);  // undefined: the end
     }
-    s.follower ||= new SpeechFollower(s.sentences, voiceSpeed || VOICE_SPEED);
-    for (const { t, level } of s.heard) {
-      const i = s.follower.hear(t, level);
-      if (i >= 0) start(i, t);
-    }
-    s.heard.length = 0;
-    voiceSpeed = s.follower.speed;
+    const level = voice ? levels[Math.min(levels.length - 1, Math.round(now * 50))]?.level || 0 : levels.at(-1).level;
+    const small = s.rhythm.hear(now, level, next);
+    if (small) avatarBody.gesture(small);
   }
 
   // Avatar + status are driven by the audio element's events.
@@ -371,22 +408,29 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     if (interruptBtn) interruptBtn.disabled = false;
   });
   remoteAudio.addEventListener("playing", () => {
-    if (remoteAudio.muted) return;  // the silent sound that unlocks iPhones
+    if (remoteAudio.muted) return;  // the silent sound that unlocks Safari
+    showText();
     setAvatar("speaking");
     setStatus("Speaking...");
-    if (speech && avatarGestures && !speech.running) { speech.running = true; followSpeech(speech); }
+    if (speech && avatarGestures && avatarBody && !avatarBody.reduced && !speech.running) { speech.running = true; followSpeech(speech); }
   });
   const voiceStopped = () => {
+    if (remoteAudio.ended && voice && !voice.empty) return;  // the next piece follows
     if (interruptBtn) interruptBtn.disabled = true;
-    // Not the end of an answer: the silent sound that unlocks iPhones, or the
+    // Not the end of an answer: the silent sound that unlocks Safari, or the
     // visitor is already asking the next question.
     if (avatarState !== "speaking") return;
     setAvatar("rest");
     if (remoteAudio.ended || remoteAudio.currentTime === 0) setStatus("Hold to talk");
   };
   remoteAudio.addEventListener("pause", voiceStopped);
-  remoteAudio.addEventListener("ended", voiceStopped);
+  remoteAudio.addEventListener("ended", () => {
+    voiceStopped();
+    if (voice && !remoteAudio.muted) playNextPiece(speechTurn);
+  });
   remoteAudio.addEventListener("error", () => {
+    if (remoteAudio.muted) return;  // the silent sound that unlocks Safari
+    showText();
     setAvatar("rest");
     setStatus("Audio error. Hold to talk.");
     if (interruptBtn) interruptBtn.disabled = true;
@@ -439,8 +483,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     interruptBtn = stop;
 
     stop.addEventListener("click", () => {
-      speechTurn++;  // drop a reply that is still loading
-      try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
+      stopVoice();
       stop.disabled = true;
       setStatus("Hold to talk");
       setAvatar("rest");
@@ -462,6 +505,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       sync();
       clearBtn.addEventListener("click", () => {
         history = [];
+        textWaits = false;
         saveHistory();
         renderDialog();
         setStatus("Chat cleared");
@@ -572,34 +616,82 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     });
   }
 
-  let speechTurn = 0;
+  let speechTurn = 0;       // counts up when a voice is started or stopped
   let speechFileUrl = "";
+  let voice = null;         // VoicePieces of the answer, null for a stream
+  let voiceFrom = 0;        // where the piece that plays begins in the answer
+  let voiceLoading = null;  // ends the reading when the visitor stops it
+  const piecesReady = needsFiles && import("./voice-pieces.js" + stamp);
+  if (piecesReady) piecesReady.catch(() => {});  // handled in getSpeechUrl
+
+  function stopVoice() {
+    speechTurn++;  // drop a reply that is still loading
+    voiceLoading?.abort();
+    voice = null;
+    showText();
+    try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
+  }
+
+  function setSpeechFile(url) {
+    if (speechFileUrl) URL.revokeObjectURL(speechFileUrl);
+    return speechFileUrl = url;
+  }
 
   // The address to play for a reply: a stream that starts at once or, where
-  // that does not play, the finished file. Returns "" if the visitor pressed
-  // Stop while the file was loading.
+  // that does not play, the first finished piece. Returns "" if the visitor
+  // pressed Stop while it was loading.
   async function getSpeechUrl(text) {
-    if (!needsWholeAudio) {
-      // Text is passed as base64 in the URL so audio.src can do a plain GET.
-      const t = btoa(unescape(encodeURIComponent(text)));
-      return TTS_URL + "?t=" + encodeURIComponent(t);
-    }
+    // Text is passed as base64 in the URL so audio.src can do a plain GET.
+    const stream = TTS_URL + "?t=" + encodeURIComponent(btoa(unescape(encodeURIComponent(text))));
+    voice = null;
+    voiceFrom = 0;
     const turn = ++speechTurn;
-    const res = await fetch(TTS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    if (!res.ok) throw new Error(`voice-tts API ${res.status}: ${await res.text().catch(() => "")}`);
-    const file = await res.blob();
-    if (turn !== speechTurn) return "";
-    if (speech && avatarGestures) {
-      try { speech.levels = avatarGestures.wavLevels(await file.arrayBuffer()); } catch {}
+    if (!needsFiles) return stream;
+    try {
+      voiceLoading = new AbortController();
+      const lib = await piecesReady.catch(() => null);
+      if (!lib) {
+        // Reserve: the whole answer as one file.
+        const res = await fetch(TTS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+          signal: voiceLoading.signal,
+        });
+        if (!res.ok) throw new Error(`voice-tts API ${res.status}: ${await res.text().catch(() => "")}`);
+        const file = await res.blob();
+        return turn === speechTurn ? setSpeechFile(URL.createObjectURL(file)) : "";
+      }
+      const { VoicePieces } = lib;
+      const pieces = await VoicePieces.open(stream, voiceLoading.signal);
+      const first = await pieces.next();
       if (turn !== speechTurn) return "";
+      if (!first) throw new Error("no sound in the reply");
+      voice = pieces;
+      return setSpeechFile(first.url);
+    } catch (e) {
+      if (turn !== speechTurn) return "";
+      throw e;
     }
-    if (speechFileUrl) URL.revokeObjectURL(speechFileUrl);
-    speechFileUrl = URL.createObjectURL(file);
-    return speechFileUrl;
+  }
+
+  async function playNextPiece(turn) {
+    let piece = null;
+    try { piece = await voice.next(); } catch (e) { console.warn("[voice] the rest is missing:", e); }
+    if (turn !== speechTurn) return;
+    if (!piece) { voiceStopped(); return; }
+    voiceFrom = piece.start;
+    remoteAudio.src = setSpeechFile(piece.url);
+    try {
+      await remoteAudio.play();
+    } catch (e) {
+      if (turn !== speechTurn) return;
+      console.warn("audio.play failed:", e);
+      voice = null;
+      setStatus("Hold to talk");
+      setAvatar("rest");
+      if (interruptBtn) interruptBtn.disabled = true;
+    }
   }
 
   // A spoken question goes out as a form with the recording, a suggested one
@@ -614,6 +706,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
 
   async function askQuestion(text) {
     if (isDown || toggleBusy) return;
+    if (!remoteAudio.paused || avatarState === "speaking") stopVoice();
     unlockAudioOnGesture();  // must run directly in the click, before any await
     toggleBusy = true;
     renderDialog(text);
@@ -666,6 +759,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
     if (assistantText) history.push({ role: "assistant", content: assistantText });
     history = history.slice(-MAX_HISTORY_MESSAGES);
     saveHistory();
+    if (assistantText) holdText();
     renderDialog();
 
     if (assistantText) {
@@ -675,6 +769,7 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       try {
         speechUrl = await getSpeechUrl(assistantText);
       } catch (e) {
+        showText();
         console.error("voice-tts failed:", e);
         setStatus("Audio error. Hold to talk.");
       }
@@ -685,10 +780,13 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
       }
       remoteAudio.src = speechUrl;
       ensureAudioAnalyser();  // (one-time setup; safe to call repeatedly)
-      try { if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume(); } catch {}
+      // Only where the voice runs through it. Safari may never answer this
+      // without a fresh click, and the voice would never start.
+      try { if (analyserNode && audioCtx.state === "suspended") await audioCtx.resume(); } catch {}
       try {
         await remoteAudio.play();  // "Speaking..." once there is sound
       } catch (e) {
+        showText();
         console.warn("audio.play failed:", e);
         setStatus("Hold to talk");
         setAvatar("rest");
@@ -708,20 +806,20 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   async function onPointerDown() {
     if (isDown || toggleBusy) return;
 
-    // *** iOS Safari unlock — must run synchronously here, before any
-    // *** await, or the AudioContext is created off-gesture and never
-    // *** resumes. Firefox doesn't need this; Safari (mobile + desktop) does.
-    unlockAudioOnGesture();
-
     isDown = true;
     toggleBusy = true;
     try {
       // If AI is currently playing, interrupt it.
-      if (!remoteAudio.paused) {
-        try { remoteAudio.pause(); remoteAudio.currentTime = 0; } catch {}
+      if (!remoteAudio.paused || avatarState === "speaking") {
+        stopVoice();
         if (interruptBtn) interruptBtn.disabled = true;
         setAvatar("rest");
       }
+      // *** iOS Safari unlock — must run synchronously here, before any
+      // *** await, or the AudioContext is created off-gesture and never
+      // *** resumes. Firefox doesn't need this; Safari (mobile + desktop) does.
+      unlockAudioOnGesture();
+
       try {
         await ensureMicStream();
       } catch (e) {
@@ -765,20 +863,29 @@ if (!elHold || !elStatus || !elChat || !mvIdle) {
   window.addEventListener("pointercancel", onPointerUp);
 
   // Keyboard: Space / Enter act as press-and-hold (filter repeat).
+  let heldByKey = false;
   elHold.addEventListener("keydown", (e) => {
     if ((e.key === " " || e.key === "Enter") && !e.repeat) {
       e.preventDefault();
+      heldByKey = true;
       onPointerDown();
     }
   });
   elHold.addEventListener("keyup", (e) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
+      heldByKey = false;
       onPointerUp();
     }
   });
-  // If focus leaves while still holding, treat it as a release.
-  elHold.addEventListener("blur", () => { if (isDown) onPointerUp(); });
+  // If the button loses the focus while a key still holds, or the whole window
+  // does, treat it as a release. A mouse alone may keep holding: Safari takes the
+  // focus from a button when it is pressed.
+  elHold.addEventListener("blur", () => {
+    if (isDown && heldByKey) onPointerUp();
+    heldByKey = false;
+  });
+  window.addEventListener("blur", () => { if (isDown) onPointerUp(); });
 
   elHold.setAttribute("aria-label", "Hold to record, release to send");
 
