@@ -8,16 +8,17 @@
  */
 
 export const RULES = {
-  confidence: { nod: 0.7, explain: 0.65, page: 0.65, unsure: 0.65 },
+  // "unsure" was right in every real answer that had it, even with a low number.
+  confidence: { nod: 0.7, explain: 0.65, page: 0.65, unsure: 0.35 },
   gap: 5,      // seconds between two gestures of the hands, about
   most: 2,     // gestures of the hands in one answer, never the same one twice
   late: 0.4,   // a gesture that would start later than this is left out (seconds)
   early: 0.25, // in a finished file the hand sets off this long before the sentence
 };
 
-// Letters per second, with the lengths the worker counts. Taken from one answer
-// of 12.2 s with the voice "ash". Each answer then corrects it for itself.
-export const VOICE_SPEED = 13.3;
+// Letters per second, with the lengths the worker counts. Ten real answers with
+// the voice "ash" had 15.4 to 16.7. Each answer then corrects it for itself.
+export const VOICE_SPEED = 15.5;
 
 // Returns one entry per sentence: the name of a gesture, or "".
 export function planGestures(sentences, { page = true, speed = VOICE_SPEED } = {}) {
@@ -44,8 +45,9 @@ export function planGestures(sentences, { page = true, speed = VOICE_SPEED } = {
 }
 
 const QUIET = 0.07;       // share of the usual loudness that counts as a pause
-const PAUSE = 0.26;       // a pause this long can end a sentence (seconds)
-const SLACK = 0.25;       // how far off the estimate may be, as a share of the sentence
+// The voice pauses 0.44 to 0.98 s between sentences, and often 0.2 to 0.5 s inside one.
+const PAUSE = 0.4;        // a pause this long can end a sentence (seconds)
+const SLACK = 0.14;       // how far off the estimate may be, as a share of the sentence
 
 export class SpeechFollower {
   constructor(sentences, speed = VOICE_SPEED) {
