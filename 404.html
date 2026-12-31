@@ -1,128 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Erratum № 404 — Amir Goli</title>
-<meta name="description" content="The page you sought is missing from the issue. Try the home page, publications, or projects." />
-<meta name="robots" content="noindex" />
-<link rel="icon" href="/assets/img/favicon.png" type="image/png" />
-
-<script>
-  /* Set the chosen theme before the page is drawn, so it does not flash. */
-  try{ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light') }catch(e){}
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Amir Goli</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/style.css?v=2026-12-28-design" />
-<script type="module" src="https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="/home/style.css">
+<style>
+main{padding:clamp(56px,12vh,140px) var(--gut)}
+h1{margin:0;font-size:clamp(46px,8vw,104px);line-height:1;letter-spacing:-.04em}
+main p{margin:24px 0 32px;font-size:21px;max-width:34em}
+main p+a{display:inline-block;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;border-radius:99px;padding:14px 26px}
+main p+a:hover{background:var(--hover)}
+</style>
+<script>try { if (localStorage.getItem('mode') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
 </head>
 <body>
-
-<!-- AI assistant: fixed at the left, a sheet on small screens -->
-<aside class="bay" id="assistant" aria-label="AI assistant">
-  <button class="bay-close" data-bay-close type="button" aria-label="Close assistant">
-    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
-  <div class="bay-head">
-    <span class="name">The Interlocutor</span>
-    <span class="role">AI assistant</span>
-  </div>
-
-  <div class="voice-widget">
-    <div class="voice-avatar-wrap">
-      <model-viewer
-        id="avatarIdle"
-        src="/assets/avatar/model(2).glb"
-        alt="Animated 3D avatar of Amir Goli"
-        camera-controls
-        disable-pan
-        interaction-prompt="none"
-        camera-target="0m 1.34m 0m"
-        camera-orbit="-23deg 80deg 2.45m"
-        min-camera-orbit="-23deg 80deg 2.4m"
-        max-camera-orbit="-23deg 80deg 2.5m"
-        autoplay
-        exposure="1"
-        shadow-intensity="0">
-      </model-viewer>
-    </div>
-
-    <p class="bay-caption">in residence, ready to talk.</p>
-
-    <div class="voice-panel">
-      <div class="voice-chat" id="voiceChat" aria-label="Conversation"></div>
-      <div class="voice-controls">
-        <div class="voice-hold-wrap">
-          <div class="voice-hold-label" id="holdToTalkLabel">Hold to talk</div>
-          <button id="holdToTalk" class="voice-hold" type="button" aria-labelledby="holdToTalkLabel">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
-          </button>
-        </div>
-        <div id="voiceStatus" class="voice-status">Ready</div>
-      </div>
-    </div>
-  </div>
-</aside>
-
-<!-- Small screens: opens the assistant -->
-<button class="fab" data-bay-open type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistant">
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H9v2h6v-2h-2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
-</button>
-
-<!-- Content -->
-<main class="shell">
-  <div class="frame">
-
-    <header class="masthead">
-      <a class="wordmark" href="/index.html">Amir Goli</a>
-      <nav class="menu" aria-label="Sections">
-        <a href="/index.html">Home</a>
-        <a href="/publications.html">Publications</a>
-        <a href="/projects/index.html">Projects</a>
-        <a href="/activities.html">Activities</a>
-        <a href="/contact.html">Contact</a>
-      </nav>
-      <button class="theme-toggle" type="button" data-theme-toggle>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
-        <span data-theme-label>Go light</span>
-      </button>
-    </header>
-
-    <section class="hero" aria-labelledby="title">
-      <h1 class="hero-title err-num" id="title" aria-label="404, page not found">4<span class="zero">0</span>4</h1>
-      <p class="lede"><em>The page you sought</em> has slipped between footnotes. Every issue has a page that didn’t
-        make it: a draft never set, a citation lost in proofs. The rest of the dossier is intact.</p>
-    </section>
-
-    <section class="block" aria-labelledby="next">
-      <h2 id="next">Where to next</h2>
-      <nav class="directory" aria-label="Site directory">
-        <a href="/index.html">Home <span>start over</span></a>
-        <a href="/publications.html">Publications <span>peer-reviewed work</span></a>
-        <a href="/projects/index.html">Projects <span>selected works</span></a>
-        <a href="/contact.html">Contact <span>say hello</span></a>
-      </nav>
-    </section>
-
-    <section class="block" aria-labelledby="ask">
-      <h2 id="ask">Or just ask</h2>
-      <p class="on-wide">The Interlocutor in the left column knows the site. Hold the mic and ask where you
-        were trying to go. It can usually point you in the right direction.</p>
-      <p class="on-small">The Interlocutor knows the site. Tap the floating mic at the bottom-right and ask where you
-        were trying to go. It can usually point you in the right direction.</p>
-    </section>
-
-    <footer class="colophon">
-      <span>© <span data-year-now>2026</span> Amir Goli</span>
-      <span>Lawrence, Kansas</span>
-    </footer>
-  </div>
+<header>
+  <a class="me" href="/">Amir Goli</a>
+  <nav aria-label="Sections"><a href="/#work">Work</a><a href="/#publications">Publications</a><a href="/#activities">Activities</a><a href="/#contact">Contact</a></nav>
+</header>
+<main>
+  <h1>Page not found</h1>
+  <p>This address doesn’t exist, or the page has moved.</p>
+  <a href="/">Go to the first page</a>
 </main>
-
-<script src="https://unpkg.com/swup@4/dist/Swup.umd.js"></script>
-<script src="/assets/js/main.js?v=2026-12-28-design"></script>
-<script type="module" src="/assets/js/voice-avatar.js?v=2026-12-30-voice"></script>
 </body>
 </html>

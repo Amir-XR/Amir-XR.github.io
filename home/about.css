@@ -1,0 +1,22 @@
+/* About: the first screen. about.js gives name, text and assistant their places. The h1 stays real text behind the dots */
+#about{padding:0 var(--gut)}
+#about h1{margin:0;padding-top:.12em;font-size:min(27vw,34vh);line-height:.84;letter-spacing:0;font-weight:700;color:var(--dot);font-kerning:none;cursor:default}
+#about h1 span{display:block;width:max-content}
+#about .words{padding:28px 0 48px}
+#about .tag{font-weight:700;font-size:var(--T,clamp(23px,3.4vw,48px));line-height:1.04;letter-spacing:-.03em}
+#about .tag span{display:block}
+#about .intro{font-size:var(--I,17px);line-height:1.36;margin-top:.5em}
+#about .intro b{font-weight:700}
+.placed #about{padding:0}
+.placed #about h1{position:absolute;padding:0;white-space:nowrap}
+.placed #about .words{position:absolute;padding:0;width:max-content}
+.placed #about .intro{position:absolute;left:var(--X);top:var(--Y);width:var(--P);margin:0}
+.placed #about h1{z-index:-1;color:var(--paper-3)} /* behind the dots */
+.drawn #about h1{color:transparent;transition:color .6s .1s}
+#about .slim .tag{width:7.25em}
+#about .slim .tag span,#about .one .tag span{display:inline}
+/* on a touch screen the four signs pass by once: the menu entry that a sign belongs to is marked */
+nav a.hint{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--accent)}
+.wait:not(.drawn) #about h1,.wait:not(.placed) #about .words{visibility:hidden} /* no jump at the start */
+@media(prefers-reduced-motion:reduce){.drawn #about h1{transition:none}}
+html:not(.placed) #about .intro{font-size:clamp(19px,2.05vw,40px);max-width:33em} /* without JavaScript */

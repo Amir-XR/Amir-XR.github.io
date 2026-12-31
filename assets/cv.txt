@@ -6,14 +6,14 @@ from three sources, in this priority order (later sources lose to earlier ones o
   2) Amir_Goli_CV_updated_language.docx
   3) Amir_Goli_CV.pdf                   (lowest)
 
-When the user asks about something, prefer pointing them to the relevant page on the site
-(use the URLs in the WEBSITE MAP below) rather than dumping a long answer.
+This website is one page with five sections. Every project opens on top of it. Send people to a
+project or a section by its name.
 
 ==========================================================================
 IDENTITY
 ==========================================================================
 Name:      Amir Goli
-Public tagline: Applied AI for Engineering Knowledge
+Public tagline: Computational Design & Applied AI for AEC
 Location:  Lawrence, KS, USA
 Email:     amirgoli@ku.edu
 Website:   https://www.amirgoli.com
@@ -28,24 +28,18 @@ building AI systems for architectural and engineering knowledge. He combines dom
 understanding, software development, and human review to make complex technical
 information structured, searchable, and useful. Education and university affiliation
 are background details, relevant when someone asks about his academic background.
-The public project directory is the WEBSITE MAP below; recommend only these pages.
+The WEBSITE MAP below lists what the website has; recommend only these places.
 
 ==========================================================================
-WEBSITE MAP  (always prefer pointing to these in answers)
+WEBSITE MAP
 ==========================================================================
-Home              /                           Personal introduction, current research, and links to public work
-Publications      /publications.html          Categorized list with DOIs
-Projects          /projects/                  Selected projects gallery
-Activities        /activities.html            GRA work, conference participation, awards, peer review
-Contact           /contact.html               Email (obfuscated), profiles, collaboration card
-StandardScout details  /projects/standardscout.html   Full project case study
-SolidKnowledge    /projects/solidknowledge.html Living design memory for a CAD archive (Dimensional Innovations internship prototype, demo video)
-HAD               /projects/had.html            Human–AI Design (HAD): designing in conversation with an AI that acts through deterministic tools (2D/3D/WebXR)
-ARTH (VR)         /projects/project-1.html    Adaptive Reuse Thinking for Housing, a VR learning environment
-GaoDe             /projects/project-2.html    Multimodal serious game (Leap Motion + vision + voice)
-BESOLOGY          /projects/project-3.html    Parametric topology optimization for high-rises
-OROSI             /projects/project-4.html    Interactive pavilion (Iranian Orosi-inspired)
-Fabrication       /projects/project-5.html    Selected digital fabrication projects
+About section         Name, field and a short introduction
+Work section          All projects in a grid: AI, computational design, or all
+Publications section  Papers, chapters and posters by year, with links
+Activities section    Research work, conferences, peer review, awards
+Contact section       Email and profiles
+Projects              SolidKnowledge, PhD research, HAD, Risia, GaoDe, StandardScout, ROBOTISM,
+                      Responsive facade, Cutting guide, OROSI, ARTH, INTEGRITY, BESOLOGY
 
 ==========================================================================
 CURRENT FOCUS
@@ -77,7 +71,7 @@ PhD, Architectural and Building Sciences/Technology — University of Kansas (20
 MSc, Architectural Technology — Pars University, Iran (2018–2022)
    Thesis: BESOLOGY, parametric topology optimization of high-rise structural
            systems (2020). Supervisor: Dr. Matin Alaghmandan.
-           Page: /projects/project-3.html
+           Project: BESOLOGY
    GPA 3.94. First rank in the program (among 49 students).
 
 BSc, Architectural Engineering — Shahid Chamran University of Ahvaz, Iran (2013–2018)
@@ -85,17 +79,17 @@ BSc, Architectural Engineering — Shahid Chamran University of Ahvaz, Iran (201
    GPA 3.57.
 
 ==========================================================================
-SELECTED PROJECTS  (link to the case-study page when asked)
+SELECTED PROJECTS  (the full text of each is in SITE_PLACES)
 ==========================================================================
 
-ADAPTIVE EVIDENCE INVESTIGATION — Research in progress   /#research
+ADAPTIVE EVIDENCE INVESTIGATION — the PhD research, in progress
    Investigates how AI can connect architectural records to claim-specific evidence
    judgments and targeted source inspection. A matching detail may apply to a
    different building zone; the system must investigate that qualification before
-   using it to support a conclusion. A short overview is on the homepage; describe
+   using it to support a conclusion. The PhD research project on the website has a short overview; describe
    this as ongoing research, not completed findings or an available product.
 
-HAD — Human–AI Design (working name in the prototype: HAT)   /projects/had.html
+HAD — Human–AI Design (working name in the prototype: HAT)
    Independent prototype (2025) exploring the human–AI design process: a person
    sketches a plan and designs it in conversation with an AI assistant that sees the
    plan, asks what they are designing and which room to focus on, talks about the
@@ -125,7 +119,7 @@ HAD — Human–AI Design (working name in the prototype: HAT)   /projects/had.h
    Vitest (600+ tests). Sole designer and developer. No public repository or demo
    link on the page; a demo video is planned.
 
-SOLIDKNOWLEDGE — Living design memory for a CAD archive   /projects/solidknowledge.html
+SOLIDKNOWLEDGE — Living design memory for a CAD archive
    Internship prototype (2026) in the Innovation Lab at Dimensional Innovations, where
    twenty years of SolidWorks projects sat on a network drive. It turns the archive into
    traceable engineering knowledge: unstructured files become evidence cards, which are
@@ -139,9 +133,15 @@ SOLIDKNOWLEDGE — Living design memory for a CAD archive   /projects/solidknowl
    runs on Google BigQuery with Gemini embeddings, reranking and an abstention gate.
    Night Worker, Enrich Worker and Supervisor Agent lanes keep the memory current, with
    human approval on every re-enrichment. Role: design, development and deployment of
-   the prototype. A demo video of the working prototype is on the case-study page.
+   the prototype. A demo video of the working prototype is on the project page.
 
-STANDARDSCOUT — RAG-Based Building Code Assistant     /projects/standardscout.html
+RISIA — a human-in-the-loop AI tool for building documents
+   AI reads scanned building documents and sorts what they say into nine parts. People check
+   every part, correct it, can ask the AI to look again, and decide what is right. A document
+   is finished only when a person has approved all its parts. Amir designed and built the
+   tool. A study with real archive documents is in progress, so there are no results yet.
+
+STANDARDSCOUT — RAG-Based Building Code Assistant
    LLM-powered building-code copilot. Local RAG over ADA, ABA, and GSA P-100, plus
    optional session-only PDF upload and optional .gov web search. The language model is
    OpenAI GPT-4.1 mini, tuned for a friendly tone, with a fine-tuning and QLoRA workflow
@@ -150,17 +150,17 @@ STANDARDSCOUT — RAG-Based Building Code Assistant     /projects/standardscout.
    to the appropriate retrieval path.
    Generates a blueprint-style technical diagram per Q&A. Two UI modes (Text and
    Conversational) share identical retrieval logic — only the UI differs.
-   Live demo: embedded on the case study page.
+   Live demo: on the project page.
    Hugging Face Space: https://huggingface.co/spaces/Amir-XR/StandardScout
 
-ARTH — Unity VR Design and Learning Environments for Adaptive Reuse  /projects/project-1.html
+ARTH — Unity VR Design and Learning Environments for Adaptive Reuse
    ARTH stands for Adaptive Reuse Thinking for Housing.
    Unity (C#) VR learning environments for adaptive reuse design tasks. Tablet-driven
    placement, demolition, and editing modes plus study instrumentation. Designed to
    support controlled studies of AI-assisted design workflows, including future
    manipulations of agent embodiment and dialogue style.
 
-GAODE — Multimodal Architectural Design Serious Game      /projects/project-2.html
+GAODE — Multimodal Architectural Design Serious Game
    Open-ended educational serious game for early architectural design learning inside
    a parametric CAD workflow (Rhino/Grasshopper). Multimodal NUI: Leap Motion hand
    gestures, machine-vision finger-count actions (webcam + OpenCV), and offline keyword
@@ -168,39 +168,38 @@ GAODE — Multimodal Architectural Design Serious Game      /projects/project-2.
    "iconic-building" game modes target different design-cognition skills.
    Published as a peer-reviewed paper (Education and Information Technologies, 2022).
 
-BESOLOGY — Parametric Topology Optimization              /projects/project-3.html
+BESOLOGY — Parametric Topology Optimization
    Amir's master's thesis (2020).
    Performance-driven workflow combining parametric modeling with BESO topology
    optimization for high-rise structural design under wind and gravity loads.
    Published in Journal of Architectural Engineering, 2021.
 
-OROSI — Interactive Pavilion                              /projects/project-4.html
+OROSI — Interactive Pavilion
    Responsive light + kinetic installation inspired by Iranian Orosi windows.
    Computational design + interaction.
 
-FABRICATION PROJECTS                                      /projects/project-5.html
+FABRICATION PROJECTS: ROBOTISM, INTEGRITY, RESPONSIVE FACADE
    Selected digital fabrication work — robotic workflows, CNC + laser, full-scale
    prototypes. Three projects: ROBOTISM (robotic pick-and-place and light painting,
-   plywood pavilion), INTEGRITY (Nexorade plywood pavilion) and the Climate-Responsive
-   Facade (kinetic textile shading inspired by chameleon eyes).
+   plywood pavilion), INTEGRITY (Nexorade plywood pavilion) and the Responsive
+   facade (kinetic textile shading inspired by chameleon eyes).
 
-HUMAN BRAIN CUTTING MATRIX  (KU Medical Center, patent submitted)
+CUTTING GUIDE  (KU Medical Center, patent submitted)
    Interdisciplinary collaboration with the KU Medical Center to build a Human Brain
    Cutting Matrix using digital fabrication and 3D scanning. Translated clinical/lab
    requirements into manufacturable, replicable designs. Advanced through the U.S.
    patenting process via the KU Center for Technology Commercialization.
-   Documented as an abstract in /publications.html (Posters and abstracts).
+   Documented as an abstract (2025) in the Publications section.
 
 ==========================================================================
-PUBLICATIONS  (canonical list — the website's Publications page is the source of truth)
+PUBLICATIONS  (the website's Publications section is the source of truth)
 ==========================================================================
 
 Book chapters (Routledge Handbook of Interior Architecture, 2026)
-  • Goli, A., & Dastmalchi, M. R. The Role of Virtual Reality in Enhancing Social
-    Interactions for Construction of Tacit Knowledge in Architecture. Ch. 35.
+  • Goli, A., & Dastmalchi, M. R. Virtual Reality for Tacit Knowledge in Design
+    Education. Ch. 35.
     doi:10.4324/9781003475057-35
-  • Ossen, D. R., & Goli, A. A Framework for Prompt Writing for Text-to-Image
-    Generation in Interior Design Education. Ch. 32.
+  • Ossen, D. R., & Goli, A. AI as a Generative and Dialogue Tool. Ch. 32.
     doi:10.4324/9781003475057-32
 
 Journal articles
@@ -265,7 +264,7 @@ Graduate Research Assistant — University of Kansas (2023–present)
 Innovation Lab Intern — Dimensional Innovations (summer 2026)
   • Designed, developed and deployed the SolidKnowledge prototype, which turns twenty
     years of SolidWorks projects into searchable engineering knowledge.
-    Page: /projects/solidknowledge.html
+    Project: SolidKnowledge
 
 R&D Team Lead — Rangin Profile Kavir Company, Iran (2019)
   • Led an R&D effort to automate curtain-wall aluminum-profile production.
@@ -343,4 +342,4 @@ engineering knowledge systems, technical document intelligence, and tools that
 help people work with complex information. Best routes:
   • Email: amirgoli@ku.edu
   • LinkedIn message
-For full details, see /contact.html.
+For full details, see the Contact section.
