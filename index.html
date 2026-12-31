@@ -1,28 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amir Goli</title>
 <meta name="description" content="Amir Goli. Computational Design &amp; Applied AI for AEC.">
+<meta name="theme-color" content="#0b0c10">
 <meta name="robots" content="noindex">
-<script>document.documentElement.className = 'js wait'; setTimeout(() => document.documentElement.classList.remove('wait'), 2500);
-{ let s = ''; try { s = localStorage.getItem('work-shape'); } catch (e) {} document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: 'home/engines/' + (/^(hexagons|cells)$/.test(s) ? s : 'bubbles') + '.js?v=04a942ef' })); } // the engine of this visitor's shape: core.js starts it</script><!-- wait: name and text of About stay unseen until about.js has placed them, at most 2.5 s -->
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {} // before the page is drawn, so nothing flashes
+document.documentElement.className = 'js wait'; setTimeout(() => document.documentElement.classList.remove('wait'), 2500);
+{ let s = ''; try { s = localStorage.getItem('work-shape'); } catch (e) {} document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: 'home/engines/' + (/^(hexagons|cells)$/.test(s) ? s : 'bubbles') + '.js?v=a0796590' })); } // the engine of this visitor's shape: core.js starts it</script><!-- wait: name and text of About stay unseen until about.js has placed them, at most 2.5 s -->
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
-<link rel="stylesheet" href="home/style.css?v=04a942ef">
-<link rel="stylesheet" href="home/about.css?v=04a942ef">
-<link rel="stylesheet" href="home/work.css?v=04a942ef">
-<link rel="stylesheet" href="home/page.css?v=04a942ef">
-<link rel="stylesheet" href="home/lists.css?v=04a942ef">
-<link rel="stylesheet" href="home/assistant.css?v=04a942ef">
+<link rel="stylesheet" href="home/style.css?v=a0796590">
+<link rel="stylesheet" href="home/about.css?v=a0796590">
+<link rel="stylesheet" href="home/work.css?v=a0796590">
+<link rel="stylesheet" href="home/page.css?v=a0796590">
+<link rel="stylesheet" href="home/lists.css?v=a0796590">
+<link rel="stylesheet" href="home/assistant.css?v=a0796590">
 </head>
 <body>
 <header>
   <a class="me" href="#about" data-id="about">Amir Goli</a>
   <nav aria-label="Sections"><a href="#work" data-id="work">Work</a><a href="#publications" data-id="publications">Publications</a><a href="#activities" data-id="activities">Activities</a><a href="#contact" data-id="contact">Contact</a></nav>
+  <button type="button" id="theme" class="lamp"></button>
 </header>
 <main id="page">
   <div id="inks" aria-hidden="true"></div>
@@ -91,15 +94,15 @@
 </main>
 <div id="shapes" role="group" aria-label="Shape of the pattern"></div>
 <button type="button" id="assistant" aria-label="Amir's assistant"></button>
-<script src="home/data.js?v=04a942ef"></script>
-<script src="home/core.js?v=04a942ef"></script>
-<script src="home/pattern.js?v=04a942ef"></script>
-<script src="home/about.js?v=04a942ef"></script>
-<script src="home/pages/heads.js?v=04a942ef"></script>
-<script src="home/page.js?v=04a942ef"></script>
-<script src="home/work.js?v=04a942ef"></script>
-<script src="home/group.js?v=04a942ef"></script>
-<script src="home/lists.js?v=04a942ef"></script>
-<script src="home/assistant.js?v=04a942ef"></script>
+<script src="home/data.js?v=a0796590"></script>
+<script src="home/core.js?v=a0796590"></script>
+<script src="home/pattern.js?v=a0796590"></script>
+<script src="home/about.js?v=a0796590"></script>
+<script src="home/pages/heads.js?v=a0796590"></script>
+<script src="home/page.js?v=a0796590"></script>
+<script src="home/work.js?v=a0796590"></script>
+<script src="home/group.js?v=a0796590"></script>
+<script src="home/lists.js?v=a0796590"></script>
+<script src="home/assistant.js?v=a0796590"></script>
 </body>
 </html>

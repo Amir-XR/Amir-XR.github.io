@@ -139,6 +139,6 @@
   }
 
   const DRAW = { bubbles: dots, hexagons: triangles, cells: tissue };
-  function draw(g, o) { const env = PAGE.env, holes = []; for (const q of o.holes || []) if (q && q.o) { const b = box(q.o); if (b[3] > o.y0 - 60 && b[1] < o.y1 + 60) holes.push({ o: q.o, gap: q.gap, b }); } g.fillStyle = env.colors.blue; return DRAW[env.shape](g, o, env, holes); }
+  function draw(g, o) { const env = PAGE.env, holes = []; for (const q of o.holes || []) if (q && q.o) { const b = box(q.o); if (b[3] > o.y0 - 60 && b[1] < o.y1 + 60) holes.push({ o: q.o, gap: q.gap, b }); } g.fillStyle = env.colors.accent; return DRAW[env.shape](g, o, env, holes); }
   window.PATTERN = { draw, off, box, parity: 0 };
 })();

@@ -6,32 +6,32 @@
 /* only the drawn cell reacts to the pointer, not the square around it: work.js sets --hw and --hit from the outline */
 #work .p,#work .cat{pointer-events:none}
 #work .p::before,#work .cat::before{content:"";position:absolute;left:50%;top:50%;width:var(--hw,100%);height:var(--hw,100%);transform:translate(-50%,-50%);pointer-events:auto;clip-path:var(--hit,circle(50%))}
-#work .cat{z-index:3;color:var(--blue);font-weight:700;font-size:calc(15px*var(--big,1));line-height:1.1;letter-spacing:-.01em}
-#work .cat[aria-pressed=true]{color:#fff}
+#work .cat{z-index:3;color:var(--link);font-weight:700;font-size:calc(15px*var(--big,1));line-height:1.1;letter-spacing:-.01em}
+#work .cat[aria-pressed=true]{color:var(--on-accent)}
 #work .cat span{max-width:86%;scale:var(--k,1)}
 /* the same name in white, visible only where the blue highlight has arrived: work.js sets --z */
-#work .cat em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#fff;clip-path:circle(var(--z,0px))}
+#work .cat em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:var(--on-accent);clip-path:circle(var(--z,0px))}
 #work .cat.short{font-size:calc(22px*var(--big,1));letter-spacing:-.02em}
-#work .p{z-index:1;color:var(--deep);scroll-margin:170px 0 90px} /* reached with the keyboard: not under the head bar, the subjects or the shape buttons */
+#work .p{z-index:1;color:var(--ink);scroll-margin:170px 0 90px} /* reached with the keyboard: not under the head bar, the subjects or the shape buttons */
 #work .p:hover,#work .p:focus-visible{z-index:2}
 #work .cat:focus-visible,#work .p:focus-visible{outline:none}
 #work .t{position:absolute;left:50%;transform:translateX(-50%);display:block;line-height:1.1;font-size:var(--f,14px)}
 #work .p b{font-weight:700;letter-spacing:-.015em;display:block}
 #work .p i{font-style:normal;display:none;font-size:var(--g,15px);line-height:1.22;margin-top:5px;text-wrap:balance}
 /* small: name only, in the middle of a plain cell */
-#work .p[data-z=s] .t{top:50%;transform:translate(-50%,-50%);width:82%;font-size:var(--s,14px);color:var(--blue)}
+#work .p[data-z=s] .t{top:50%;transform:translate(-50%,-50%);width:82%;font-size:var(--s,14px);color:var(--link)}
 #work .p[data-z=s] b{letter-spacing:-.02em}
 #work .p.long[data-z=s] .t{width:92%}
 /* medium and large: white text on the flat blue lower part of the cell, which the canvas draws */
-#work .p[data-z=m] .t,#work .p[data-z=l] .t{color:#fff;top:calc(var(--cap,70%) + 7px);width:max-content;max-width:84%}
+#work .p[data-z=m] .t,#work .p[data-z=l] .t{color:var(--on-accent);top:calc(var(--cap,70%) + 7px);width:max-content;max-width:84%}
 #work .p[data-z=l] .t{top:calc(var(--cap,62%) + 12px);max-width:72%}
 #work .p[data-z=l] i{display:block}
 /* the three subjects again, below the head bar, once their row has left the screen */
-#dock{position:fixed;left:50%;z-index:7;display:flex;gap:4px;padding:4px;background:#fff;border-radius:28px;box-shadow:0 0 0 1.5px var(--deep);transform:translate(-50%,-76px);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+#dock{position:fixed;left:50%;z-index:7;display:flex;gap:4px;padding:4px;background:var(--paper);border-radius:28px;box-shadow:0 0 0 1.5px var(--strong);transform:translate(-50%,-76px);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
 #dock.on{transform:translate(-50%,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-#dock button{border:0;background:none;border-radius:24px;min-height:44px;min-width:52px;padding:0 16px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap;color:var(--blue);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#dock button:hover{background:var(--pale)}
-#dock [aria-pressed=true],#dock [aria-pressed=true]:hover{background:var(--deep);color:#fff}
+#dock button{border:0;background:none;border-radius:24px;min-height:44px;min-width:52px;padding:0 16px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap;color:var(--link);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#dock button:hover{background:var(--paper-3)}
+#dock [aria-pressed=true],#dock [aria-pressed=true]:hover{background:var(--strong);color:var(--on-accent)}
 @media(max-width:700px){
   #work .cat{font-size:12.5px}#work .cat.short{font-size:18px}
   #work .cat span{max-width:none}
@@ -44,6 +44,6 @@
 @media(prefers-reduced-motion:reduce){#dock,#dock.on{transition:none}}
 /* a visit without JavaScript: the projects as a list */
 .plain{list-style:none;margin:0;padding:40px var(--gut);display:grid;gap:14px}
-.plain a{color:var(--blue);font-weight:700}
+.plain a{color:var(--link);font-weight:700}
 html:not(.js) #h-work{position:static;width:auto;height:auto;clip-path:none;padding:40px var(--gut) 0;font-size:clamp(48px,8vw,104px);line-height:.92;letter-spacing:-.05em}
 html:not(.js) .plain{padding-top:24px}
