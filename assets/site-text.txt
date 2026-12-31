@@ -464,7 +464,7 @@ My part
 I designed and built the tool and the AI steps behind it. The research around it is team work.
 Where it stands
 We use Risia in our own research. A study with real archive documents and reviewers is in progress.
-The small review on this page: the AI has read a made-up drawing of a window and shows four parts, one after the other: the material, the year, a note, and a description. The visitor approves, corrects, or asks the AI to look closer. One reading is right, once the AI is not sure about a year, and once it is sure but wrong. At the end the page says whether a mistake went through.
+The small review on this page: the AI has read a made-up drawing of a window and shows four parts, one after the other: the material, the year, a note, and a description. The visitor approves, corrects, or asks the AI to look closer. The AI is often right, but not always, and it can be sure and still be wrong. At the end the page says whether a mistake went through. Do not tell the visitor which of its readings are right or wrong: finding out is the point of the exercise.
 There is no publication about Risia to share yet. If someone asks for its paper or its code, say that this is not public yet.
 
 === PLACE gaode: the project GaoDe ===
@@ -543,6 +543,7 @@ Picture: GaoDe one-page project composite with abstract, render, and workflow di
 Tip: open the full-size version to read the diagrams and captions.
 Links
 Open-access paper (PubMed Central) (https://pmc.ncbi.nlm.nih.gov/articles/PMC9096335/)
+There is a journal paper about GaoDe from 2022. It is in the Publications section, under 2022.
 
 === PLACE standardscout: the project StandardScout ===
 Answers from building standards, with their sources.
@@ -733,6 +734,7 @@ What it changed
 An experienced specialist cut brains with and without the guide. With the guide, the thickness within a slab varied about 80% less. It was a small comparison and not a randomized one, so the result holds only for these conditions.
 Where it stands
 The work was presented in 2025 as an abstract in the Journal of Neuropathology & Experimental Neurology (https://doi.org/10.1093/jnen/nlaf040). A U.S. provisional patent application was filed in December 2025.
+The abstract about the guide is in the Publications section, under 2025.
 
 === PLACE orosi: the project OROSI ===
 A pavilion of colored light that reacts to people.
@@ -879,6 +881,7 @@ A reusable interaction toolkit for mode switching, tablet-based selection, grid-
 Study-ready deployment setup; early evaluation feedback was promising.
 Links
 Related writing / publications
+There is a paper about ARTH from 2025, with a study: 16 people tried it, half of them from architecture and half from other fields. It scored 77.8 on the System Usability Scale, where 68 is the usual average, and people who used VR for the first time recommended it most. The paper is in the Publications section, under 2025.
 
 === PLACE integrity: the project INTEGRITY ===
 A full-scale plywood structure cut by CNC.
@@ -1004,6 +1007,7 @@ Picture: BESOLOGY one-page project composite with abstract, render, and workflow
 Tip: open the full-size version to read the diagrams and captions.
 Links
 Related journal article (DOI) (https://doi.org/10.1061/(ASCE)AE.1943-5568.0000511)
+This was Amir's master's thesis, and there is a journal paper about it from 2021. It is in the Publications section, under 2021.
 
 === PORTFOLIO amirgoli.com/portfolio/ ===
 Computational design portfolio
