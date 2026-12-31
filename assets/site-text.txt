@@ -113,8 +113,7 @@ Built with: CAD knowledge graph, semantic search, supervisor agent
 Large picture: SolidKnowledge: the archive seen as one connected graph
 SolidKnowledge turns a CAD archive from files we store into engineering knowledge we can actually use. I developed the prototype during my internship in the Innovation Lab at Dimensional Innovations, where twenty years of SolidWorks projects sat on a network drive with no memory of what they contained.
 This page follows how we made previous engineering discoverable through evidence, search, and continuing care. A short clip of the search opens it, and a full recording of the prototype closes it.
-Watch the film (https://drive.google.com/file/d/1q7xibm812k-PUHAwlT2nFY10V0rLnjAu/view)
-The end-user search experience of SolidKnowledge. Section 04 explains what happens behind it, and you can watch the full video at the end.
+The end-user search experience of SolidKnowledge. Section 04 explains what happens behind it, and you can watch the full video at the end. Open it in Google Drive (https://drive.google.com/file/d/1q7xibm812k-PUHAwlT2nFY10V0rLnjAu/view)
 The question
 Have we built this before?
 Picture the people who spend their days designing and fabricating: every finished project leaves behind details that worked, problems solved the hard way, and approaches proven in the field. When a new job arrives, a shape or connection often feels familiar, even if nobody remembers where it came from. The same quiet question comes up: have we built this before?
@@ -193,7 +192,7 @@ Ranked past designs, each with an explanation of why it matched
 A knowledge card opening: the evidence and context behind a result
 The source file revealed with one click, from discovery to reuse
 The operator dashboard: the workers and the Supervisor that keep the memory current
-Watch the film (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
+Open it in Google Drive (https://drive.google.com/file/d/1Cutpm1pg6GZIcuXxZ7FSSeubF5VcyFJ7/view)
 Project at a glance
 What problem it targets
 Useful engineering stays difficult to recover when discovery depends on filenames and someone remembering the project.
@@ -537,7 +536,7 @@ Fast-paced vertical aggregation; rhythmic fist movement drives modular capsule p
 Learning focus: vertical composition + modular aggregation
 Key interaction: rhythmic hand movement drives generative placement
 Project video
-Watch the film (https://drive.google.com/file/d/1kllvV_TSMkaUgj0LKeozu8s9dpi2kJJ5/view)
+Open it in Google Drive (https://drive.google.com/file/d/1kllvV_TSMkaUgj0LKeozu8s9dpi2kJJ5/view)
 One-page portfolio
 Picture: GaoDe one-page project composite with abstract, render, and workflow diagram
 Tip: open the full-size version to read the diagrams and captions.
@@ -696,7 +695,7 @@ Mechanism study: arm movement + fabric deformation define the aperture geometry.
 Picture: Physical prototype showing closed and open states
 Prototype validation: open/closed states achieved via actuator-driven arms and a tensioned textile skin.
 Video demo
-Watch the film (https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view)
+Open it in Google Drive (https://drive.google.com/file/d/1Z-hEG2KfJFZbUcvQgPUTfLyQhKvKMVKO/view)
 What this project demonstrates
 Multi-scale integration
 Bridges biomimetic concept design, parametric control logic, simulation evaluation, and physical prototyping in one pipeline.
@@ -755,7 +754,7 @@ Wind: rotate panels toward wind direction for ventilation
 Human proximity/motion: change panel color logic + raise/lower hanging fabrics
 Color system: three sliding layers (blue/green/red) blend into different atmospheres
 Project video
-Watch the film (https://drive.google.com/file/d/1V6gu4zPW5gRHn1GVsYRYryNXuHkLlAZB/view)
+Open it in Google Drive (https://drive.google.com/file/d/1V6gu4zPW5gRHn1GVsYRYryNXuHkLlAZB/view)
 Background: Orosi as a precedent for adaptive daylight
 Orosi is a traditional Iranian architectural element: a latticed window filled with colorful pieces of glass and Iranian–Islamic patterns. Beyond aesthetic value, it shapes daylight by filtering sun rays into colored projections—functioning as a passive strategy to adjust light quality and atmosphere. This project builds on that principle and asks: what if Orosi becomes an interactive spatial system rather than a fixed window?
 Picture: Precedent image of colored daylight patterns in an ornate interior
@@ -833,7 +832,7 @@ Engine: Unity (C#)
 VR: XR Interaction Toolkit
 Interaction tools: virtual tablet library, laser pointer selection, physics-based constraints
 Project video
-Watch the film (https://drive.google.com/file/d/1-a1VrK__LOlNVcse30K0oBG3ocFixkGo/view)
+Open it in Google Drive (https://drive.google.com/file/d/1-a1VrK__LOlNVcse30K0oBG3ocFixkGo/view)
 Experience flow
 ARTH is structured as a complete, learn-by-doing adaptive reuse workflow, from understanding the existing conditions to testing and refining a new spatial proposal:
 1) Orient + read the site

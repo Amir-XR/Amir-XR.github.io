@@ -9,14 +9,14 @@
   let now = null, way = null, leaving = false, fly = null, watch = null, run = 0;
 
   /* the text of a project is a file of its own (home/pages/), loaded when somebody points at its shape or opens it */
-  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=89401eba', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
+  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=04a942ef', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
   const large = id => 'home/pages/' + id + '/00.webp', warm = p => { load(p.id).catch(() => {}); if (HEADS[p.id] && !p.big) { p.big = new Image(); p.big.src = large(p.id); } };
 
   function fill(p) {
     const h = HEADS[p.id], mine = ++run; now = p; name.textContent = p.name; line.textContent = /[.?!]$/.test(p.line) ? p.line : p.line + '.'; facts.replaceChildren(...h.facts.map(f => make('div', {}, make('dt', { textContent: f[0] }), make('dd', { textContent: f[1] })))); facts.hidden = !h.facts.length;
     hero.style.aspectRatio = Math.max(1.5, Math.min(2.1, h.w / h.h)); warm(p); const i = p.big; i.alt = h.alt; hero.replaceChildren(i);
     toc.replaceChildren(); body.replaceChildren(); if (watch) watch.disconnect(); next.hidden = true;
-    const put = d => { if (mine !== run) return; body.innerHTML = d.html; parts(d.toc); body.querySelectorAll('[data-strip]').forEach(strip); const t = body.querySelector('[data-play]'); if (t) play(p.id, t); follow(p); };
+    const put = d => { if (mine !== run) return; body.innerHTML = d.html; parts(d.toc); body.querySelectorAll('[data-strip]').forEach(strip); body.querySelectorAll('[data-film]').forEach(film); const t = body.querySelector('[data-play]'); if (t) play(p.id, t); follow(p); };
     load(p.id).then(put, () => { if (mine === run) { body.innerHTML = '<p>The text did not load. ' + (p.url ? '<a href="' + p.url + '" target="_blank" rel="noopener">Open the page that is online today</a>' : '') + '</p>'; follow(p); } });
   }
   function follow(p) { const n = way.next(p); next.hidden = false; const b = make('button', { type: 'button', className: 'to', onclick: () => turn(n) }, make('small', { textContent: 'Next project' }), n.name); next.replaceChildren(b, make('button', { type: 'button', textContent: 'Back to all work', onclick: shutPage })); }
@@ -29,8 +29,21 @@
     const show = () => { k = Math.max(0, Math.min(li.length - 1, Math.round(ol.scrollLeft / (li[1].offsetLeft - li[0].offsetLeft || 1)))); at.textContent = k + 1 + ' / ' + li.length; act.textContent = li[k].dataset.act; a.disabled = !k; b.disabled = k === li.length - 1; }, to = d => ol.scrollTo({ left: li[Math.max(0, Math.min(li.length - 1, k + d))].offsetLeft - li[0].offsetLeft, behavior: still.matches ? 'auto' : 'smooth' });
     a.onclick = () => to(-1); b.onclick = () => to(1); ol.addEventListener('scroll', show, { passive: true }); ol.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); to(e.key === 'ArrowRight' ? 1 : -1); } }); show(); }
 
+  /* a film: first only a picture of it with a button. The player of Google Drive is large, so it comes when somebody presses the button, and starts by itself.
+     Safari never lets a film in a frame start by itself: there the player comes when the film is nearly in view, and shows its own button. One film at a time. */
+  const safari = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent), films = () => [...body.querySelectorAll('.film iframe')];
+  const only = i => { films().forEach(o => { if (o !== i) { o.parentNode.querySelector('button').hidden = false; o.remove(); } }); PAGE.tell('film'); };
+  function film(f) { const b = f.querySelector('button');
+    const player = () => { const old = f.querySelector('iframe'); if (old) return old; const i = make('iframe', { src: 'https://drive.google.com/file/d/' + f.dataset.film + '/preview' + (safari ? '' : '?autoplay=1'), title: f.dataset.name, allow: 'autoplay; fullscreen; encrypted-media', allowFullscreen: true });
+      if (safari) { i.className = 'soon'; i.onload = () => setTimeout(() => { i.className = ''; b.hidden = true; }, 700); } else b.hidden = true; f.prepend(i); return i; };
+    b.onclick = () => { const i = player(); only(i); i.focus({ preventScroll: true }); };
+    if (safari) { const near = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { near.disconnect(); if (f.isConnected) player(); } }, { root: O, rootMargin: '300px 0px' }); near.observe(f); } }
+  /* a press inside a player: the page only learns that it lost the focus, and nothing at all when it goes from one player to the next */
+  let on = null, ask = 0; const pressed = () => { const i = document.activeElement; if (i !== on && films().includes(i)) only(on = i); };
+  addEventListener('blur', () => { setTimeout(pressed); clearInterval(ask); if (films().length) ask = setInterval(() => films().length ? pressed() : clearInterval(ask), 400); }); addEventListener('focus', () => { on = null; clearInterval(ask); });
+
   /* a part of a page that the visitor can use: pages/<id>/play.js */
-  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=89401eba', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
+  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=04a942ef', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
 
   /* ---------- the way in and out ---------- */
   function place(p) { // where the square of the grid lies in the large picture: [x, y, side], and the part of it that the frame of the picture shows

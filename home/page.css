@@ -52,6 +52,12 @@
 #open .more span{display:block;margin-top:8px;font-size:15px;color:#465080}
 #open .draw>div{background:#f3f6ff;padding:20px;overflow-x:auto}
 #open .draw svg{display:block;width:100%;height:auto;--accent:#1c3fdc;--accent-deep:#1733b8;--accent-light:#1c3fdc;--accent-soft:rgba(28,63,220,.13);--ink:#0a1a63;--ink-2:#1d2959;--ash:#4c5788;--rule:rgba(10,26,99,.2);--rule-bold:rgba(10,26,99,.48);--paper:#fff;--paper-2:#fff;--paper-3:#e6ecff;--link:#1c3fdc;--on-accent:#fff;--mono:'Familjen Grotesk',Arial,sans-serif;--display:var(--mono);--serif:var(--mono);--italic:var(--mono)}
+/* films */
+#open .film button,#open .film iframe{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;background:var(--deep);overflow:hidden}
+#open .film button[hidden]{display:none}#open .film{position:relative}#open .film iframe.soon{position:absolute;visibility:hidden}#open .film img{height:100%;object-fit:cover}
+#open .film button span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:11px;height:60px;padding:0 26px 0 22px;border-radius:30px;background:var(--blue);color:#fff;font-weight:700;font-size:19px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 0 0 3px #fff}
+#open .film button svg{width:20px;height:20px;fill:currentColor}#open .film button small{font-size:16px;font-weight:500}
+@media(hover:hover){#open .film button:hover span{background:var(--deep)}}#open .film button:focus-visible{outline:3px solid var(--deep);outline-offset:4px}
 /* several pictures one after the other */
 #open .strip .row{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px}#open .strip .row [data-act]{margin-right:auto;font-weight:700;color:var(--deep)}#open .strip [data-at]{min-width:58px;text-align:center}
 #open .strip button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--deep);color:var(--deep);font-size:18px;line-height:1}#open .strip button:hover{background:var(--pale)}#open .strip button[disabled]{opacity:.35;cursor:default;background:#fff}

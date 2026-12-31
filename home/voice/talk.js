@@ -660,6 +660,7 @@ export function begin({ root, him, where, visit, real, still }) {
     open() { opened = true; offer(); requestAnimationFrame(() => { chat.scrollTop = log.childElementCount ? chat.scrollHeight : 0; }); bringFigure(); if (!coarse.matches) input.focus({ preventScroll: true }); },
     close() { opened = false; current?.abort(); release(); stopVoice(); rest(); offer(); if (viewer) frame(true); },
     moved() { offer(); },
+    hush() { if (state === "speaking") { stopVoice(); rest(); } },  // a film starts
     shown() { frame(false); },
     /* the place of the picture: which unit of it lies in the middle of the stage, how large one unit is, how high the stage is */
     frame(s) { stage = s; if (viewer) frame(!opened); },
