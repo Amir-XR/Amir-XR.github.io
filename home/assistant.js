@@ -161,7 +161,7 @@
   function draw(p) {
     const { r, s, z } = p, far = FORM[form].far, bx = z ? hw : r * Math.max(far[0], 1.02) + 2, by = z ? hh : r * Math.max(far[1], 1.02) + 2; g.setTransform(dpr, 0, 0, dpr, (hw + p.ox) * dpr, (hh + p.oy) * dpr); g.clearRect(-hw - 1, -hh - 1, 2 * hw + 2, 2 * hh + 2); if (r < 1) return;
     const edge = edgeOf(p), over = z ? 0 : smooth(7.2, 9.6, S.arm) * (1 - smooth(0, .14, p.t)), rim = z ? mix(clamp(2, r * .02, 6), 0, clamp(0, z * 2, 1)) : clamp(2, r * .02, 6), lit = p.lit * (1 - clamp(0, z * 3, 1));
-    g.lineJoin = 'round'; if (edge > .1) { trace(p); g.lineWidth = 2 * edge; g.strokeStyle = C.paper; g.stroke(); } trace(p); g.fillStyle = C.blue; g.fill();
+    g.lineJoin = 'round'; if (edge > .1) { trace(p); g.lineWidth = 2 * edge; g.strokeStyle = C.paper; g.stroke(); } trace(p); g.fillStyle = C.accent; g.fill();
     if (G >= 0 && G < .6 && !z) { const u = G / .5; g.save(); trace(p); g.clip(); trace(p, mix(.35, 1.06, u)); g.lineWidth = r * .16; g.strokeStyle = C.paper; g.globalAlpha = .3 * (1 - smooth(0, .3, p.t)) * Math.min(1, u * 4) * (1 - smooth(.7, 1.15, u)); g.stroke(); g.restore(); } // the highlight begins behind him and leaves through the edge
     if (film && S.real < 1) {
       const hand = over > 0, x0 = Math.max(-bx, p.fx + (META.R[0] - FACE.x) * s - 2), x1 = Math.min(hand ? hw : bx, p.fx + (FAR - FACE.x) * s), y0 = Math.max(-by, p.fy + (META.R[1] - FACE.y) * s - r * .05), y1 = Math.min(by, p.fy + (900 - FACE.y) * s), e = Math.max(x1 - x0, y1 - y0) / 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -171,7 +171,7 @@
   }
   function frame(p, rim, lit) { // the edge stays visible in front of his shirt. Lit it is dark and thicker; with focus a white line lies inside
     const on = S.open < .5 && focus; if (rim < .1 && !on) return; g.save(); trace(p); g.clip(); trace(p); const k = clamp(.55, p.r / 80, 1.5); if (on) { g.lineWidth = 2 * (rim + 7 * k); g.strokeStyle = C.paper; g.stroke(); }
-    g.lineWidth = 2 * (rim + 2.5 * k * lit + (on ? 1.5 * k : 0)); g.strokeStyle = C.blue; g.stroke(); if (lit > .01) { g.globalAlpha = Math.min(1, lit * 1.6); g.strokeStyle = C.deep; g.stroke(); } g.restore(); }
+    g.lineWidth = 2 * (rim + 2.5 * k * lit + (on ? 1.5 * k : 0)); g.strokeStyle = C.accent; g.stroke(); if (lit > .01) { g.globalAlpha = Math.min(1, lit * 1.6); g.strokeStyle = C.strong; g.stroke(); } g.restore(); }
 
   /* ---------- what the pattern of About leaves free ----------
      On his way the hole closes behind him: it shrinks under him and is gone before he leaves the section */
@@ -271,7 +271,7 @@
   if (view) for (const n of ['resize', 'scroll']) view.addEventListener(n, () => { if (opened && env.touch) { measure(); wide = -1; wake(); } });
   function cover() { const w = document.querySelector('#about .words'), b = sheetBox(), q = w && w.getBoundingClientRect(); root.classList.toggle('covered', !!q && opened && !b.low && q.bottom > 0 && q.right > b.x - b.w / 2 && q.left < b.x + b.w / 2 && q.bottom > b.y - b.h / 2); } PAGE.on('scroll', () => { if (opened && PAGE.now === 'about') cover(); });
   const moved = () => { if (chat) chat.moved(); }; PAGE.on('section', moved); PAGE.on('film', () => chat && chat.hush()); document.addEventListener('click', () => setTimeout(moved)); PAGE.on('read', p => { root.classList.toggle('reading', !!p || READ.busy); moved(); check(900); wake(); }); PAGE.on('start', () => setTimeout(() => PAGE.later('talk', [bring]), 2500));
-  PAGE.on('size', () => { stale = true; if (opened) wide = -1; wake(); }); PAGE.on('shape', () => { if (!slot) return; const b = document.querySelector('#shapes [aria-pressed=true]'), q = b && b.getBoundingClientRect(), p = now(); turnAt = performance.now() + (q && !env.still ? Math.hypot(p.x - q.left - q.width / 2, p.y - q.top - q.height / 2) / 2.7 * (p.t < .5 ? 1 : .3) : 0); setTimeout(() => { sync(false); wake(); }); });
+  PAGE.on('theme', wake); PAGE.on('size', () => { stale = true; if (opened) wide = -1; wake(); }); PAGE.on('shape', () => { if (!slot) return; const b = document.querySelector('#shapes [aria-pressed=true]'), q = b && b.getBoundingClientRect(), p = now(); turnAt = performance.now() + (q && !env.still ? Math.hypot(p.x - q.left - q.width / 2, p.y - q.top - q.height / 2) / 2.7 * (p.t < .5 ? 1 : .3) : 0); setTimeout(() => { sync(false); wake(); }); });
   PAGE.on('scroll', y => { if (hail && y > 12) { hail = 0; clearTimeout(late); } if (y < 4) again(); else if (!hot && !opened && (aim.yaw || aim.pitch) && way(y) > .6) aim.yaw = aim.pitch = 0; check(450); wake(); }); document.addEventListener('visibilitychange', again); PAGE.on('start', () => { sync(true); if (!large()) { began = 1; S.rise = risen = 1; } load(); check(1500); wake(); });
   addEventListener('resize', () => { check(700); wake(); }); addEventListener('click', () => check(1500)); PAGE.on('shape', () => check(1500)); if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (slot) greeting(); });
 })();

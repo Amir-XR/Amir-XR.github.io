@@ -552,7 +552,7 @@
       const place = i => { const c = s.n0 + i; load(c); const all = middle(), r = Math.sqrt(all / Math.PI), gx = cx, gy = cy; let m = 0; for (let k = 0, o = i * KIN; k < KIN; k++, o++) { PU[k] = gx + s.u[o] * r; PV[k] = gy + s.v[o] * r; PG[k] = s.g[o]; if (PG[k] > -1) m++; } PM = all / Math.PI / Math.max(1, m); return all < 9 ? 0 : r; };
       const weight = (x, y) => PM - (PM + .75 * d * d) * soft(-.1 * d, Math.sqrt(PM) + .2 * d, own(x, y)), near = i => { const y = Y[s.n0 + i], m = 150; return y < top + m || y > end - m; };
       for (let i = 0; i < s.n; i++) if (near(i) && place(i)) for (let k = 0; k < KIN; k++) { const x = X[s.n0 + i] + PU[k], y = Y[s.n0 + i] + PV[k]; if (PG[k] > -1 && own(x, y) > -3 * d) parts.push({ x, y: y + org, q: weight(x, y) }); }
-      const edge = PATTERN.draw(g, { ...o, tone, own: (x, y) => own(x, y - org), parts }); g.fillStyle = env.colors.blue; g.beginPath();
+      const edge = PATTERN.draw(g, { ...o, tone, own: (x, y) => own(x, y - org), parts }); g.fillStyle = env.colors.grain; g.beginPath();
       for (let i = 0; i < s.n; i++) { const c = s.n0 + i, x = X[c], y = Y[c], r = place(i), side = near(i); if (!r) continue;
         for (let k = 0; k < KIN; k++) { if (PG[k] <= -1) continue; if (!inset(c, HALF)) break; part(PU, PV, PG, 0, k, KIN, r, HALF); if (an < 3) continue; let joins = false;
           if (side && own(x + PU[k], y + PV[k]) > -3 * d) { const a = x + PU[k], b = y + PV[k], w = weight(a, b); joins = true; for (const p of edge) { const u = p.x - a, v = p.y - org - b, l = u * u + v * v; if (l > 9 * d * d || l < 1) continue; const h = Math.sqrt(l); cut(u / h, v / h, (l + w - p.q) / (2 * h) - HALF + (u * PU[k] + v * PV[k]) / h, -5); if (an < 3) break; } }

@@ -5,11 +5,11 @@
   const close = make('button', { type: 'button', id: 'closeBtn', innerHTML: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H3M8 4L3 9l5 5"/></svg>Work', onclick: shutPage }); close.setAttribute('aria-label', 'Back to all work');
   const name = make('h2', { id: 'openName' }), line = make('p', { id: 'openLine' }), facts = make('dl', { className: 'facts' }), hero = make('div', { className: 'hero' }), toc = make('nav', { className: 'toc' }), body = make('div', { className: 'body' }), next = make('div', { className: 'next' });
   toc.setAttribute('aria-label', 'On this page');
-  const O = make('section', { id: 'open', hidden: true, tabIndex: -1 }, close, make('div', { className: 'top' }, name, line, facts), hero, make('div', { className: 'cols' }, toc, body), next); for (const [k, v] of [['role', 'dialog'], ['aria-labelledby', 'openName']]) O.setAttribute(k, v); document.body.append(O);
+  const O = make('section', { id: 'open', hidden: true, tabIndex: -1 }, close, PAGE.lamp(make('button', { type: 'button', className: 'lamp' })), make('div', { className: 'top' }, name, line, facts), hero, make('div', { className: 'cols' }, toc, body), next); for (const [k, v] of [['role', 'dialog'], ['aria-labelledby', 'openName']]) O.setAttribute(k, v); document.body.append(O);
   let now = null, way = null, leaving = false, fly = null, watch = null, run = 0;
 
   /* the text of a project is a file of its own (home/pages/), loaded when somebody points at its shape or opens it */
-  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=c7b4d9cd', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
+  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=226d19f8', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
   const large = id => 'home/pages/' + id + '/00.webp', warm = p => { load(p.id).catch(() => {}); if (HEADS[p.id] && !p.big) { p.big = new Image(); p.big.src = large(p.id); } };
 
   function fill(p) {
@@ -43,7 +43,7 @@
   addEventListener('blur', () => { setTimeout(pressed); clearInterval(ask); if (films().length) ask = setInterval(() => films().length ? pressed() : clearInterval(ask), 400); }); addEventListener('focus', () => { on = null; clearInterval(ask); });
 
   /* a part of a page that the visitor can use: pages/<id>/play.js */
-  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=c7b4d9cd', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
+  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=226d19f8', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
 
   /* ---------- the way in and out ---------- */
   function place(p) { // where the square of the grid lies in the large picture: [x, y, side], and the part of it that the frame of the picture shows
