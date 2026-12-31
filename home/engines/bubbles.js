@@ -315,7 +315,7 @@
     for (const s in (all[0] || {}).w) end = Math.max(end, foot(area(real.map(p => { const q = all.find(q => q.id === p.id), w = q ? q.w[s] : p.w; return { w, least: p.least, r: (env.rMin + (env.rMax - env.rMin) * w) / z }; }), LEAST)));
     end = near(Math.max(end, Math.min(env.minH / z - 14, end + 45)), 5); const spare = 6 + 24 * smooth(0, 90, end - env.minH / z); // in a low window the figure and the shape button stand in the middle of the group, and the names need a way round them
     while (f > LEAST && foot(area(real, f)) > end - spare) f -= .005;
-    const make = (s, high, less = 0, longer = 0, veil = .25) => ({ every: env.every, end: end + longer, tol: near(4 / z, s / 2), A: env.every ? U / 2 : near(on.x / z, 5), cats: env.cats.map(q => ({ x: near(q.x / z, s * 2), y: near(q.y / z, s * 2), r: near(q.r / z, s) })), keeps: env.keeps.map((q, i) => ({ x: near(q.x / z, s * 4), y: near(q.y / z, high), r: near((q.r + (i ? 4 : 0)) / z, s), seen: near((q.r - (i ? 8 : 4)) / z, s), free: i ? veil * .8 : veil })),
+    const make = (s, high, less = 0, longer = 0, veil = .25) => ({ every: env.every, end: end + longer, tol: near(4 / z, s / 2), A: env.every ? U / 2 : near(on.x / z, 5), cats: env.cats.map(q => ({ x: near(q.x / z, s * 2), y: near(q.y / z, s * 2), r: near(q.r / z, s) })), keeps: env.keeps.map((q, i) => ({ x: near(q.x / z, s * 4), y: near(q.y / z, high), r: near((q.r + (i ? 4 : env.W < 340 ? 0 : 1)) / z, s), seen: near((q.r - (i ? 8 : 4)) / z, s), free: i ? veil * .8 : veil })),
       list: real.map((p, i) => { const r = Math.max(p.least, p.r * scale(p.w, f - less)), box = word(p.id, r * z); for (const q in box) box[q] = near(box[q] / z, s / 2); return { id: p.id, w: p.w, at: p.at, r: Math.max(p.least, near(r, s)), box, clear: env.keeps.map((q, i) => apartFrom(r, (q.r - (i ? 8 : 4)) / z, i ? veil * .8 : veil)), under: real.flatMap((q, j) => j < i && (!j || q.w - p.w >= .145) ? j : []) }; }) });
     /* Rounded numbers find the arrangement, the exact ones settle it. If too few stand side by side then, or two are too close, it goes on with slightly smaller bubbles, a little more room
        or a little more under the figure. tight: the bubbles have given way as far as they may, then only more room helps */
@@ -371,7 +371,7 @@
   function between(env, c, L) {
     const key = 'between' + JSON.stringify([c.key, env.W, env.minH, env.fill, env.projects.map(p => p.w)]); if (plans.has(key)) return plans.get(key);
     const list = env.projects.slice().sort((a, b) => b.w - a.w), held = list.filter(p => p.w >= FREE).length, foot = env.fill - 14, R = largest(c); let best = null, least = 9; if (held === list.length) return exact(env, c, L);
-    for (const f of [1, 1.05, 1.1]) { const P = f > 1 ? arrange(c, R * f) : L; if (f > 1) P.f = f; const s = exact(env, c, P); if (f > 1 && s.height > env.fill + 1) break;
+    for (const f of [1, 1.05, 1.1]) { const P = f > 1 ? arrange(c, R * f) : L; if (!P) break; if (f > 1) P.f = f; const s = exact(env, c, P); if (f > 1 && s.height > env.fill + 1) break;
       for (const seed of [7, 11]) { const v = rows(env, list, held, s, foot, seed); if (v < least) { least = v; best = { height: s.height, cats: s.cats, items: { ...s.items } }; list.forEach((p, i) => best.items[p.id] = s.now[i]); } if (least < .001) break; } if (least < .001) break; }
     if (!best) best = exact(env, c, L); if (plans.size > 60) plans.clear(); plans.set(key, best); return best;
   }
