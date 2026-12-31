@@ -51,6 +51,7 @@
   /* the place of the visitor: the section, and how far down in it. It stays right when sizes change */
   const edge = c => c === list[0] ? 0 : env.bar, spot = () => { const c = [...list].reverse().find(s => s.top <= scrollY + env.bar) || list[0]; return { id: c.id, f: (scrollY + edge(c) - c.top) / Math.max(1, c.height) }; }, topOf = p => { const c = find(p.id); return c ? Math.max(0, c.top - edge(c) + p.f * c.height) : 0; };
   function build(why) { // new window size or new shape: keep the visitor at the same place of the same section
+    if (!begun) return; // start() measures everything itself. Earlier, the shapes may still be missing: Work would stay empty
     const at = spot(); if (why === 'size') measure(); else env.lat = lattice(); place(); if (begun) scrollTo({ top: topOf(at), behavior: 'instant' });
     for (const s of list) { s.calm = calm(s); if (why === 'size' || !s.near) s.stale = true; else s.part.layout && s.part.layout(s, { jump: env.still, why }); }
     tell(why); look(true);
@@ -94,7 +95,7 @@
   const ICON = { bubbles: '<circle cx="9" cy="10.5" r="6.5"/><circle cx="19.5" cy="7" r="3.2"/><circle cx="18" cy="17.5" r="5"/>', hexagons: '<path d="M9 2.5l6 3.4v6.9l-6 3.4-6-3.4V5.900z"/><path d="M18.600 12.200l4.600 2.600v5.300l-4.600 2.600-4.600-2.600v-5.300z"/>', cells: '<path d="M4 3h18v20H4z"/><path d="M4 12l6-1.500 4-7.500M10 10.500l4 6 8-3.500M14 16.500L12 23"/>' }, NAME = { bubbles: 'Bubbles', hexagons: 'Hexagons', cells: 'Cells' };
   const box = $('#shapes'), press = id => document.querySelectorAll('#shapes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === id)); let want = env.shape;
   /* the way a shape places the projects is a file of its own (home/engines/). At the start only the one that is needed is loaded, the others follow when the page rests */
-  const engines = {}, engine = id => engines[id] || (engines[id] = new Promise((ok, no) => { if ((window.ENGINES || {})[id]) return ok(); const e = document.createElement('script'); e.src = 'home/engines/' + id + '.js?v=04a942ef'; e.onload = ok; e.onerror = () => { delete engines[id]; e.remove(); no(); }; document.head.append(e); }));
+  const engines = {}, engine = id => engines[id] || (engines[id] = new Promise((ok, no) => { if ((window.ENGINES || {})[id]) return ok(); const e = document.createElement('script'); e.src = 'home/engines/' + id + '.js?v=6b300c89'; e.onload = ok; e.onerror = () => { delete engines[id]; e.remove(); no(); }; document.head.append(e); }));
   const turn = id => { env.shape = id; try { localStorage.setItem('work-shape', id); } catch (e) {} build('shape'); };
   for (const id of SHAPES) { const b = Object.assign(document.createElement('button'), { type: 'button', title: 'Show the page in ' + NAME[id].toLowerCase(), innerHTML: `<svg viewBox="0 0 26 26" aria-hidden="true">${ICON[id]}</svg>` }); b.dataset.shape = id; b.setAttribute('aria-label', NAME[id]);
     b.onclick = () => { if (id === want && box.classList.contains('fold')) return unfold(3000); if (folds()) unfold(700); if (id === want) return; press(want = id); if ((window.ENGINES || {})[id]) turn(id); else engine(id).then(() => want === id && turn(id), () => { if (want === id) press(want = env.shape); }); }; box.append(b); }
