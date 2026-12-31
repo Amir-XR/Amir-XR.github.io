@@ -3,10 +3,10 @@
 (() => {
   'use strict';
   const root = document.documentElement, $ = q => document.querySelector(q), css = getComputedStyle(root), col = n => css.getPropertyValue(n).trim();
-  const C = {}, NAMES = { accent: '--accent', strong: '--strong', pale: '--paper-3', paper: '--paper', ink: '--ink' }, dye = () => { for (const k in NAMES) C[k] = col(NAMES[k]); }; dye(); // the colours for the canvases, from style.css
+  const C = { blue: col('--blue'), deep: col('--deep'), pale: col('--pale'), paper: col('--paper') };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)'), SHAPES = ['bubbles', 'hexagons', 'cells'];
   let kept = ''; try { kept = localStorage.getItem('work-shape') || ''; } catch (e) {}
-  const env = { colors: C, get dark() { return root.dataset.theme !== 'light'; }, shape: SHAPES.includes(kept) ? kept : 'bubbles', W: 0, vh: 0, phone: false, gut: 0, head: 0, bar: 0, quiet: 0, H: 0, dpr: 1, get still() { return reduce.matches; }, get touch() { return touch.matches; } };
+  const env = { colors: C, shape: SHAPES.includes(kept) ? kept : 'bubbles', W: 0, vh: 0, phone: false, gut: 0, head: 0, bar: 0, quiet: 0, H: 0, dpr: 1, get still() { return reduce.matches; }, get touch() { return touch.matches; } };
   const list = [], ears = {}, page = $('#page'), inks = $('#inks'), head = $('header'), me = $('header .me'), menu = $('header nav');
   const on = (name, f) => (ears[name] = ears[name] || []).push(f), tell = (name, ...a) => (ears[name] || []).forEach(f => f(...a));
   let raf = 0, last = 0, now = 'about', begun = false, pointer = null, moved = 0;
@@ -90,20 +90,11 @@
     if (!l) root.style.scrollbarGutter = ''; else if (over.length === 1 && innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable'; /* the room of a visible scrollbar stays, so nothing shifts */ root.style.overflow = l ? 'hidden' : ''; }
   head.querySelectorAll('nav a').forEach(a => { const f = v => () => tell('hot', v ? a.dataset.id : null); a.addEventListener('pointerenter', e => e.pointerType === 'mouse' && f(1)()); a.addEventListener('pointerleave', f(0)); a.addEventListener('focus', () => a.matches(':focus-visible') && f(1)()); a.addEventListener('blur', f(0)); });
 
-  /* ---------- light and dark ----------
-     The choice is kept under the same name as on the pages of the website before. The new colours open as a circle from the button. on('theme'): everything that keeps colours of its own */
-  const lamps = [], tint = $('meta[name=theme-color]'), SUN = '<circle cx="13" cy="13" r="4.6"/>' + Array.from({ length: 8 }, (_, i) => `<circle class="o" cx="${(13 + 9.3 * Math.cos(i * Math.PI / 4)).toFixed(2)}" cy="${(13 + 9.3 * Math.sin(i * Math.PI / 4)).toFixed(2)}" r="1.45"/>`).join(''), MOON = '<path d="M21.500 15.200A9 9 0 1 1 10.800 4.500 7.200 7.200 0 0 0 21.500 15.200z"/>';
-  const label = () => { const t = 'Switch to ' + (env.dark ? 'light' : 'dark') + ' mode'; for (const b of lamps) { b.innerHTML = `<svg viewBox="0 0 26 26" aria-hidden="true">${env.dark ? SUN : MOON}</svg>`; b.title = t; b.setAttribute('aria-label', t); } tint.content = C.paper; };
-  function dress(t) { root.dataset.theme = t; try { localStorage.setItem('theme', t); } catch (e) {} dye(); label(); tell('theme', t); list.forEach(s => s.near && paint(s)); }
-  function lamp(b) { lamps.push(b); label(); b.onclick = () => { const t = env.dark ? 'light' : 'dark'; if (!document.startViewTransition || reduce.matches) return dress(t); const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(() => dress(t)).ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.2,1)', pseudoElement: '::view-transition-new(root)' }), () => {}); }; return b; }
-  lamp($('#theme')); // an opened project has a second one: page.js
-
   /* ---------- the three shapes: one switch for the whole page ---------- */
   const ICON = { bubbles: '<circle cx="9" cy="10.5" r="6.5"/><circle cx="19.5" cy="7" r="3.2"/><circle cx="18" cy="17.5" r="5"/>', hexagons: '<path d="M9 2.5l6 3.4v6.9l-6 3.4-6-3.4V5.900z"/><path d="M18.600 12.200l4.600 2.600v5.300l-4.600 2.600-4.600-2.600v-5.300z"/>', cells: '<path d="M4 3h18v20H4z"/><path d="M4 12l6-1.500 4-7.500M10 10.500l4 6 8-3.500M14 16.500L12 23"/>' }, NAME = { bubbles: 'Bubbles', hexagons: 'Hexagons', cells: 'Cells' };
   const box = $('#shapes'), press = id => document.querySelectorAll('#shapes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === id)); let want = env.shape;
   /* the way a shape places the projects is a file of its own (home/engines/). At the start only the one that is needed is loaded, the others follow when the page rests */
-  const engines = {}, engine = id => engines[id] || (engines[id] = new Promise((ok, no) => { if ((window.ENGINES || {})[id]) return ok(); const e = document.createElement('script'); e.src = 'home/engines/' + id + '.js?v=a0796590'; e.onload = ok; e.onerror = () => { delete engines[id]; e.remove(); no(); }; document.head.append(e); }));
+  const engines = {}, engine = id => engines[id] || (engines[id] = new Promise((ok, no) => { if ((window.ENGINES || {})[id]) return ok(); const e = document.createElement('script'); e.src = 'home/engines/' + id + '.js?v=04a942ef'; e.onload = ok; e.onerror = () => { delete engines[id]; e.remove(); no(); }; document.head.append(e); }));
   const turn = id => { env.shape = id; try { localStorage.setItem('work-shape', id); } catch (e) {} build('shape'); };
   for (const id of SHAPES) { const b = Object.assign(document.createElement('button'), { type: 'button', title: 'Show the page in ' + NAME[id].toLowerCase(), innerHTML: `<svg viewBox="0 0 26 26" aria-hidden="true">${ICON[id]}</svg>` }); b.dataset.shape = id; b.setAttribute('aria-label', NAME[id]);
     b.onclick = () => { if (id === want && box.classList.contains('fold')) return unfold(3000); if (folds()) unfold(700); if (id === want) return; press(want = id); if ((window.ENGINES || {})[id]) turn(id); else engine(id).then(() => want === id && turn(id), () => { if (want === id) press(want = env.shape); }); }; box.append(b); }
@@ -151,7 +142,7 @@
     list.forEach(s => s.calm = calm(s)); tell('size'); if (y) scrollTo(0, y); else if (find(id) || direct) go(direct ? 'work' : id, { jump: true, focus: false }); look(true); tell('start', direct && direct.id); later('engines', SHAPES.filter(n => n !== env.shape).map(n => () => engine(n).then(() => tell('engine', n), () => {})));
   }
   addEventListener('pagehide', () => { try { sessionStorage.setItem('one-y', scrollY); } catch (e) {} });
-  window.PAGE = { env, figure, list, add, find, on, tell, wake, go, lock, unlock, readdress, lamp, after, later, lattice, trace, spring, smooth, clamp, slot: null, get now() { return now; }, get busy() { return !!raf; }, get pointer() { return pointer; }, build };
+  window.PAGE = { env, figure, list, add, find, on, tell, wake, go, lock, unlock, readdress, after, later, lattice, trace, spring, smooth, clamp, slot: null, get now() { return now; }, get busy() { return !!raf; }, get pointer() { return pointer; }, build };
   engine(env.shape).catch(() => {});
   addEventListener('DOMContentLoaded', () => {
     let done = false; const once = () => { if (!done) { done = true; start(); } }, f = document.fonts, type = f && f.load ? Promise.race([Promise.all([f.load('700 40px "Familjen Grotesk"'), f.load('400 17px "Familjen Grotesk"')]).catch(() => {}), new Promise(ok => setTimeout(ok, 1400))]) : null;

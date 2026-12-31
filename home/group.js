@@ -138,9 +138,9 @@
     G.holes = top => drawn.map(q => ({ o: lift(q, top) })); G.heat = top => N.filter(n => n.heat > .01).map(n => ({ x: n.X, y: n.Y + top, r: n.R, k: n.heat }));
     G.ripple = top => G.rings && G.rings.length ? (x, y) => { let v = 0; for (const [a, b, R, k] of G.rings) { const d = (hyp(x - a, y - top - b) - R) / 30; if (d > -2.4 && d < 2.4) v = Math.max(v, k * Math.exp(-d * d)); } return v; } : null;
     G.paint = (g, top) => { const C = env.colors; g.save(); g.translate(0, top);
-      for (const i of N.map((_, i) => i).sort((a, b) => N[a].heat - N[b].heat || N[a].on - N[b].on)) { const n = N[i], q = drawn[i], full = n.z > 900; g.beginPath(); trace(g, q); g.fillStyle = full ? C.accent : C.pale; g.fill();
-        if (!full && n.z > .5) { g.save(); g.clip(); g.beginPath(); g.arc(n.cx, n.cy, n.z, 0, 7); g.fillStyle = C.accent; g.fill(); g.restore(); } // the blue grows from the middle
-        if (n.heat > .02 && n.el.matches(':focus-visible')) { g.save(); g.beginPath(); trace(g, q); g.clip(); g.globalAlpha = n.heat; g.lineWidth = 14; g.strokeStyle = C.paper; g.stroke(); g.lineWidth = 7; g.strokeStyle = C.strong; g.stroke(); g.restore(); } } // the ring lies inside, so nothing cuts it off
+      for (const i of N.map((_, i) => i).sort((a, b) => N[a].heat - N[b].heat || N[a].on - N[b].on)) { const n = N[i], q = drawn[i], full = n.z > 900; g.beginPath(); trace(g, q); g.fillStyle = full ? C.blue : C.pale; g.fill();
+        if (!full && n.z > .5) { g.save(); g.clip(); g.beginPath(); g.arc(n.cx, n.cy, n.z, 0, 7); g.fillStyle = C.blue; g.fill(); g.restore(); } // the blue grows from the middle
+        if (n.heat > .02 && n.el.matches(':focus-visible')) { g.save(); g.beginPath(); trace(g, q); g.clip(); g.globalAlpha = n.heat; g.lineWidth = 14; g.strokeStyle = C.paper; g.stroke(); g.lineWidth = 7; g.strokeStyle = C.deep; g.stroke(); g.restore(); } } // the ring lies inside, so nothing cuts it off
       g.restore(); };
     G.outlines = () => drawn; G.plan = plan; return G;
   }

@@ -1,31 +1,22 @@
 /* What all sections share. Every section has its own file for the rest. */
-/* Light and dark: the colours of Amir's website, with the same names. --strong: outlines, and what is pressed or pointed at. */
-:root{color-scheme:light;--paper:#ffffff;--paper-2:#f4f0f8;--paper-3:#ebe5f1;--ink:#141217;--ink-2:#46424e;--ash:#6a6573;--rule:rgba(20,18,23,.16);--rule-bold:rgba(20,18,23,.42);
-  --accent:#7A4988;--accent-deep:#4F2C57;--accent-light:#a36cb6;--accent-soft:rgba(122,73,136,.14);--on-accent:#ffffff;--link:#6b3a79;--strong:#4F2C57;--gut:clamp(16px,2.4vw,36px)}
-[data-theme=dark]{color-scheme:dark;--paper:#0b0c10;--paper-2:#13141b;--paper-3:#1c1d27;--ink:#f3eee3;--ink-2:#cbc6bc;--ash:#9f9b94;--rule:rgba(243,238,227,.17);--rule-bold:rgba(243,238,227,.42);
-  --accent:#c08bd2;--accent-deep:#b981cc;--accent-light:#d6a8e6;--accent-soft:rgba(192,139,210,.16);--on-accent:#17101a;--link:#d6a8e6;--strong:#f3eee3}
+:root{color-scheme:light;--blue:#1c3fdc;--deep:#0a1a63;--pale:#dfe6ff;--paper:#ffffff;--gut:clamp(16px,2.4vw,36px)}
 /* the stand-in until the typeface has arrived, as wide as the typeface itself */
 @font-face{font-family:Standin;src:local('Arial');size-adjust:93%}
 @font-face{font-family:Standin;font-weight:700;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:91%}
 *{box-sizing:border-box;min-width:0}
-html{scrollbar-color:var(--accent) var(--paper);overflow-y:scroll} /* the room of the scrollbar is there from the start: core.js measures the width before the page has its height */
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.45 'Familjen Grotesk',Standin,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-::selection{background:var(--accent);color:var(--on-accent)}
-:focus-visible{outline:3px solid var(--strong);outline-offset:3px}
+html{scrollbar-color:var(--blue) var(--paper);overflow-y:scroll} /* the room of the scrollbar is there from the start: core.js measures the width before the page has its height */
+body{margin:0;background:var(--paper);color:var(--deep);font:400 17px/1.45 'Familjen Grotesk',Standin,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+::selection{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
 a{color:inherit}p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .vh{position:absolute;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 header{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding:8px var(--gut);background:var(--paper)}
 .me{font-weight:700;font-size:22px;line-height:32px;letter-spacing:-.02em;text-decoration:none;padding:6px 0}
-nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-left:auto}
+nav{display:flex;flex-wrap:wrap;gap:0 20px}
 nav a{text-decoration:none;line-height:24px;padding:10px 0;min-width:44px;text-align:center}
-#theme{margin:0 -9px 0 -6px}
-.lamp{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--link);display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.lamp svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.lamp .o{fill:currentColor;stroke:none}
-@media(hover:hover){.lamp:hover{background:var(--paper-3)}}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal} /* core.js opens the new colours as a circle */
-nav a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--accent)}
+nav a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--blue)}
 /* the page: core.js gives every section its place. Without JavaScript the sections stand below each other */
 #page{position:relative;overflow:clip}
 #inks{position:absolute;inset:0;pointer-events:none}
@@ -34,18 +25,18 @@ section:focus{outline:none}
 .js header{position:fixed;left:0;right:0;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
 /* past About: on a phone the row with the name slides away (core.js sets --away). On wide windows the name comes only then, before it stands large on the page */
 .js header.past{transform:translateY(var(--away,0px))}
-.js header.past:has(.me:focus-visible,#theme:focus-visible){transform:none;transition:none}
+.js header.past:has(.me:focus-visible){transform:none;transition:none}
 @media(min-width:700px){.me{transition:opacity .25s}.js header:not(.past):not(.named) .me:not(:focus-visible){opacity:0}.me:focus-visible{transition:none}}
 .js #page>section{position:absolute;left:0;right:0;scroll-margin-top:var(--bar,60px)} /* Safari jumps to the section of a link by itself: not under the head bar */
 .js:not(.ready) #page>section:not(#about){visibility:hidden}
 /* one switch for the shape of the whole page */
-#shapes{position:fixed;left:var(--gut);bottom:20px;z-index:7;display:flex;gap:2px;padding:4px;background:var(--paper);border-radius:28px;box-shadow:0 0 0 1.5px var(--strong)}
+#shapes{position:fixed;left:var(--gut);bottom:20px;z-index:7;display:flex;gap:2px;padding:4px;background:#fff;border-radius:28px;box-shadow:0 0 0 1.5px var(--deep)}
 #shapes:empty{display:none}
 #shapes,#shapes button{transition:.28s cubic-bezier(.2,.8,.2,1);transition-property:transform,width,gap,padding,opacity}
-#shapes button{position:relative;border:0;background:none;border-radius:24px;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--link);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#shapes button{position:relative;border:0;background:none;border-radius:24px;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--blue);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #shapes svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-#shapes button:hover{background:var(--paper-3)}
-#shapes [aria-pressed=true],#shapes [aria-pressed=true]:hover{background:var(--strong);color:var(--on-accent)}
+#shapes button:hover{background:var(--pale)}
+#shapes [aria-pressed=true],#shapes [aria-pressed=true]:hover{background:var(--deep);color:#fff}
 /* folded to the shape of now, and beside the text: only so much of it stays in the window as the margin of the text is wide */
 #shapes.fold{gap:0;padding:2px}
 #shapes.fold button:not([aria-pressed=true]){width:0;opacity:0;pointer-events:none} /* still there for the keyboard and for screen readers: the focus opens the switch */
@@ -53,5 +44,5 @@ section:focus{outline:none}
 #shapes.aside{transform:translateX(calc(14px - var(--gut) - 48px))}
 #shapes svg{transition:opacity .2s}#shapes.aside svg{opacity:0}
 @media(prefers-reduced-motion:reduce){.js header,.me,#shapes,#shapes button,#shapes svg{transition:none}}
-@media(max-width:700px){nav{order:1;width:100%;gap:0 16px;font-size:16px}#shapes{bottom:14px}}
+@media(max-width:700px){nav{gap:0 16px;font-size:16px}#shapes{bottom:14px}}
 @media(max-width:350px){nav{gap:0 9px;font-size:15px}} /* the menu stays on one line */

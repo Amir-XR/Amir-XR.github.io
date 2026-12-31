@@ -8,7 +8,7 @@
 /* papers */
 .texts ol li+li{margin-top:calc(var(--t)*1.05)}
 .texts ol a,.texts ol b{display:block;font-size:var(--t);font-weight:700;line-height:1.18;letter-spacing:-.018em;text-wrap:balance;margin-bottom:.32em}
-.texts ol a{color:var(--link);text-decoration:none}
+.texts ol a{color:var(--blue);text-decoration:none}
 .texts ol a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 @media(pointer:coarse){.texts ol a{padding:8px 0;margin:-8px 0 calc(.32em - 8px)}} /* easy to touch, at the same place */
 .who,.where{text-wrap:pretty}
@@ -39,9 +39,9 @@ html:not(.js) [data-mail]{display:none}
 .texts article a{scroll-margin:calc(var(--head,60px) + 12px) 0 100px}
 
 /* the shapes: drawn on the canvas, the real button or link lies on it with its name. Two layers, the white one is visible where the blue has arrived */
-.shape{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:50%;color:var(--link);text-decoration:none;text-align:center;outline:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;scroll-margin:calc(var(--head,60px) + 4px) 0 4px}
+.shape{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:50%;color:var(--blue);text-decoration:none;text-align:center;outline:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;scroll-margin:calc(var(--head,60px) + 4px) 0 4px}
 .lay{position:absolute;inset:0}
-.lay+.lay{color:var(--on-accent);clip-path:circle(var(--z,0px))}
+.lay+.lay{color:#fff;clip-path:circle(var(--z,0px))}
 .lay b,.lay i{position:absolute;left:50%;top:50%;font-style:normal;white-space:nowrap}
 .lay b{font-size:var(--f,20px);font-weight:700;line-height:.94;letter-spacing:-.035em;transform:translate(-50%,-52%)}
 .lay i{font-size:var(--g,16px);line-height:1.2;opacity:var(--on,0);transform:translate(-50%,0)}

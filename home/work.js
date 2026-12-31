@@ -18,11 +18,11 @@
   const least = name => { let r = 36; while (!label(name, r).fits) r++; return r; };
   let active = 'ai', env, eng, nodes = {}, loaded = false, resting = false, opener = null, pulls = null, org = 0;
 
-  /* ---------- pictures: one version of each in the colours of the page, baked once for light and again for dark ---------- */
+  /* ---------- pictures: one blue version of each, baked once ---------- */
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const dyes = () => { const dark = page.dark, a = rgb(dark ? C.paper : C.strong), b = rgb(C.accent), c = rgb(dark ? C.ink : C.paper), m = dark ? .62 : .42, t = [];
+  const LUT = (() => { const a = rgb(C.deep), b = rgb(C.blue), c = rgb(C.paper), t = [];
     for (let i = 0; i < 256; i++) { let v = i / 255; v = v * v * (3 - 2 * v) * .55 + v * .45;
-      t.push(v < m ? a.map((x, k) => x + (b[k] - x) * v / m) : b.map((x, k) => x + (c[k] - x) * (v - m) / (1 - m))); } return t; }; let LUT = dyes();
+      t.push(v < .42 ? a.map((x, k) => x + (b[k] - x) * v / .42) : b.map((x, k) => x + (c[k] - x) * (v - .42) / .58)); } return t; })();
   const canvas = (w, h = w) => make('canvas', { width: w, height: h });
   function halves(src, size) { const out = [src]; while (size > 160) { size = Math.round(size / 2); const c = canvas(size), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(out[out.length - 1], 0, 0, size, size); out.push(c); } return out; }
   function bake(img) {
@@ -34,16 +34,14 @@
       for (let i = 0; i < a.length; i += 4) { const v = LUT[Math.min(255, Math.max(0, Math.round((a[i + 3] - lo) * 255 / Math.max(40, hi - lo))))]; a[i] = v[0]; a[i + 1] = v[1]; a[i + 2] = v[2]; a[i + 3] = 255; }
       x.putImageData(d, 0, 0);
     } catch (e) { /* opened as a plain file: the browser does not let us read pixels, so blend instead */
-      x.globalCompositeOperation = 'saturation'; x.fillStyle = '#888'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'screen'; x.fillStyle = C.accent; x.fillRect(0, 0, n, n);
+      x.globalCompositeOperation = 'saturation'; x.fillStyle = '#888'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'screen'; x.fillStyle = C.blue; x.fillRect(0, 0, n, n);
     }
     return halves(c, n);
   }
   const pick = (list, px) => { let k = 0; while (k < list.length - 1 && list[k + 1].width >= px) k++; return list[k]; };
   /* one picture is baked at a time, with a pause between two: the page stays smooth while they arrive */
-  const oven = []; let warm = 0; function next() { warm = 0; const q = oven.shift(); if (!q) return; q.p.img = q.i; q.p.pic = bake(q.i); q.p.show = s.seen && !page.still ? 0 : 1; if (eng) wake(); if (oven.length) warm = setTimeout(next, 60); }
+  const oven = []; let warm = 0; function next() { warm = 0; const q = oven.shift(); if (!q) return; q.p.pic = bake(q.i); q.p.show = s.seen && !page.still ? 0 : 1; if (eng) wake(); if (oven.length) warm = setTimeout(next, 60); }
   function fetchPic(p) { if (p.asked) return; p.asked = true; const i = new Image(); const done = () => { oven.push({ p, i }); if (!warm) warm = setTimeout(next, 0); }; i.onload = () => i.decode ? i.decode().then(done, done) : done(); i.src = 'home/img/' + p.id + '.webp'; } // unpacked beside the page, not in the middle of a frame
-
-  PAGE.on('theme', () => { LUT = dyes(); for (const p of PROJECTS) { if (!p.img || oven.some(q => q.p === p)) continue; const n = nodes[p.id], y = n && n.y + org - scrollY; if (s.seen && n && y > -n.r && y < page.vh + n.r) p.pic = bake(p.img); else { p.pic = null; oven.push({ p, i: p.img }); } } if (oven.length && !warm) warm = setTimeout(next, 60); }); // what is in view at once, the others after it
 
   /* ---------- elements ---------- */
   const cats = attr(make('div', { id: 'cats' }), { role: 'group', 'aria-label': 'Sort the work by subject' }), items = make('ol', { id: 'items' }), live = attr(make('p', { id: 'work-live', className: 'vh' }), { 'aria-live': 'polite' }), field = make('div', { id: 'field' }, cats, items);
@@ -157,17 +155,17 @@
       const a = smooth(picR() - 3, picR() + 3, n.r), b = PATTERN.box(o), w = b[2] - b[0], h = b[3] - b[1], s = Math.max(w, h) * 1.01, cx = b[0] + w / 2, cy = b[1] + h / 2;
       g.save(); g.beginPath(); trace(g, o); g.fillStyle = C.pale; g.fill();
       if (a > 0) { g.save(); g.clip(); const k = n.cap, z = s * (1 + .07 * n.heat), y = cy - s / 2 - s * (1 - k) * .13 - (z - s) * .35; if (p.pic) { g.globalAlpha = a * p.show; g.drawImage(pick(p.pic, z * page.dpr), cx - z / 2, y, z, z); }
-        g.globalAlpha = a; g.fillStyle = C.accent; /* the ground of the name does not wait for the picture */ g.fillRect(b[0] - 2, n.y + org + n.r * k, w + 4, h); g.restore(); }
-      g.beginPath(); trace(g, o); g.lineWidth = 1.5 + 2 * n.heat; g.strokeStyle = n.heat > .4 ? C.strong : C.accent; g.globalAlpha = Math.max(a, n.heat); g.stroke(); g.restore(); if (n.heat > .02 && p.el.matches(':focus-visible')) ring(g, o, n.heat); }
+        g.globalAlpha = a; g.fillStyle = C.blue; /* the ground of the name does not wait for the picture */ g.fillRect(b[0] - 2, n.y + org + n.r * k, w + 4, h); g.restore(); }
+      g.beginPath(); trace(g, o); g.lineWidth = 1.5 + 2 * n.heat; g.strokeStyle = n.heat > .4 ? C.deep : C.blue; g.globalAlpha = Math.max(a, n.heat); g.stroke(); g.restore(); if (n.heat > .02 && p.el.matches(':focus-visible')) ring(g, o, n.heat); }
     for (const c of env.cats) { const n = nodes[c.id], l = lit[c.id], o = shape[c.id], y = n.y + org; if (!o) continue; const b = PATTERN.box(o), z = n.z = l * Math.max(n.x - b[0], b[2] - n.x, y - b[1], b[3] - y) * 1.16;
       if (l > .02) { g.beginPath(); trace(g, o); g.lineWidth = 13 * Math.min(1, l * 3); g.strokeStyle = C.paper; g.stroke(); } // a white edge keeps the lit cell apart from the pattern
-      g.beginPath(); trace(g, o); g.fillStyle = c.on ? C.strong : C.paper; g.fill();
-      if (z > .5) { g.save(); g.clip(); g.beginPath(); g.arc(n.x, y, z, 0, 7); g.fillStyle = C.accent; g.fill(); g.restore(); g.beginPath(); trace(g, o); } // the highlight grows from the middle
-      g.lineWidth = 2 + l * 2; g.strokeStyle = c.on || n.heat > .5 ? C.strong : C.accent; g.stroke();
+      g.beginPath(); trace(g, o); g.fillStyle = c.on ? C.deep : C.paper; g.fill();
+      if (z > .5) { g.save(); g.clip(); g.beginPath(); g.arc(n.x, y, z, 0, 7); g.fillStyle = C.blue; g.fill(); g.restore(); g.beginPath(); trace(g, o); } // the highlight grows from the middle
+      g.lineWidth = 2 + l * 2; g.strokeStyle = c.on || n.heat > .5 ? C.deep : C.blue; g.stroke();
       if (n.heat > .02 && (c.on || document.activeElement === CATS.find(q => q.id === c.id).el)) ring(g, o, n.heat); }
     place();
   }
-  const ring = (g, o, k) => { g.save(); g.beginPath(); trace(g, o); g.clip(); g.globalAlpha = k; g.lineWidth = 12; g.strokeStyle = C.paper; g.stroke(); g.lineWidth = 6; g.strokeStyle = C.strong; g.stroke(); g.restore(); }; // the keyboard is here: a dark line and a white one inside the edge
+  const ring = (g, o, k) => { g.save(); g.beginPath(); trace(g, o); g.clip(); g.globalAlpha = k; g.lineWidth = 12; g.strokeStyle = C.paper; g.stroke(); g.lineWidth = 6; g.strokeStyle = C.deep; g.stroke(); g.restore(); }; // the keyboard is here: a dark line and a white one inside the edge
   function swell(o, n, k) { if (!o || k < 1.001) return o; if (!Array.isArray(o)) return { cx: o.cx, cy: o.cy, r: o.r * k }; const y = n.y + org, q = o.map(p => [n.x + (p[0] - n.x) * k, y + (p[1] - y) * k]); q.round = o.round; return q; }
   /* where the flat blue part with the name starts: 0 is the middle of the cell, 1 its lower edge. It is higher only where a line of text stands under the name */
   const capOf = (n, p) => page.phone ? p ? label(p.name, Math.max(n.tr, p.least || 36)).cap : .44 : n.tr >= LARGE ? .22 : .44;

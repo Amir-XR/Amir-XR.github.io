@@ -244,7 +244,7 @@ for (let o of pieces(P)) { o = plain(calmer(o, .4), F * .034); const c = o.lengt
   }
   function paint(g) {
     const F = window.FIGURE, mine = F ? F.holes() : [], holes = [...mine.filter(Boolean).map(q => q.o ? q : { o: q }), ...rims.filter(q => q.gap > -q.deep - 8)]; let rings;
-    if (old) { const R = Math.max(0, old.t * SPREAD), H = part.y1 - part.y0; g.save(); g.beginPath(); g.arc(old.x, old.y, R, 0, TAU); g.clip(); rings = field(g, holes); g.restore(); g.save(); g.beginPath(); g.rect(0, part.y0, env.W, H); g.arc(old.x, old.y, R, 0, TAU, true); g.clip(); g.drawImage(old.c, 0, part.y0, env.W, H); g.restore(); g.fillStyle = env.colors.accent; } else rings = field(g, holes);
+    if (old) { const R = Math.max(0, old.t * SPREAD), H = part.y1 - part.y0; g.save(); g.beginPath(); g.arc(old.x, old.y, R, 0, TAU); g.clip(); rings = field(g, holes); g.restore(); g.save(); g.beginPath(); g.rect(0, part.y0, env.W, H); g.arc(old.x, old.y, R, 0, TAU, true); g.clip(); g.drawImage(old.c, 0, part.y0, env.W, H); g.restore(); g.fillStyle = env.colors.blue; } else rings = field(g, holes);
     const P = part.pointer && part.pointer.a > .01 ? part.pointer : null, moved = P || rings.length; let ox = 0, oy = 0, up = 0; // where the pointer and the waves move a dot, and how much they swell it
     const feel = (x, y) => { ox = oy = up = 0; if (P) { const a = P.x - x, b = P.y - y, e = a * a + b * b; if (e < 48000) { const q = P.a * Math.exp(-e / 9000); up = q; ox = a * q * .13; oy = b * q * .13; } }
       for (const w of rings) { const a = x - w.x, b = y - w.y, d = Math.sqrt(a * a + b * b) || 1, z = (d - w.R) / 46; if (z > -2.4 && z < 2.4) { const q = w.k * Math.exp(-z * z); up = Math.max(up, q * 1.6); ox += a / d * q * 9; oy += b / d * q * 9; } } };
