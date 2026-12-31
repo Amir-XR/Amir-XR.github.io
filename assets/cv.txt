@@ -196,11 +196,10 @@ PUBLICATIONS  (the website's Publications section is the source of truth)
 ==========================================================================
 
 Book chapters (Routledge Handbook of Interior Architecture, 2026)
-  • Goli, A., & Dastmalchi, M. R. The Role of Virtual Reality in Enhancing Social
-    Interactions for Construction of Tacit Knowledge in Architecture. Ch. 35.
+  • Goli, A., & Dastmalchi, M. R. Virtual Reality for Tacit Knowledge in Design
+    Education. Ch. 35.
     doi:10.4324/9781003475057-35
-  • Ossen, D. R., & Goli, A. A Framework for Prompt Writing for Text-to-Image
-    Generation in Interior Design Education. Ch. 32.
+  • Ossen, D. R., & Goli, A. AI as a Generative and Dialogue Tool. Ch. 32.
     doi:10.4324/9781003475057-32
 
 Journal articles

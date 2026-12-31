@@ -25,11 +25,11 @@ AI-Assisted Archival Analysis for Facade System Retrofits in Heritage Buildings 
 Milosevic, S., Goli, A., & Aksamija, A.
 Conference Proceedings of the Facade World Congress 2026, Pittsburgh, PA, September 28–October 2.
 In short: A method for reading old building archives with AI as a supervised assistant, tried on the Sava Center in Belgrade, a Brutalist congress complex from 1977. Scanned drawings, specifications and manuals in several languages are read, translated and tagged, and each document becomes a card that stays connected to its source. The result is organized facade and roof information, such as the layers of a wall, the kinds of glass and the insulation. Experts keep the interpretation. Shown at the Facade Tectonics World Congress in Pittsburgh on October 1, 2026.
-The Role of Virtual Reality in Enhancing Social Interactions for Construction of Tacit Knowledge in Architecture (https://doi.org/10.4324/9781003475057-35)
+Virtual Reality for Tacit Knowledge in Design Education (https://doi.org/10.4324/9781003475057-35)
 Goli, A., & Dastmalchi, M. R.
 Book chapter In Routledge Handbook of Interior Architecture (Ch. 35).
 In short: A book chapter on how people build tacit knowledge, the kind that is hard to put into words, when they meet and learn from each other in shared virtual spaces.
-A Framework for Prompt Writing for Text-to-Image Generation in Interior Design Education (https://doi.org/10.4324/9781003475057-32)
+AI as a Generative and Dialogue Tool (https://doi.org/10.4324/9781003475057-32)
 Ossen, D. R., & Goli, A.
 Book chapter In Routledge Handbook of Interior Architecture (Ch. 32).
 In short: A book chapter with a framework that helps interior design students write clear text prompts for AI image tools, and use these tools to develop ideas.

@@ -9,7 +9,7 @@
   let now = null, way = null, leaving = false, fly = null, watch = null, run = 0;
 
   /* the text of a project is a file of its own (home/pages/), loaded when somebody points at its shape or opens it */
-  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=6b300c89', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
+  const files = {}, load = id => files[id] || (files[id] = new Promise((ok, no) => { const e = make('script', { src: 'home/pages/' + id + '.js?v=9eafe527', onload: () => ok(PAGES[id]), onerror: () => { delete files[id]; e.remove(); no(); } }); document.head.append(e); }));
   const large = id => 'home/pages/' + id + '/00.webp', warm = p => { load(p.id).catch(() => {}); if (HEADS[p.id] && !p.big) { p.big = new Image(); p.big.src = large(p.id); } };
 
   function fill(p) {
@@ -43,7 +43,7 @@
   addEventListener('blur', () => { setTimeout(pressed); clearInterval(ask); if (films().length) ask = setInterval(() => films().length ? pressed() : clearInterval(ask), 400); }); addEventListener('focus', () => { on = null; clearInterval(ask); });
 
   /* a part of a page that the visitor can use: pages/<id>/play.js */
-  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=6b300c89', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
+  const play = (id, e) => { const go = () => e.isConnected && PLAY[id](e); if ((window.PLAY || {})[id]) return go(); document.head.append(make('script', { src: 'home/pages/' + id + '/play.js?v=9eafe527', onload: go, onerror: () => { const s = document.getElementById('s1'); if (s && e.isConnected) e.remove(); } })); };
 
   /* ---------- the way in and out ---------- */
   function place(p) { // where the square of the grid lies in the large picture: [x, y, side], and the part of it that the frame of the picture shows
