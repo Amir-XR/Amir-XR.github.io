@@ -231,6 +231,10 @@
     const dx = clamp(-b.half, ax, b.half) - ax, dy = clamp(-b.high, ay, b.high) - ay, d = Math.sqrt(dx * dx + dy * dy); if (d >= q.r) return 0;
     if (d < .02) { NX = 0; NY = -1; } else { NX = dx / d; NY = dy / d; } return q.r - d;
   }
+  /* How much of a picture (0 to 1) lies under the figure or the shape button. The picture is the upper part of the bubble: about a circle of .86 r whose middle lies .16 r above the middle of the bubble */
+  const part = (a, b, d) => { if (d >= a + b) return 0; if (d <= Math.abs(a - b)) return Math.min(1, b * b / (a * a)); const p = (d * d + a * a - b * b) / (2 * d), q = d - p; return (a * a * Math.acos(p / a) - p * Math.sqrt(a * a - p * p) + b * b * Math.acos(q / b) - q * Math.sqrt(b * b - q * q)) / (Math.PI * a * a); };
+  const veil = (c, r, x, y) => { let v = 0; for (const q of c.keeps) { const dx = q.x - x, dy = q.y - y + r * .16, w = r * .86 + q.seen; if (dx * dx + dy * dy < w * w) v = Math.max(v, part(r * .86, q.seen, Math.sqrt(dx * dx + dy * dy)) - q.free); } return v; };
+  const apartFrom = (r, b, free) => { let lo = 0, hi = r * .86 + b; for (let i = 0; i < 12; i++) { const d = (lo + hi) / 2; if (part(r * .86, b, d) > free) lo = d; else hi = d; } return hi; }; // from this distance on enough of the picture is free
   /* The rough arrangement. The strongest project first, and each one as high as it can sit without standing above a stronger one: that fills the rows from the top. */
   function pack(c, WIDTH, BRANCH) {
     const { list, cats, keeps } = c, k = cats.length, n = list.length; let beam = [{ put: cats, v: 0 }];
@@ -242,7 +246,7 @@
           for (let j = hit, t = 0; t < m; t++, j = j + 1 < m ? j + 1 : 0) { const a = X[j] - x, b = Y[j] - y, d = D[j] - .001; if (a * a + b * b < d * d) { hit = j; return; } }
           for (const q of keeps) if (beneath(p.box, x, y, q)) return;
           for (let j = 0; j < i; j++) { const d = list[j].w - p.w, up = put[k + j].y - y - 10; if (d > .03 && d < .145 && up > 0) v += up * d * 6; } // a small difference may be turned round, but not by much
-          if (v >= worst) return; let j = best.length; while (j > 0 && best[j - 1].v > v) j--; if ((j && v - best[j - 1].v < .05) || (j < best.length && best[j].v - v < .05)) return; // the same place, reached in another way
+          v += veil(c, r, x, y) * 120; if (v >= worst) return; let j = best.length; while (j > 0 && best[j - 1].v > v) j--; if ((j && v - best[j - 1].v < .05) || (j < best.length && best[j].v - v < .05)) return; // the same place, reached in another way
           best.splice(j, 0, { x, y, v, s }); if (best.length > BRANCH) best.pop(); if (best.length === BRANCH) worst = Math.min(worst, best[BRANCH - 1].v); };
         take(L, roof); take(R, roof);
         for (let a = 0; a < all; a++) { const px = X[a], py = Y[a], A = D[a]; let h;
@@ -264,55 +268,67 @@
   function press(c, from, gap, rounds) {
     const { list, cats, keeps, tol } = c, n = list.length, all = n + cats.length, S = from.slice(from.length - n); let bad = 0;
     for (let i = 0; i < n; i++) { PX[i] = S[i].x; PY[i] = S[i].y; PR[i] = list[i].r; } cats.forEach((q, i) => { PX[n + i] = q.x; PY[n + i] = q.y; PR[n + i] = q.r; });
-    for (let t = 0; t < rounds; t++) { bad = 0;
+    const soft = rounds * .7; for (let t = 0; t < rounds; t++) { bad = 0; let push = 0;
       for (let i = 0; i < n; i++) { const p = list[i], r = PR[i], a = SIDE + r, b = U - a, e = c.end - r; let x = PX[i], y = PY[i];
         for (let j = i + 1; j < all; j++) { const w = r + PR[j] + gap, dy = y - PY[j]; if (dy >= w || dy <= -w) continue; const dx = x - PX[j], d2 = dx * dx + dy * dy; if (d2 >= w * w) continue;
           const d = Math.sqrt(d2) || 1, o = w - d; if (o > bad) bad = o; if (j < n) { const f = o / d / 2; x += dx * f; y += dy * f; PX[j] -= dx * f; PY[j] -= dy * f; } else { x += dx / d * o; y += dy / d * o; } }
         for (const j of p.under) { const o = PY[j] - (j ? tol : 0) - y; if (o > 0) { if (o > bad) bad = o; y += o / 2; PY[j] -= o / 2; } }
         for (const q of keeps) { const o = beneath(p.box, x, y, q); if (o) { if (o > bad) bad = o; x += NX * o; y += NY * o; } }
+        if (t < soft) for (let q = 0; q < keeps.length; q++) { const dx = x - keeps[q].x, dy = y - r * .16 - keeps[q].y, a = p.clear[q], d2 = dx * dx + dy * dy; if (d2 < a * a) { const d = Math.sqrt(d2) || 1, o = (a - d) * .7; if (o > push) push = o; x += dx / d * o; y += dy / d * o; } } // not only the name, also most of the picture
         const o = Math.max(a - x, x - b, y - e); if (o > 0) { if (o > bad) bad = o; x = clamp(a, x, b); y = Math.min(y, e); } PX[i] = x; PY[i] = y; }
-      if (bad < .2) break; }
+      if (bad < .2 && push < .5) break; }
     return { put: cats.concat(list.map((p, i) => ({ x: PX[i], y: PY[i], r: p.r }))), bad, gap };
   }
-  /* How good an arrangement is, low is good: two and three projects side by side in most of its height, no large hole, a foot without an empty corner, in All the subjects on their sides */
+  /* How good an arrangement is, low is good: two and three projects side by side in most of its height, the two strongest next to each other, pictures that are not covered, a second neighbour close to
+     every bubble, no three in a straight row, no large hole, a foot without an empty corner, in All the subjects on their sides */
   function worth(c, q) {
     const k = c.cats.length, put = q.put, m = put.length; let top = 1e9, low = 0, n = 0, two = 0, three = 0, hole = 0, big = 0; for (let i = 0; i < m; i++) { const p = put[i]; PX[i] = p.x; PY[i] = p.y; PR[i] = p.r; if (i >= k) { top = Math.min(top, p.y - p.r); low = Math.max(low, p.y + p.r); } }
-    for (let y = top + 12; y < low - 12; y += 7) { let a = 0; for (let i = k; i < m; i++) if (Math.abs(PY[i] - y) < PR[i] * .92) a++; n++; if (a > 1) two++; if (a > 2) three++; } two /= n; three /= n;
+    for (let y = top + 12; y < low - 12; y += 7) { let a = 0; for (let i = k; i < m; i++) if (Math.abs(PY[i] - y) < PR[i] * .92) a++; n++; if (a > 1) two++; if (a > 2) three++; } two /= n; three /= n; let more = Math.max(0, put[k + 1].y - put[k].y - 30) * 1.5; for (let i = k; i < m; i++) { const v = veil(c, PR[i], PX[i], PY[i]); if (v > 0) more += 500 * v;
+      let g1 = Math.max(0, Math.min(PX[i], U - PX[i]) - PR[i] - SIDE) + 6, g2 = 99, level = 0; for (let j = k; j < m; j++) if (j !== i) { const dx = PX[i] - PX[j], dy = PY[i] - PY[j], g = Math.sqrt(dx * dx + dy * dy) - PR[i] - PR[j]; if (g < g1) { g2 = g1; g1 = g; } else if (g < g2) g2 = g; if (dy < 17 && dy > -17) level++; }
+      more += Math.max(0, Math.min(40, g2) - 12) * 2 + (level > 1 ? 90 : 0); }
     for (let y = top + 26; y < c.end; y += 22) for (let x = 24; x < U; x += 22) { let d = 1e9; for (let i = 0; i < m; i++) { const a = PX[i] - x, b = PY[i] - y, r = PR[i] + 20, e = a * a + b * b; if (e < r * r) { d = 0; break; } d = Math.min(d, Math.sqrt(e) - r); } if (d > 0) { hole += d * d; if (d > big) { big = d; q.hx = x; q.hy = y; } } } // hx, hy: the largest hole
-    q.v = Math.max(0, q.bad - .3) * 60 + Math.max(0, .95 - two) * 1200 + Math.max(0, .5 - three) * 600 + (Math.max(0, .89 - two) + Math.max(0, .29 - three)) * 8000 + hole * .03 + (c.end - low) * .5 + (c.every ? (1 - sides(c.list, put.slice(k))) * 40 : 0) + Math.abs(put[k].x - c.A) * .1; return q;
+    q.two = two; q.three = three; q.ok = two > .87 && three > .28 && q.bad < 1; q.v = Math.max(0, q.bad - .3) * 60 + Math.max(0, .95 - two) * 1200 + Math.max(0, .5 - three) * 600 + (Math.max(0, .89 - two) + Math.max(0, .29 - three)) * 8000 + hole * .03 + (c.end - low) * .5 + more + (c.every ? (1 - sides(c.list, put.slice(k))) * 40 : 0) + Math.abs(put[k].x - c.A) * .1; return q;
   }
   /* The best rough arrangements are pressed. Then two bubbles of about the same weight change places, or one moves into the largest hole, as long as that makes the whole better.
-     It ends as soon as an arrangement is good, and with every further start it asks for less */
-  function dense(c, more = 4, left = 250, turned = false) {
-    const k = c.cats.length, n = c.list.length, ROUNDS = 30, GOOD = 300, seen = {}, at = q => q.put.slice(k, k + 5).map(p => Math.round(p.x / 50) + '.' + Math.round(p.y / 50)).join(); let best = null, starts = 0;
-    const some = pack(c, 40, 6).slice(0, 20).map(s => worth(c, press(c, turned ? s.put.map((q, i) => i < k ? q : { ...q, x: U - q.x }) : s.put, SPACE, ROUNDS))).sort((a, b) => a.v - b.v).filter(q => !seen[at(q)] && (seen[at(q)] = true)); // the five strongest ones never twice at the same places
-    for (let q of some.slice(0, 5)) { if (best && (left <= 0 || best.v < GOOD + 50 * starts)) break; starts++; let turns = 60, again = true;
+     In the end a loose one looks for a second neighbour. It ends as soon as an arrangement is good, and with every further start it asks for less */
+  function dense(c, left, far, wide) {
+    const k = c.cats.length, n = c.list.length, ROUNDS = 30, seen = {}, at = put => put.slice(k, k + 6).map(p => Math.round(p.x / 50) + '.' + Math.round(p.y / 50)).join(), some = []; let best = null, starts = 0;
+    for (const s of pack(c, wide, 6)) for (const put of [s.put, s.put.map((q, i) => i < k ? q : { ...q, x: U - q.x })]) if (some.length < 20 && !seen[at(put)]) { seen[at(put)] = true; some.push(worth(c, press(c, put, SPACE, ROUNDS))); } // the six strongest ones never twice at the same places. Each one also as in a mirror
+    some.sort((a, b) => a.v - b.v);
+    for (let q of some.slice(0, 6)) { if (best && (best.ok ? left <= 0 || starts > 4 || best.v < 300 + 50 * starts : left <= -60)) break; starts++; let turns = 60, again = true;
       const move = f => { if (turns-- <= 0) return; left--; const put = q.put.slice(); f(put); const z = worth(c, press(c, put, SPACE, ROUNDS)); if (z.v < q.v - 1) { q = z; again = true; } };
       const swap = (i, j) => move(put => { const a = put[k + i], b = put[k + j]; put[k + i] = { ...a, x: b.x, y: b.y }; put[k + j] = { ...b, x: a.x, y: a.y }; });
-      while (again && turns > 0 && q.v > GOOD) { again = false; for (let i = n - 1; i > 0; i--) { if (q.hx) move(put => { put[k + i] = { ...put[k + i], x: q.hx, y: q.hy }; }); swap(i, i - 1); if (i > 1) swap(i, i - 2); } }
+      while (again && turns > 0 && q.v > 300) { again = false; for (let i = n - 1; i > 0; i--) { if (q.hx) move(put => { put[k + i] = { ...put[k + i], x: q.hx, y: q.hy }; }); swap(i, i - 1); if (i > 1) swap(i, i - 2); if (i > 2 && far) swap(i, i - 3); } }
+      turns = 12; for (let t = 0; t < 2; t++) for (let i = n - 1; i > 3; i--) { const p = q.put[k + i]; let g1 = 1e9, g2 = 1e9, a, b; for (let j = k; j < k + n; j++) if (j !== k + i) { const o = q.put[j], g = Math.hypot(o.x - p.x, o.y - p.y) - o.r - p.r; if (g < g1) { g2 = g1; b = a; g1 = g; a = o; } else if (g < g2) { g2 = g; b = o; } }
+        if (g2 > 13) move(put => { const d = g2 + b.r + p.r, f = (g2 - SPACE) / d; put[k + i] = { ...p, x: p.x + (b.x - p.x) * f, y: p.y + (b.y - p.y) * f }; }); }
       if (!best || q.v < best.v) best = q; }
     const settle = (gap, rounds) => worth(c, press(c, best.put, gap, rounds)); if (best.bad >= .2) best = settle(SPACE, 200);
-    if (best.v > 800 && best.bad < 2 && !turned) { const z = dense(c, 0, 150, true); if (z.v < best.v) best = z; } // too few side by side: once more, seen in a mirror
-    if (best.bad > 2 && more) { c.end += 10; best = settle(SPACE, 120); if (best.bad > 2 || best.v > 800) return dense(c, more - 1, left, turned); } // too tight: a little more room below
     for (let g = SPACE + 1; g < 11 && best.bad < .3; g++) { const z = settle(g, 80); if (z.bad > .3) break; best = z; } // room is left: all move a little further apart
     best.end = c.end; return best;
   }
   /* The size of the bubbles and the foot of the section. One project after another keeps its rank in size: the strongest its full size, the others give way together */
-  const scale = (w, f) => f + Math.max(0, 1 - f) * smooth(.8, 1, w), area = (list, f) => list.reduce((s, p) => s + Math.max(p.least, p.r * scale(p.w, f)) ** 2, 0) * Math.PI;
+  const scale = (w, f) => f < 1 ? f + (1 - f) * smooth(.8, 1, w) : f - (f - 1) * smooth(.5, .9, w), area = (list, f) => list.reduce((s, p) => s + Math.max(p.least, p.r * scale(p.w, f)) ** 2, 0) * Math.PI;
   function narrow(env) {
     const z = env.W / U, k = env.cats.length, on = env.cats.find(q => q.on), near = (x, s) => Math.round(x / s) * s, roof = (env.cats[0].y + env.cats[0].r * .8) / z, foot = S => roof + S / DENSE / (U - 2 * SIDE);
     const all = window.PROJECTS || [], real = env.projects.map(p => ({ id: p.id, w: p.w, r: p.r / z, least: p.least / z, at: env.every ? near(p.at.x / z, 10) : U / 2 }));
     let end = 0, f = 1; // the foot: low enough for the subject with the most large bubbles, and on a tall phone down to the end of the first screen
     for (const s in (all[0] || {}).w) end = Math.max(end, foot(area(real.map(p => { const q = all.find(q => q.id === p.id), w = q ? q.w[s] : p.w; return { w, least: p.least, r: (env.rMin + (env.rMax - env.rMin) * w) / z }; }), LEAST)));
-    end = near(Math.max(end, Math.min(env.minH / z - 14, end + 45)), 5); const spare = 8 + 24 * smooth(0, 90, end - env.minH / z); // in a low window the figure and the shape button stand in the middle of the group, and the names need a way round them
+    end = near(Math.max(end, Math.min(env.minH / z - 14, end + 45)), 5); const spare = 6 + 24 * smooth(0, 90, end - env.minH / z); // in a low window the figure and the shape button stand in the middle of the group, and the names need a way round them
     while (f > LEAST && foot(area(real, f)) > end - spare) f -= .005;
-    const make = (s, high) => ({ every: env.every, end, tol: near(4 / z, s / 2), A: env.every ? U / 2 : near(on.x / z, 5), cats: env.cats.map(q => ({ x: near(q.x / z, s * 2), y: near(q.y / z, s * 2), r: near(q.r / z, s) })), keeps: env.keeps.map(q => ({ x: near(q.x / z, s * 4), y: near(q.y / z, high), r: near((q.r - 4) / z, s) })),
-      list: real.map((p, i) => { const r = Math.max(p.least, p.r * scale(p.w, f)), g = near(z, s / 20), box = word(p.id, r * g); for (const q in box) box[q] = near(box[q] / g, s); return { id: p.id, w: p.w, at: p.at, r: Math.max(p.least, near(r, s)), box, under: real.flatMap((q, j) => j < i && (!j || q.w - p.w >= .145) ? j : []) }; }) });
-    const c = make(1, 12), key = 'phone' + JSON.stringify(c); let L = plans.get(key); if (!L) { L = dense(c); if (plans.size > 60) plans.clear(); plans.set(key, L); } // rounded numbers find the arrangement, the exact ones settle it
-    const e = make(.01, .01); e.end = L.end; let S = press(e, L.put, L.gap, 200); for (let i = 0; i < 8 && S.bad > 1.5; i++) { e.end += 3; S = press(e, S.put, SPACE, 100); } if (S.bad > 2) S = dense(e);
+    const make = (s, high, less = 0, longer = 0, veil = .25) => ({ every: env.every, end: end + longer, tol: near(4 / z, s / 2), A: env.every ? U / 2 : near(on.x / z, 5), cats: env.cats.map(q => ({ x: near(q.x / z, s * 2), y: near(q.y / z, s * 2), r: near(q.r / z, s) })), keeps: env.keeps.map((q, i) => ({ x: near(q.x / z, s * 4), y: near(q.y / z, high), r: near((q.r + (i ? 4 : 0)) / z, s), seen: near((q.r - (i ? 8 : 4)) / z, s), free: i ? veil * .8 : veil })),
+      list: real.map((p, i) => { const r = Math.max(p.least, p.r * scale(p.w, f - less)), box = word(p.id, r * z); for (const q in box) box[q] = near(box[q] / z, s / 2); return { id: p.id, w: p.w, at: p.at, r: Math.max(p.least, near(r, s)), box, clear: env.keeps.map((q, i) => apartFrom(r, (q.r - (i ? 8 : 4)) / z, i ? veil * .8 : veil)), under: real.flatMap((q, j) => j < i && (!j || q.w - p.w >= .145) ? j : []) }; }) });
+    /* Rounded numbers find the arrangement, the exact ones settle it. If too few stand side by side then, or two are too close, it goes on with slightly smaller bubbles, a little more room
+       or a little more under the figure. tight: the bubbles have given way as far as they may, then only more room helps */
+    const key = 'phone' + JSON.stringify(make(.01, .01)); let S = plans.get(key), cost = 1e9;
+    if (!S) { const tight = f < LEAST + .01; (tight ? [[0, 10], [0, 20], [0, 30], [0, 45], [0, 60]] : [[0, 0], [.03, 0], [.02, 10], [0, 15], [.03, 20], [0, 40], [0, 60]]).some(([less, longer], i) => { const last = !tight && i > 3, veil = tight || i > 1 ? .3 : .25, far = i % 2 === 0; less = Math.min(less, f - LEAST);
+        const L = dense(make(1, 4, less, longer, veil), last ? 250 : 80, far, last ? 80 : 40), e = make(.01, .01, less, longer, veil); let q = worth(e, press(e, L.put, L.gap, 200));
+        for (let t = 0; t < 4 && q.bad > 1; t++) { e.end += 3; q = worth(e, press(e, q.put, SPACE, 100)); }
+        q.end = e.end; const fine = q.two > (i > 1 ? .86 : .87) && q.three > (i > 1 ? .265 : .27) && q.bad < 1, v = q.v + (q.end - end) * 5 + (fine ? 0 : 5000) + (q.bad > 1 ? 3000 : 0); if (v < cost) { cost = v; S = q; } return fine || last && S.bad <= 1; });
+      if (S.bad > 1) { const e = make(.01, .01); e.keeps = []; e.end = S.end; for (let t = 0; t < 20 && S.bad > 1; t++) { e.end += 3; S = { ...press(e, S.put, SPACE, 100), end: e.end }; } } // never two in one place, even if a name then comes under the figure
+      if (plans.size > 60) plans.clear(); plans.set(key, S); }
     const items = {}, cats = {}; env.cats.forEach(q => cats[q.id] = { x: q.x, y: q.y, r: q.r });
-    e.list.forEach((p, i) => { const q = S.put[k + i]; items[p.id] = { x: q.x * z, y: q.y * z, r: q.r * z }; });
-    return { height: Math.max(env.minH, e.end * z + END), items, cats };
+    env.projects.forEach((p, i) => { const q = S.put[k + i]; items[p.id] = { x: q.x * z, y: q.y * z, r: q.r * z }; });
+    return { height: Math.max(env.minH, S.end * z + END), items, cats };
   }
 
   /* ---------- the exact numbers ----------
@@ -320,7 +336,10 @@
      until those that touched each other touch again, with the same space between them. */
   function layout(env) {
     if (env.phone) return narrow(env);
-    const c = coarse(env), L = plan(c), k = c.cats.length, w = {}; let fit = L.low <= c.H - END; env.projects.forEach(p => w[p.id] = p.w);
+    const c = coarse(env), L = plan(c); return c.fill && env.W < 768 ? between(env, c, L) : exact(env, c, L);
+  }
+  function exact(env, c, L) {
+    const k = c.cats.length, w = {}; let fit = L.low <= c.H - END; env.projects.forEach(p => w[p.id] = p.w);
     const e = { ...env, H: env.minH, list: env.projects }, R = largest(e) * L.f, x0 = env.gut, x1 = env.W - env.gut, z = env.W / c.W;
     const kind = r => r < 71 ? 0 : r < 143 ? 1 : 2, edge = [[0, PALE], [84, 137], [148, 999]];
     const now = L.put.map((q, i) => i < k ? { x: env.cats[i].x, y: q.y, r: q.r, fix: true } : i >= k + L.held ? { x: q.x * z, y: q.y, r: Math.min(q.r + 9, drifts(e, w[L.list[i - k].id])), held: false } : { x: q.x * z, y: q.y, r: clamp(edge[kind(q.r)][0], clamp(q.r - 9, raw(e, w[L.list[i - k].id], i === k && L.lead ? R * L.lead / L.f : R), q.r + 9), edge[kind(q.r)][1]), held: true });
@@ -344,6 +363,30 @@
     const items = {}, cats = {}; env.cats.forEach(q => cats[q.id] = { x: q.x, y: q.y, r: q.r }); let low = 0;
     L.list.forEach((p, i) => { const q = S[k + i]; items[p.id] = { x: q.x, y: q.y, r: q.r }; low = Math.max(low, q.y + q.r); });
     return { height: Math.max(env.minH, low + END), items, cats };
+  }
+
+  /* An upright window between phone and tablet, whose section is much longer than this subject needs: there the ones that drift would lie one by one.
+     They look for places with two or three bubbles side by side in most of the height: many small moves, first bold ones, then only better ones. If that is not enough, the related ones grow a little.
+     The numbers of the dice are the same every time, so the places are too. */
+  function between(env, c, L) {
+    const key = 'between' + JSON.stringify([c.key, env.W, env.minH, env.fill, env.projects.map(p => p.w)]); if (plans.has(key)) return plans.get(key);
+    const list = env.projects.slice().sort((a, b) => b.w - a.w), held = list.filter(p => p.w >= FREE).length, foot = env.fill - 14, R = largest(c); let best = null, least = 9; if (held === list.length) return exact(env, c, L);
+    for (const f of [1, 1.05, 1.1]) { const P = f > 1 ? arrange(c, R * f) : L; if (f > 1) P.f = f; const s = exact(env, c, P); if (f > 1 && s.height > env.fill + 1) break;
+      for (const seed of [7, 11]) { const v = rows(env, list, held, s, foot, seed); if (v < least) { least = v; best = { height: s.height, cats: s.cats, items: { ...s.items } }; list.forEach((p, i) => best.items[p.id] = s.now[i]); } if (least < .001) break; } if (least < .001) break; }
+    if (!best) best = exact(env, c, L); if (plans.size > 60) plans.clear(); plans.set(key, best); return best;
+  }
+  /* One such search. count: how many bubbles lie on each line of the section. near: how much one bubble is too close to others, too high, or level with a neighbour. Gives what is still missing in the end, 0 is good and 9 is no use.
+     The places are then in s.now */
+  function rows(env, list, held, s, foot, seed) {
+    const all = list.map(p => ({ ...s.items[p.id] })), m = all.length, walls = env.cats, y0 = Math.min(...all.map(q => q.y - q.r)) + 12, STEP = 6, n = Math.floor((foot - y0 - 12) / STEP), count = new Int8Array(n + 1), wall = all.map(q => free(env, q.r)), x0 = env.gut, x1 = env.W - env.gut; let two = 0, three = 0;
+    const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, line = (q, d) => { const h = q.r * .92, a = Math.max(0, Math.ceil((q.y - h - y0) / STEP)), b = Math.min(n - 1, Math.floor((q.y + h - y0) / STEP)); for (let i = a; i <= b; i++) { const o = count[i]; count[i] += d; if (d > 0) { if (o === 1) two++; if (o === 2) three++; } else { if (o === 2) two--; if (o === 3) three--; } } };
+    const roof = all.map((q, i) => Math.max(TOP + q.r, ...all.slice(0, held).map((p, j) => list[j].w - list[i].w > .09 ? p.y : 0)));
+    const near = i => { const p = all[i]; let v = Math.max(0, roof[i] - p.y); for (let j = 0; j < m; j++) if (j !== i) { const q = all[j], dx = q.x - p.x, dy = q.y - p.y, g = Math.sqrt(dx * dx + dy * dy) - q.r - p.r; if (g < GAP + 7) v += GAP + 7 - g; if (j >= held && dy < 14 && dy > -14 && g < 60) v += 5; } for (const q of walls) v += Math.max(0, q.r + p.r + GAP + 7 - Math.hypot(q.x - p.x, q.y - p.y)); for (const q of wall[i]) v += Math.max(0, q.a - Math.hypot(q.x - p.x, q.y - p.y)); return v; };
+    const lack = () => Math.max(0, .812 - two / n) + Math.max(0, .262 - three / n); s.now = all; for (const q of all) line(q, 1); if (!lack()) return 0; const last = all[m - 1], STEPS = 12000; line(last, -1); last.y = foot - last.r; line(last, 1); let now = lack(); // the last one keeps the foot, so that the section is filled
+    for (let t = 0; t < STEPS; t++) { const cold = (1 - t / STEPS) ** 2, i = held + Math.floor(dice() * (m - held)), p = all[i], x = p.x, y = p.y, a = near(i), w = 16 + 260 * cold; line(p, -1); p.x = clamp(x0 + p.r, x + (dice() - .5) * w, x1 - p.r); p.y = i === m - 1 ? y : clamp(TOP + p.r, y + (dice() - .5) * w, foot - p.r); line(p, 1);
+      const v = lack(), d = (v - now) * 100 + (near(i) - a) * .12; if (d <= 0 || dice() < Math.exp(-d / (.02 + 3 * cold))) now = v; else { line(p, -1); p.x = x; p.y = y; line(p, 1); } }
+    for (let i = held; i < m; i++) { let g = 99; for (let j = 0; j < m; j++) if (j !== i) g = Math.min(g, Math.hypot(all[j].x - all[i].x, all[j].y - all[i].y) - all[j].r - all[i].r); if (g < GAP - 2 || roof[i] - all[i].y > 4 || wall[i].some(q => Math.hypot(q.x - all[i].x, q.y - all[i].y) < q.a - 2)) return 9; }
+    return now;
   }
 
   /* The dots between the bubbles belong to the pattern of the whole page: pattern.js draws them. They grow towards the attractor point,

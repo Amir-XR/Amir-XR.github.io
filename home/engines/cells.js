@@ -4,6 +4,7 @@
    layout() has three steps. search: many arrangements of plain circles, in the next common window size (rough), so that one pixel or .01 of a weight changes the arrangement only at a few window sizes, far from the common ones.
    relax and polish: the best two become a tissue (up to four while a rule is broken), the best one stays. Then the same tissue is fitted to the exact window and weights.
    settle: the rules of size. First the categories get their room, then the first project (it stays the largest), then the second one; weak projects give area back.
+   On a phone packs() does the search: it lays the circles close together, two or three side by side, in a frame that all phones of about the same width share.
    While things move, before() builds the same diagram again from the moving sites, so it ends exactly on the relaxed state. */
 {
   const GAP = 6, HALF = GAP / 2, MV = 48, MAX = 200, KIN = 24;          // white gap, most corners of a cell, most large cells, most filler cells of one group
@@ -52,14 +53,19 @@
   function circle(i) { let a = 0, b = 1200, x = 0, y = 0; for (let t = 0; t < 22; t++) { const m = (a + b) / 2; if (inset(i, m)) { a = m; x = y = 0; for (let k = 0; k < an; k++) { x += ax[k] / an; y += ay[k] / an; } } else b = m; } return { x, y, r: a }; }
 
   /* When the whole section fits the window, the shape switch and the small figure stand in its lower corners. A cell beside them ends in front of them, as in front of another cell.
-     The cut comes only when the cells have nearly arrived. Works on polygon a, kept relative to (x, y) */
-  function beside(x, y, r, env) {
-    if (env.phone || env.tall > env.minH + 1) return; const t = S.go ? soft(.7, 1.3, S.t) : 1, [f, a, , b] = env.keeps; if (!t) return;
-    for (const [u, v, R] of [[f.x, f.y, 40], [clamp(a.x + 1, b.x + 7, x), a.y - 1, 28]]) { const dx = u - x, dy = v - y, d = len(dx, dy), h = d - R - 8 + HALF; if (h > r * 2.2 || h < r * .5) continue; cut(dx / d, dy / d, h + (1 - t) * 40, -6); }
+     The cut comes only when the cells have nearly arrived. It never goes through the name (m: the place of the name): where the shortest cut would, it turns until the name lies whole on its own side. Works on polygon a of cell i */
+  function beside(i, r, env, id, m) {
+    if (env.phone || env.tall > env.minH + 1) return; const t = S.go ? soft(.7, 1.3, S.t) : 1, x = X[i], y = Y[i], [f, a, , b] = env.keeps; if (!t) return; let text;
+    for (const [x0, x1, v, R] of [[f.x, f.x, f.y - y, f.r - 11], [a.x + 1, b.x + 7, a.y - 1 - y, 28]]) { let p = clamp(x0, x1, x) - x, q = v, d = len(p, q); p /= d; q /= d; let h = d - R - 8 + HALF; if (h > r * 2.2 || h < r * .3) continue;
+      if (!text) text = env.cats.some(c => c.id === id) ? [] : words(id, m.r).map(([w, c, e]) => [m.x - x, m.y - y + c, w + 4 + HALF, e + 4 + HALF]);
+      const need = (p, q) => text.reduce((n, [u, c, w, e]) => Math.max(n, u * p + c * q + Math.abs(p) * w + Math.abs(q) * e), -1e9);
+      if (need(p, q) > h) { let near = 1e9, p1 = p, q1 = q; for (const [u, c, w, e] of text) { const k = clamp(u - w, u + w, clamp(x0, x1, x + u) - x), g = clamp(x0, x1, x + k) - x - k, l = v - clamp(c - e, c + e, v), z = len(g, l); if (z < near && z > 1) { near = z; p1 = g / z; q1 = l / z; } }
+        const p0 = p, q0 = q; for (let k = 1; k < 9 && need(p, q) > h; k++) { p = mix(p0, p1, k / 8); q = mix(q0, q1, k / 8); d = len(p, q) || 1; p /= d; q /= d; h = Math.min((x0 - x) * p, (x1 - x) * p) + v * q - R - 8 + HALF; } h = Math.max(h, need(p, q)); }
+      cut(p, q, h + (1 - t) * 40, -6); }
   }
 
   /* where the name of cell i stands: in the largest circle, moved towards the middle of the cell as long as a circle of the wanted size still fits */
-  const KEPT = 98, LEAST = 43, FEW = 10, TIMES = 6, FIRM = .5, SLIDE = .05, AHEAD = 60, BRAKE = .15, STAY = .96;                                                    // see push() and before()
+  const KEPT = 98, LEAST = 43, FEW = 10, TIMES = 6, FIRM = .5, SLIDE = .05, AHEAD = 60, BRAKE = .15, PRESS = 20;                                                    // see push() and before()
   const spot = { x: 0, y: 0, r: 0 }, PIC = 70.5;   // PIC: a picture needs this radius, below it is half faded
   function name(i, want, exact) { const c = circle(i), full = Math.min(want, c.r - HALF), r = exact ? full : Math.max(full * mix(.88, 1, soft(60, 100, want)), want > 66 ? Math.min(full, PIC) : 0); load(i); middle(); let t = 0; const u = cx - c.x, v = cy - c.y; for (let a = 0, b = 1, k = 0; k < 12; k++) { const m = k ? (a + b) / 2 : 1; if (near1(c.x + u * m, c.y + v * m) - HALF >= r - .01) { t = a = m; if (!k) break; } else b = m; } spot.x = c.x + u * t; spot.y = c.y + v * t; spot.r = Math.min(full, near1(spot.x, spot.y) - HALF); return spot; }
 
@@ -84,9 +90,11 @@
   /* The real text of a cell with a picture: two boxes (name, line), each as [half of its width, middle, half of its height] from the middle of the cell. Below the radius lineFrom there is only a name */
   const lineFrom = id => wordy(id) ? 146 : 138, texts = new Map(), broad = id => { let n = texts.get(id); if (n) return n; const a = info(id).line.split(' '); n = 1e9; for (let i = 1; i <= a.length; i++) n = Math.min(n, Math.max(a.slice(0, i).join(' ').length, a.slice(i).join(' ').length)); texts.set(id, n); return n; };   // letters of the longer one of two even lines
   const block = (id, r) => { const f = clamp(14, 38, r * .17), g = clamp(15, 18, r * .078), top = r < 138 ? r * .44 + 7 : r * .22 + 12; return [[long(id) * f * (info(id).name === info(id).name.toUpperCase() ? .295 : .26), top + f * .55, f * .42], [broad(id) * g * .22, top + f * 1.1 + 5 + g * 1.22, g]]; };
+  /* the same for every cell on a wide screen: a pale one has its name in the middle */
+  const words = (id, r) => { if (r >= 66) return block(id, r).slice(0, r < 138 ? 1 : 2); const n = info(id).name.split(' '), f = clamp(12, 14, r * 3.3 / Math.max(...n.map(a => a.length))), all = long(id) * f * .29, two = n[1] && all > r * .8; return [[Math.min(r * .82, two ? Math.max(...n.map(a => a.length)) * f * .29 : all), 0, f * (two ? 1.05 : .45)]]; };
   /* does it touch the figure or the shape buttons? Then out gets the shorter way away from them. more = free space above and below them */
-  const HAND = [34, 27];   // half width and half height of one third of the shape buttons. The figure is as wide as high, on a wide screen 43 with its white ring
-  function covered(env, x, y, r, id, more, n = 2) { let hit = false; for (const [w, m, h] of block(id, r).slice(0, n)) env.keeps.forEach((K, i) => { const u = x - K.x, t = y + m - K.y, f = i % 4 ? 0 : env.phone ? HAND[0] : 43, a = w + (f || HAND[0]) + 1 - Math.abs(u), b = h + (f || HAND[1]) + more - Math.abs(t); if (a <= 0 || b <= 0) return; hit = true; if (a < b) out.x += u > 0 ? a : -a; else out.y += t > 0 ? b : -b; }); return hit; }
+  const HAND = [34, 27];   // half width and half height of one third of the shape buttons. The figure is as wide as high
+  function covered(env, x, y, r, id, more, n = 2) { let hit = false; for (const [w, m, h] of block(id, r).slice(0, n)) env.keeps.forEach((K, i) => { const u = x - K.x, t = y + m - K.y, f = i % 4 ? 0 : env.phone ? HAND[0] : env.keeps[0].r - 8, a = w + (f || HAND[0]) + 1 - Math.abs(u), b = h + (f || HAND[1]) + more - Math.abs(t); if (a <= 0 || b <= 0) return; hit = true; if (a < b) out.x += u > 0 ? a : -a; else out.y += t > 0 ? b : -b; }); return hit; }
 
   /* ---------- the rough input of the search: a slightly other window or weight leads to the same arrangement ---------- */
   const near = (v, s) => Math.round(v / s - 1e-4) * s;
@@ -105,7 +113,7 @@
     const projects = env.projects.map((p, i) => { const w = klass(p.w), r = rMin + (rMax - rMin) * w, own = Math.max(i ? 0 : Math.min(p.r, 147), rMin + (rMax - rMin) * p.w), least = tight(p.id); return { id: p.id, w, i, ask: i < 2 ? Math.max(own, r) : r, r: env.every || own > (least > 80 ? 82.5 : 69.5) ? Math.max(r, least) : Math.min(r, 61), at: p.at }; }).sort((a, b) => b.w - a.w || (a.w > .2 ? a.i - b.i : a.id < b.id ? -1 : 1));
     const fine = v => near(v, .01), part = x => fine(near(x / env.W, .01) * W), dx = near(env.gut * k, 4) - env.gut, cats = env.cats.map(c => { const r = fine(near(c.r - 62, 10.815) + 62); return { id: c.id, x: part(c.x), y: near(c.y - c.r, 2) + r, r }; }), up = y => fine(cats[0].y + near(y - env.cats[0].y, 4));
     for (const p of projects) p.at = { x: part(p.at.x), y: up(p.at.y) };
-    return { ...env, W, minH, vh: 0, projects, rMax, rMin, cats, attractor: { x: part(env.attractor.x), y: up(env.attractor.y) }, keeps: env.keeps.map(K => ({ x: fine(K.x > env.W / 2 ? K.x + W - env.W - dx : K.x + dx), y: fine(K.y + minH - env.minH), r: K.r + 3 })) };
+    return { ...env, W, minH, vh: 0, projects, rMax, rMin, cats, attractor: { x: part(env.attractor.x), y: up(env.attractor.y) }, keeps: env.keeps.map(K => ({ x: fine(K.x > env.W / 2 ? K.x + W - env.W - dx : K.x + dx), y: fine(K.y + minH - env.minH), r: K.r + (env.vh > env.W * 1.4 ? 0 : env.vh > env.W ? 2 : 3) })) };
   }
 
   /* ---------- rules for the places of the projects ---------- */
@@ -153,63 +161,67 @@
   function frame(env) {
     const [from, W] = FRAMES.filter(f => f[0] <= env.W).pop() || FRAMES[0], k = env.W / W, tight = Math.min(k, from / W), about = (v, s, a) => near(v / k - a, s) + a, part = x => near(near(x / env.W, .01) * W, .01);
     const rMin = lowOf(W) * near(env.rMin / lowOf(env.W), .1), rMax = highOf(W) * near(env.rMax / highOf(env.W), .1), r = (catOf(W) + 1) * near(env.cats[0].r / catOf(env.W), .1), minH = Math.floor((env.minH / k - 3) / STEP) * STEP + 3;
-    const projects = env.projects.map((p, i) => { const w = klass(p.w), least = (p.least || 36) / tight; return { id: p.id, w, i, least, r: Math.max(least, rMin + (rMax - rMin) * w), at: { x: part(p.at.x), y: r + 14 } }; }).sort((a, b) => b.w - a.w || (a.w > .2 ? a.i - b.i : a.id < b.id ? -1 : 1));
+    const projects = env.projects.map((p, i) => { const w = klass(p.w), least = lowest(p) / tight; return { id: p.id, w, i, least, r: Math.max(least, rMin + (rMax - rMin) * w), at: { x: part(p.at.x), y: r + 14 } }; }).sort((a, b) => b.w - a.w || (a.w > .2 ? a.i - b.i : a.id < b.id ? -1 : 1));
     const keeps = env.keeps.flatMap((K, i) => [0, STEP - 1].map(v => i ? { x: about(K.x, 10, 42), y: minH - about(env.minH - K.y, 10, 40) + v, r: about(K.r, 8, 34) + 2 } : { x: W - about(env.W - K.x, 6, 49), y: minH - about(env.minH - K.y, 6, 49) + v, r: about(K.r, 4, 48.5) }));
     return { ...env, W, minH, vh: 0, projects, rMin, rMax, cats: env.cats.map(c => ({ id: c.id, x: part(c.x), y: r + 14, r })), attractor: { x: part(env.attractor.x), y: r + 14 }, keeps, space: 6.4 / tight, edge: edgeOf(env) / tight, deep: Math.min(...keeps.map(K => K.y - K.r)) };
   }
   /* the name of a phone cell of radius r, as the shell writes it: [half of its width, its upper and its lower end from the middle of the cell] */
-  const tags = {};
+  const tags = {}, SIGN = { standardscout: 1.06 }, lowest = p => (p.least || 36) * (SIGN[p.id] || 1);   // SIGN: the number low in this picture is only whole in a cell that is a little larger than its name needs
   function tag(id, r) {
     const own = tags[id] || (tags[id] = []), key = r * 2 | 0; let t = own[key]; if (t) return t; const n = info(id).name, em = n === n.toUpperCase() ? .61 : .55, e = n.split(' ').map(a => a.length * em), all = e.reduce((a, b) => a + b + .24), f = clamp(12, 24, r * .175), wide = y => y < r ? 2 * Math.sqrt(r * r - y * y) - 7 : 0;
     for (const c of [.44, .38, .32, .26, .2, .14]) { const y = c * r + 5, one = all * f <= wide(y + f * .92) || c === .14 && !e[1]; if (one || e[1] && (c < .34 && Math.max(e[0] * f, e[1] * f - 6) <= wide(y + f * 1.5) || c === .14)) { t = [(one ? all : Math.max(...e)) * f / 2, y, y + f * (one ? 1.15 : 2.2)]; break; } }
     return own[key] = t;
   }
+  const BESIDE = 4;
   /* does this name lie under the figure or the shape button? out: the way out */
   function veiled(env, x, y, [w, a, b]) { let hit = false; out.x = out.y = 0;
-    for (const K of env.keeps) { const u = Math.sign(x - K.x) * Math.max(0, Math.abs(x - K.x) - w), v = y + a > K.y ? y + a - K.y : y + b < K.y ? y + b - K.y : 0, d = len(u, v), q = K.r - 7; if (d >= q) continue; hit = true; if (d < 1) { const m = y + (a + b) / 2 > K.y ? 1 : -1; out.y += m * (q + (b - a) / 2 - Math.abs(y + (a + b) / 2 - K.y)); } else { out.x += u / d * (q - d); out.y += v / d * (q - d); } } return hit; }
+    for (const K of env.keeps) { const u = Math.sign(x - K.x) * Math.max(0, Math.abs(x - K.x) - w), v = y + a > K.y ? y + a - K.y : y + b < K.y ? y + b - K.y : 0, d = len(u, v), q = K.r - (K.r > 40 ? BESIDE : 7); if (d >= q) continue; hit = true; if (d < 1) { const m = y + (a + b) / 2 > K.y ? 1 : -1; out.y += m * (q + (b - a) / 2 - Math.abs(y + (a + b) / 2 - K.y)); } else { out.x += u / d * (q - d); out.y += v / d * (q - d); } } return hit; }
+  /* how much of the picture of a phone cell lies under the figure, 0 to 1. The picture is the part of the circle above the name; K is his place, with more room around him than he needs himself */
+  function shade(K, x, y, r, id) { const u = K.x - 2 - x, v = K.y - 2 - y, R = K.r - 5; if (u * u + v * v > (r + R) * (r + R)) return 0; const low = tag(id, r)[1] - 5, step = r / 5; let all = 0, dark = 0;
+    for (let b = -r + step / 2; b < low; b += step) { const w = Math.sqrt(r * r - b * b), h = R * R - (b - v) * (b - v), c = h > 0 ? Math.sqrt(h) : 0; all += w * 2; if (c) dark += Math.max(0, Math.min(w, u + c) - Math.max(-w, u - c)); } return dark / all; }
+  const SEEN = .38, DARK = 24;   // so much of a picture may lie under him without a price; the price for more
   /* the parts of the height with two or more, and with three or more projects side by side */
   const steps = new Int8Array(2000);
   function across(y, r) { const n = y.length; let a = 1e9, b = 0, two = 0, three = 0; for (let i = 0; i < n; i++) { a = Math.min(a, y[i] - r[i]); b = Math.max(b, y[i] + r[i]); } a += 12; const m = clamp(1, 1990, Math.ceil((b - 12 - a) / 6)); steps.fill(0, 0, m + 1);
     for (let i = 0; i < n; i++) { steps[clamp(0, m, Math.ceil((y[i] - r[i] * .92 - a) / 6))]++; steps[clamp(0, m, Math.ceil((y[i] + r[i] * .92 - a) / 6))]--; } for (let k = 0, v = 0; k < m; k++) { v += steps[k]; if (v > 1) two++; if (v > 2) three++; } return [two / m, three / m]; }
-  const WAYS = 20, CORNERS = 7, FULL = .89, DENSE = .72, EMPTY = 22;   // ways that are followed at the same time; places that are tried for every project on each way; size of the projects in the subject that needs most room; how close circles usually get; how far from every circle a hole begins
-  const kx = new Float64Array(64), ky = kx.slice(), kr = kx.slice(), sx = kx.slice(), sy = kx.slice();
+  const WAYS = 20, CORNERS = 5, FULL = .89, DENSE = .72, EMPTY = 22;   // ways that are followed at the same time; places that are tried for every project on each way; size of the projects in the subject that needs most room; how close circles usually get; how far from every circle a hole begins
+  const kx = new Float64Array(64), ky = kx.slice(), kr = kx.slice(), sx = kx.slice(), sy = kx.slice(), FX = new Float64Array(200), FY = FX.slice();
   /* r: radii, ord: the order in which the projects are laid down, take: gets every arrangement */
   function pack(E, r, ord, have, take) {
     const P = E.projects, n = P.length, W = E.W, C = E.cats, e = E.edge, first = C[0].y, low = E.deep; let ways = [{ from: null, x: 0, y: 0, c: 0 }]; const old = have.x.length; have.x.forEach((v, k) => { sx[k] = v; sy[k] = have.y[k]; });
     const trace = (q, k) => { for (; q.from; q = q.from) { sx[--k] = q.x; sy[k] = q.y; } };   // the places of all circles on this way
     for (let i = old; i < n; i++) { const me = ord[i], ri = r[me], own = P[me].w, words = tag(P[me].id, ri), a0 = e + ri, a1 = W - a0, next = [], seen = new Set();
-      for (const S of ways) { trace(S, i); let least = first + ri * .5, most = 1e9, m = 0; for (let j = 0; j < i; j++) { const q = ord[j], d = P[q].w - own; if (d >= .1 || !q) least = Math.max(least, sy[j] - (d >= .12 || !q ? 0 : 4)); if (d <= -.1 || !me) most = Math.min(most, sy[j] + (d <= -.12 || !me ? 0 : 4)); }
-        const put = (x, y, q) => { if (y + q + ri + E.space > least) { kx[m] = x; ky[m] = y; kr[m++] = ri + q + E.space; } }; for (const c of C) put(c.x, c.y, c.r); for (let j = 0; j < i; j++) put(sx[j], sy[j], r[ord[j]]);   // only what is low enough to be in the way
-        const found = [], free = (x, y) => { if (x < a0 - .01 || x > a1 + .01 || y < least - .01 || y > most) return false; for (let j = 0; j < m; j++) { const u = x - kx[j], v = y - ky[j], q = kr[j] - .05; if (u * u + v * v < q * q) return false; } return true; };
-        const add = (x, y) => { if (!free(x, y)) return; let t = 0; if (y + ri > low) while (veiled(E, x, y, words) && t++ < 40) y += 4; if (!t || free(x, y)) found.push([x, y]); };
+      for (const S of ways) { trace(S, i); let least = first + ri * .5, most = 1e9, m = 0, f = 0, hit = 0; for (let j = 0; j < i; j++) { const q = ord[j], d = P[q].w - own; if (d >= .1 || !q) least = Math.max(least, sy[j] - (d >= .12 || !q ? 0 : 4)); if (d <= -.1 || !me) most = Math.min(most, sy[j] + (d <= -.12 || !me ? 0 : 4)); }
+        for (let j = 0, z = C.length; j < z + i; j++) { const c = j < z ? C[j] : null, k = j - z, y = c ? c.y : sy[k], q = ri + (c ? c.r : r[ord[k]]) + E.space; if (y + q > least) { kx[m] = c ? c.x : sx[k]; ky[m] = y; kr[m++] = q; } }   // only what is low enough to be in the way
+        const free = (x, y) => { if (x < a0 - .01 || x > a1 + .01 || y < least - .01 || y > most) return false; for (let j = 0, k = hit; j <= m; k = j++) { if (k >= m) continue; const u = x - kx[k], v = y - ky[k], q = kr[k] - .05; if (u * u + v * v < q * q) { hit = k; return false; } } return true; };   // most often the next place fails at the same circle
+        const add = (x, y) => { if (!free(x, y)) return; let t = 0; if (y + ri > low) while (veiled(E, x, y, words) && t++ < 40) y += 4; if (f < FX.length && (!t || free(x, y))) { FX[f] = x; FY[f++] = y; } };
         add(a0, least); add(a1, least);
-        for (let j = 0; j < m; j++) { const q = kr[j], qq = q * q, h = least - ky[j]; for (let s = 0; s < 2; s++) { const x = s ? a1 : a0, u = x - kx[j]; if (u * u < qq) add(x, ky[j] + Math.sqrt(qq - u * u)); } if (h * h < qq) { const u = Math.sqrt(qq - h * h); add(kx[j] - u, least); add(kx[j] + u, least); }
-          for (let k = 0; k < j; k++) { const u = kx[k] - kx[j], v = ky[k] - ky[j], dd = u * u + v * v, p = kr[k]; if (dd > (p + q) * (p + q) || dd < 1) continue; const t = (qq - p * p + dd) / (2 * dd), z = qq - t * t * dd; if (z < 0) continue; const w = Math.sqrt(z / dd), x = kx[j] + u * t, y = ky[j] + v * t; add(x - v * w, y + u * w); add(x + v * w, y - u * w); } }
-        found.sort((a, b) => a[1] - b[1]); let had = 0;
-        for (const [x, y] of found) { if (had >= CORNERS) break; const c = S.c + y * ri * ri, key = (Math.round(c / 400) * 1009 + Math.round(x / 4)) * 521 + Math.round(y / 4) & 1073741823; if (seen.has(key)) continue; seen.add(key); had++; next.push({ from: S, x, y, c }); } }
+        for (let j = 0; j < m; j++) { const q = kr[j], qq = q * q, h = least - ky[j], x0 = kx[j], y0 = ky[j]; for (let s = 0; s < 2; s++) { const x = s ? a1 : a0, u = x - x0; if (u * u < qq) add(x, y0 + Math.sqrt(qq - u * u)); } if (h * h < qq) { const u = Math.sqrt(qq - h * h); add(x0 - u, least); add(x0 + u, least); }
+          for (let k = 0; k < j; k++) { const u = kx[k] - x0, v = ky[k] - y0, dd = u * u + v * v, p = kr[k]; if (dd > (p + q) * (p + q) || dd < 1) continue; const t = (qq - p * p + dd) / (2 * dd), z = qq - t * t * dd; if (z < 0) continue; const w = Math.sqrt(z / dd), x = x0 + u * t, y = y0 + v * t; add(x - v * w, y + u * w); add(x + v * w, y - u * w); } }
+        for (let had = 0; had < CORNERS;) { let b = -1, y = 1e9; for (let k = 0; k < f; k++) if (FY[k] < y) { y = FY[k]; b = k; } if (b < 0) break; const x = FX[b]; FY[b] = 1e9; const c = S.c + y * ri * ri, key = (Math.round(c / 400) * 1009 + Math.round(x / 4)) * 521 + Math.round(y / 4) & 1073741823; if (seen.has(key)) continue; seen.add(key); had++; next.push({ from: S, x, y, c }); } }
       ways = next.sort((a, b) => a.c - b.c).slice(0, WAYS); }
     for (const q of ways) { trace(q, n); const x = new Float64Array(n), y = new Float64Array(n); ord.forEach((i, k) => { x[i] = sx[k]; y[i] = sy[k]; }); take(x, y, sx, sy); }
   }
-  function packs(E) {
-    const P = E.projects, W = E.W, C = E.cats[0], roof = C.y + C.r, list = [], mass = f => P.reduce((s, p) => s + (E.rMin + (E.rMax - E.rMin) * f(p) + E.space / 2) ** 2, 0), own = mass(p => p.w), most = Math.max(own, ...(window.CATS || []).map(c => mass(p => (info(p.id).w || {})[c.id] || 0)));
+  function packs(E, seed = 7) {
+    const P = E.projects, W = E.W, C = E.cats[0], roof = C.y + C.r, list = [], mass = (w, f) => P.reduce((s, p) => s + (Math.max(p.least, f * (E.rMin + (E.rMax - E.rMin) * w(p))) + E.space / 2) ** 2, 0), own = f => mass(p => p.w, f), most = f => Math.max(own(f), ...(window.CATS || []).map(c => mass(p => (info(p.id).w || {})[c.id] || 0, f)));
     /* all three subjects end at the same height: the one that needs most room gets smaller cells. In a tall window they are larger and stand a little further apart */
-    const need = f => roof + most * f * f * Math.PI / W / DENSE, low = E.minH - 14; let full = FULL, end = need(full); if (low > end) { full = Math.min(.92, full * Math.sqrt((low - roof) / (end - roof))); end = Math.min(low, need(full) * 1.07); }
-    /* First five sizes. Then the best two are changed a little, again and again: the first cells stay (up to KEEP of them), the others get another size and another order, and what is better stays */
-    const s0 = clamp(.9, 1, full * Math.sqrt(most / own)), FIRST = [0, -.02, .02, -.04, .04], TURNS = 70, KEEP = 9, GOOD = 4, FAIR = 8; let seed = 7, best = [], least = 1e9; const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    for (let t = 0; t < (least < FAIR ? TURNS : 2 * TURNS) && (t < 20 || least > GOOD); t++) {
+    const need = f => roof + most(f) * Math.PI / W / DENSE, low = E.minH - 14; let full = FULL, end = need(full); if (low > end) { full = Math.min(ROOMY, full * Math.sqrt((low - roof) / (end - roof))); end = Math.min(low, need(full) * LOOSE); }
+    /* First five sizes. Then the best three are changed a little, again and again: the first cells stay (up to KEEP of them), the others get another size and another order, and what is better stays */
+    const s0 = clamp(.9, 1, full * Math.sqrt(most(full) / own(full))), FIRST = [0, -.02, .02, -.04, .04], TURNS = 70, KEEP = 9, GOOD = 5, FAIR = 8, POOR = 12; let last = 0, best = [], least = 1e9; const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let t = 0; t < (least < FAIR ? TURNS : least < POOR ? 2 * TURNS : 5 * TURNS) && (t < 20 || least > GOOD && t - last < (least < POOR ? 30 + 2 * least : 170)); t++) {
       const fresh = t < FIRST.length, at = t % best.length, from = fresh ? { s: s0 + FIRST[t], key: P.map(p => p.w), part: P.map(() => 1), ord: P.map((_, i) => i), x: [], y: [] } : best[at], old = fresh ? 0 : Math.floor(chance() * KEEP), key = from.key.slice(), part = from.part.slice(), rest = from.ord.slice(old), r = new Float64Array(P.length);
-      if (!fresh) { for (const i of rest) { if (i) key[i] += (chance() - .5) * .05; part[i] = clamp(.94, 1.06, part[i] + (chance() - .5) * .12); } rest.sort((a, b) => key[b] - key[a]); }
-      const ord = from.ord.slice(0, old).concat(rest), more = 20 * Math.abs(from.s - s0); P.forEach((p, i) => r[i] = Math.max(p.least, clamp(p.r * SMALL, p.r * LARGE, p.r * from.s * part[i]))); let mine = { ...from, cost: 1e8 };
+      if (!fresh) { for (const i of rest) { if (i) key[i] += (chance() - .5) * .05; part[i] = clamp(.9, 1.1, part[i] + (chance() - .5) * .2); } rest.sort((a, b) => key[b] - key[a]); }
+      const ord = from.ord.slice(0, old).concat(rest), more = 20 * Math.abs(from.s - s0); P.forEach((p, i) => r[i] = Math.max(p.least, clamp(p.r * SMALL, p.r * LARGE, p.r * from.s * part[i]))); for (let i = P.length - 1; i > 0; i--) for (let j = 0; j < i; j++) if (P[j].w - P[i].w >= .1) { r[j] = Math.max(r[j], P[i].least - 1); r[i] = Math.max(P[i].least, Math.min(r[i], r[j])); } let mine = { ...from, cost: 1e8 };
       pack(E, r, ord, { x: from.x.slice(0, old), y: from.y.slice(0, old), c: 0 }, (x, y, px, py) => { extend(y, r, end); const cost = more + verdict(E, x, y, r, end, Math.min(mine.cost, least) + 3 - more); if (cost > 1e6) return; list.push({ x, y, r, s: from.s, left: 0, cost }); if (cost < mine.cost) mine = { s: from.s, key, part, ord, x: Array.from(px.subarray(0, P.length)), y: Array.from(py.subarray(0, P.length)), cost }; });
-      if (fresh) best.push(mine); else if (mine.cost < from.cost) best[at] = mine; least = Math.min(least, mine.cost); if (t === FIRST.length - 1) best = best.sort((a, b) => a.cost - b.cost).slice(0, 2); if (t === TURNS / 2 && least < FAIR) best = best.sort((a, b) => a.cost - b.cost).slice(0, 1); }
-    for (const q of list) q.H = Math.max(E.minH, bottom(q.y, q.r));
-    return list.sort((a, b) => a.cost - b.cost).slice(0, 60);
+      if (fresh) best.push(mine); else if (mine.cost < from.cost) best[at] = mine; if (mine.cost < least - .2) last = t; least = Math.min(least, mine.cost); if (t === FIRST.length - 1) best = best.sort((a, b) => a.cost - b.cost).slice(0, 3); if (t === TURNS / 2 && least < FAIR) best = best.sort((a, b) => a.cost - b.cost).slice(0, 1); }
+    for (const q of list) { q.H = Math.max(E.minH, bottom(q.y, q.r)); q.end = end; }
+    const some = []; for (const q of list.sort((a, b) => a.cost - b.cost)) { if (some.length >= MANY || q.cost > least + 25) break; if (!some.some(h => like(E, h, q))) some.push(q); } return some;   // only really different ones
   }
   /* how good an arrangement of circles is on a phone: rows of two and three, one end for all subjects, no holes, a full last row, nobody alone, the first one near its subject */
   function verdict(E, x, y, r, end, most) {
-    const P = E.projects, n = P.length, W = E.W, [two, three] = across(y, r); let b = 0, c = 100 * Math.max(0, .91 - two) + 20 * Math.max(0, .97 - two) + 100 * Math.max(0, .31 - three) + 15 * Math.max(0, .42 - three); for (let i = 0; i < n; i++) b = Math.max(b, y[i] + r[i]);
-    c += Math.abs(b - end) / W * 40;
-    for (let i = 0; i < n; i++) { let near = 0; for (let j = 0; j < n; j++) if (j !== i && len(x[i] - x[j], y[i] - y[j]) - r[i] - r[j] < 16) near++; if (near < 2) c += 1.5; if (y[i] + r[i] > E.deep && hidden(E, x[i], y[i], r[i], P[i].id)) c += 1 + len(out.x, out.y) * .1; }
+    const P = E.projects, n = P.length, W = E.W, [two, three] = across(y, r); let b = 0, c = 160 * Math.max(0, .91 - two) + 20 * Math.max(0, .97 - two) + 160 * Math.max(0, .33 - three) + 15 * Math.max(0, .42 - three); for (let i = 0; i < n; i++) b = Math.max(b, y[i] + r[i]);
+    c += Math.max(end - b, (b - end) * LONGER) / W * 40;
+    for (let i = 0; i < n; i++) { let near = 0; for (let j = 0; j < n; j++) if (j !== i && len(x[i] - x[j], y[i] - y[j]) - r[i] - r[j] < 16) near++; if (near < 2) c += 1.5; if (y[i] + r[i] > E.deep && hidden(E, x[i], y[i], r[i], P[i].id)) c += 1 + len(out.x, out.y) * .1; const d = shade(E.keeps[0], x[i], y[i], r[i], P[i].id) - SEEN; if (d > 0) c += DARK * d; }
     if (c > most) return 1e9; let hole = 0; const step = 24, C = E.cats, m = n + C.length; for (let i = 0; i < m; i++) { kx[i] = i < n ? x[i] : C[i - n].x; ky[i] = i < n ? y[i] : C[i - n].y; kr[i] = (i < n ? r[i] : C[i - n].r) + EMPTY; }
     for (let v = C[0].y + C[0].r; v < b; v += step) { let full = 0; for (let i = 0; i < m; i++) { const h = v - ky[i], z = kr[i] * kr[i] - h * h; if (z <= 0) continue; const w = Math.sqrt(z), e = Math.floor((kx[i] + w) / step - .5); for (let k = Math.max(0, Math.ceil((kx[i] - w) / step - .5)); k <= e; k++) full |= 1 << k; }   // one bit for every point of this row that lies in a circle or close to it
       for (let k = 0, u = step / 2; u < W; k++, u += step) if (!(full >> k & 1)) { let d = Math.min(40, Math.min(u, W - u) + 14 - EMPTY); for (let i = 0; i < m && d > 0; i++) d = Math.min(d, len(kx[i] - u, ky[i] - v) - kr[i]); if (d > 0) hole += d * (v < b - 60 ? 1 : .6); } }
@@ -217,9 +229,16 @@
   }
   /* every subject ends at the foot of the section: its rows go a little further apart, down to this height, and the cells grow into the room between them */
   function extend(y, r, end) { const n = y.length; let a = 1e9, b = 0, i = 0; for (let k = 0; k < n; k++) { a = Math.min(a, y[k]); if (y[k] + r[k] > b) { b = y[k] + r[k]; i = k; } } const f = clamp(1, 1.15, (end - r[i] - a) / Math.max(1, y[i] - a)); if (f > 1) for (let k = 0; k < n; k++) y[k] = a + (y[k] - a) * f; }
+  /* what is still wrong with an arrangement in the real window: [how many rules are broken, the price] */
+  const WHOLE = .665, SEEDS = [0, 91, 11, 67], DROP = 16, ROOMY = .9, LOOSE = 1, LONGER = 4, TRIES = 4, LATER = 3, MANY = 14;
+  function rate(env, { items }) {
+    const P = env.projects, N = P.map(p => items[p.id]), [two, three] = across(N.map(n => n.y), N.map(n => n.r)); let bad = (two < .854) + (three < .254), cost = 200 * (Math.max(0, .865 - two) + Math.max(0, .265 - three));
+    P.forEach((p, i) => { P.forEach((q, j) => { if (p.w - q.w < .15) return; const a = N[i].y - N[j].y - 5, b = N[j].r - N[i].r - 2.8; if (a > 0) { bad++; cost += 2 + a * .3; } if (b > 0) { bad++; cost += 2 + b * .3; } }); const low = p.least - .5 - N[i].r, d = shade(env.keeps[0], N[i].x, N[i].y, N[i].r, p.id) - .5; if (low > 0) { bad++; cost += 2 + low; } if (d > 0) { bad++; cost += 2 + DARK * d; } if (N[i].seen < WHOLE) { bad++; cost += 2 + 60 * (WHOLE - N[i].seen); } if (hidden(env, N[i].x, N[i].y, N[i].r, p.id)) { const h = len(out.x, out.y); if (h > 3.5) bad++; cost += h * .3; } });
+    return [bad, cost];
+  }
   /* another subject needs a little more: which arrangement looks best with these rows? */
   function stretch(E, list) {
-    const H = E.tall || 0, best = list.filter(t => !H || t.H <= H + 1).map(t => { const y = t.y.slice(); if (H <= t.H + 1) return t; extend(y, t.r, H - 14); const cost = verdict(E, t.x, y, t.r, H - 14, 1e9); return { ...t, y, H, cost }; });
+    const H = E.tall || 0, best = list.filter(t => !H || t.H <= H + 1).map(t => { const y = t.y.slice(), end = E.more ? H - 14 : t.end; if (H <= t.H + 1 && end <= t.end) return t; extend(y, t.r, end); return { ...t, y, H: Math.max(H, t.H), cost: verdict(E, t.x, y, t.r, end, 1e9) }; });
     return best.sort((a, b) => a.cost - b.cost);
   }
   const bottom = (y, r) => { let h = 0; for (let i = 0; i < y.length; i++) h = Math.max(h, y[i] + r[i]); return h + 14; };
@@ -295,19 +314,21 @@
   const need = env => { const E = rough(env), H = seek(E).H, top = topOf(E); return H > E.minH + 1 ? Math.max(top + (H - top) * env.W / E.W, env.minH) : env.minH; };
   function solve(env) {
     env = { ...env, projects: env.projects.map(p => ({ ...p })) }; const [p0, ...rest] = env.projects; if (!env.phone && p0 && wordy(p0.id) && p0.r < 146 && rest.some(p => p.r > p0.r && p.w < p0.w)) p0.r = Math.min(147, env.W / 2 - 18);   // the shell gives a long line of text no room here, but the first project must stay the largest
-    const E = rough(env), base = seek(E), fits = v => v && topOf(E) + (v - topOf(env)) * (env.phone ? E.W / env.W : (E.minH - topOf(E)) / (env.minH - topOf(env))), fill = E.fill = fits(env.fill); E.tall = fits(env.tall); const key = JSON.stringify([fill, E.tall, base.key]); let best = known.get(key);
+    const E = rough(env), base = seek(E); if (env.phone) for (const p of env.projects) p.least = lowest(p);
+    const fits = v => v && topOf(E) + (v - topOf(env)) * (env.phone ? E.W / env.W : (E.minH - topOf(E)) / (env.minH - topOf(env))), fill = E.fill = fits(env.fill); E.tall = fits(env.tall); E.more = env.tall > env.minH + 1; const key = JSON.stringify([fill, E.tall, base.key, env.phone && [env.W, env.minH]]); let best = known.get(key);
     if (!best) { let tried = 0; const had = [];
-      for (const q of E.phone ? stretch(E, base.list) : base.list) { if (!E.phone && q.H > base.H + 1 || had.some(h => like(E, h, q))) continue; had.push(q); const t = { ...q, x: q.x.slice(), y: q.y.slice() }; if (!E.phone) spread(E, t);
+      for (const seed of E.phone ? SEEDS : [0]) { if (seed && best && !best.bad) break; tried = 0; for (const q of E.phone ? stretch(E, seed ? packs(E, seed) : base.list) : base.list) { if (!E.phone && q.H > base.H + 1 || had.some(h => like(E, h, q))) continue; had.push(q); const t = { ...q, x: q.x.slice(), y: q.y.slice() }; if (!E.phone) spread(E, t);
         if (!E.phone && fill > t.H) { const end = t.y.reduce((m, y, i) => Math.max(m, y + t.r[i]), 0); env.loosen(E.projects.map((p, i) => ({ x: t.x[i], y: t.y[i], r: t.r[i], w: p.w })), fill - 14 - end, E).forEach((d, i) => t.y[i] += d); t.H = fill; }
-        const put = E.cats.map(c => ({ x: c.x, y: c.y, r: c.r })).concat(E.projects.map((p, i) => ({ x: t.x[i], y: t.y[i], r: t.r[i], w: p.w, id: p.id, keep: E.phone && !i ? t.r[0] : p.keep, least: p.least || 0 }))), a = relax(E, { put, H: t.H, s: t.s }, STEPS); a.score += t.cost; if (!best || (E.phone && !a.bad !== !best.bad ? best.bad : a.score < best.score)) best = a; if (++tried > (E.phone ? 0 : 1) && (!best.bad || tried > (E.phone ? 5 : 3))) break; }
+        const put = E.cats.map(c => ({ x: c.x, y: c.y, r: c.r })).concat(E.projects.map((p, i) => ({ x: t.x[i], y: t.y[i], r: t.r[i], w: p.w, id: p.id, keep: E.phone && !i ? t.r[0] : p.keep, least: p.least || 0 }))), a = relax(E, { put, H: t.H, s: t.s }, STEPS); a.score += t.cost; if (E.phone) { const [bad, cost] = rate(env, finish(env, exact(a), true)); a.bad = bad; a.score += cost + 15 * bad; } if (!best || a.score < best.score) best = a; if (++tried > (E.phone ? 0 : 1) && (!best.bad || tried > (E.phone ? seed ? LATER : TRIES : 3))) break; } }
       best.keep = Object.fromEntries(E.projects.map(p => [p.id, p.keep])); if (known.size > 40) known.clear(); known.set(key, best); }
+    return finish(env, exact(best));
     /* the same arrangement with the exact window and weights */
-    const nc = env.cats.length, n0 = best.n0, at = i => i < nc || i >= n0 ? i : nc + E.projects.findIndex(p => p.id === env.projects[i - nc].id), pick = a => a.map((v, i) => a[at(i)]);
+    function exact(best) { const nc = env.cats.length, n0 = best.n0, at = i => i < nc || i >= n0 ? i : nc + E.projects.findIndex(p => p.id === env.projects[i - nc].id), pick = a => a.map((v, i) => a[at(i)]);
     const more = best.H > E.minH + 1, top = topOf(E), k = env.W / E.W, kh = more ? k : (env.minH - top) / (E.minH - top), H = more ? Math.max(top + (best.H - top) * k, env.minH) : env.minH, kq = k * kh;
     const real = env.phone && env.projects.map((p, i) => clamp(Math.max(p.least, p.r * SMALL), Math.max(p.least, p.r * LARGE), best.put[at(i + nc)].r * k));
     env.projects.forEach((p, i) => p.keep = env.phone ? i ? 0 : real[0] : Math.min(best.keep[p.id], p.r)); let sum = 0, all = 0; env.projects.forEach((p, i) => { sum += best.put[at(i + nc)].r ** 2; all += size(p, best.s) ** 2; }); const fair = best.s * Math.min(k, kh) * Math.sqrt(sum / all);   // together as large as in the search
     const put = best.put.map((q, i) => i < nc ? { x: env.cats[i].x, y: env.cats[i].y, r: env.cats[i].r } : i < n0 ? { ...(real && { x: best.X[at(i)] * k, y: topOf(env) + (best.Y[at(i)] - top) * kh, least: env.projects[i - nc].least }), r: real ? real[i - nc] : size(env.projects[i - nc], fair), w: real ? klass(env.projects[i - nc].w) : env.projects[i - nc].w, id: env.projects[i - nc].id, keep: env.projects[i - nc].keep } : q);
-    return finish(env, relax(env, { put, H, s: best.s, warm: { X: pick(best.X).map(x => x * k), Y: pick(best.Y).map(y => topOf(env) + (y - top) * kh), Q: pick(best.Q).map((q, i) => i < nc || i >= n0 ? q * kq : q * kq + (put[i].r + HALF) ** 2 - (best.put[at(i)].r + HALF) ** 2 * kq), F: pick(best.F), E: best.E } }, LAST));
+    return relax(env, { put, H, s: best.s, warm: { X: pick(best.X).map(x => x * k), Y: pick(best.Y).map(y => topOf(env) + (y - top) * kh), Q: pick(best.Q).map((q, i) => i < nc || i >= n0 ? q * kq : q * kq + (put[i].r + HALF) ** 2 - (best.put[at(i)].r + HALF) ** 2 * kq), F: pick(best.F), E: best.E } }, LAST); }
   }
   /* last part: the filler stays where it is, only the weights change. Every circle gets its room, and a very short side of a project grows or disappears: the way of the line between two cells that this needs is known exactly */
   function polish(env, X, Y, Q, put, nc, n0, n, I, side, lim) {
@@ -385,11 +406,11 @@
     if (env.phone) { const [two, three] = across(at.slice(nc).map(q => q.y), at.slice(nc).map(q => q.r)); if (two < .87 || three < .28) bad += 2; score += 60 * Math.max(0, .9 - two) + 40 * Math.max(0, .33 - three); }
     res.score = score; res.bad = bad; return res;
   }
-  function finish(env, { n, n0, nc, X, Y, Q, B, I, H, D, put }) {
+  function finish(env, { n, n0, nc, X, Y, Q, B, I, H, D, put }, quick) {
     const { projects, cats, attractor: A } = env; env.H0 = H; diagram(n, X, Y, Q, B, n0, I);
     /* second level: every group is divided into cells of the wanted grain, each on its own centre */
     const ng = n - n0, U = new Float64Array(ng * KIN), V = new Float64Array(ng * KIN), G = new Float64Array(ng * KIN).fill(-1);
-    for (let g = 0; g < ng; g++) { const i = n0 + g, o = g * KIN; load(i); const a = middle(); if (!(a > 1)) continue; const gx = cx, gy = cy, r = Math.sqrt(a / Math.PI), grain = grainAt(len(X[i] + cx - A.x, Y[i] + cy - A.y), D, env), m = clamp(r < grain * .75 ? 1 : 2, KIN, Math.round((r / grain) ** 2));
+    if (!quick) for (let g = 0; g < ng; g++) { const i = n0 + g, o = g * KIN; load(i); const a = middle(); if (!(a > 1)) continue; const gx = cx, gy = cy, r = Math.sqrt(a / Math.PI), grain = grainAt(len(X[i] + cx - A.x, Y[i] + cy - A.y), D, env), m = clamp(r < grain * .75 ? 1 : 2, KIN, Math.round((r / grain) ** 2));
       for (let k = 0; k < m; k++) { const s = r * .8 * Math.sqrt((k + .5) / m), h = g * 1.7 + k * 2.39996; U[o + k] = cx + s * Math.cos(h); V[o + k] = cy + s * Math.sin(h); G[o + k] = 0; }
       for (let t = 0; t < 22; t++) for (let k = 0; k < m; k++) { load(i); part(U, V, G, o, k, m, r, 0); if (middle() > 1) { U[o + k] += (cx - U[o + k]) * 1.3; V[o + k] += (cy - V[o + k]) * 1.3; } }
       for (let k = m; k < KIN; k++) { U[o + k] = U[o + k % m]; V[o + k] = V[o + k % m]; }                                                                                        // not used here: sleeps inside another one
@@ -410,9 +431,14 @@
     for (let t = 0; t < 20; t++) for (let i = 0; i < projects.length; i++) for (let j = 0; j < i; j++) if (projects[j].w - projects[i].w >= (env.phone ? j ? .15 : .01 : t < 12 ? .1 : .15) && Y[i + nc] + spots[i].y < Y[j + nc] + spots[j].y - 5) { const f = t < 12 ? 1 : .9; move(i, 3, f); move(j, -2, j ? f : 1); }
     /* the last pixels: a name that still touches the figure or the shape buttons moves away from them inside its cell, if the order stays */
     for (let t = 0; t < 10; t++) spots.forEach((o, i) => { const x = X[i + nc] + o.x, y = Y[i + nc] + o.y; const id = projects[i].id; for (const K of env.phone ? hidden(env, x, y, o.r, id) ? [0] : [] : env.keeps) { const u = K ? x - K.x : out.x, v = K ? y - K.y : out.y, d = len(u, v) || 1; if (K && d > o.r * .55 + K.r + 1) continue; const dx = u / d * 2, dy = v / d * 2; load(i + nc); const r = near1(o.x + dx, o.y + dy) - HALF;
-      if (r < o.least * .92 || spots.some((q, j) => j < i && projects[j].w - projects[i].w >= .1 && y + dy < Y[j + nc] + q.y - 5 || j > i && projects[i].w - projects[j].w >= .1 && y + dy > Y[j + nc] + q.y + 5)) continue; o.x += dx; o.y += dy; o.r = Math.min(o.r, r); } });
+      if (r < Math.max(o.least * .92, env.phone ? projects[i].least - .2 : 0) || spots.some((q, j) => j < i && projects[j].w - projects[i].w >= .1 && y + dy < Y[j + nc] + q.y - 5 || j > i && projects[i].w - projects[j].w >= .1 && y + dy > Y[j + nc] + q.y + 5)) continue; o.x += dx; o.y += dy; o.r = Math.min(o.r, r); } });
+    /* on a phone the name then goes down as far as its cell is wide enough: so the picture gets the free height */
+    if (env.phone) projects.forEach((p, k) => { const o = spots[k], x = X[k + nc], y = Y[k + nc], foot = r => tag(p.id, r)[1], now = foot(o.r), clear = o => !hidden(env, x + o.x, y + o.y, o.r, p.id), was = clear(o); load(k + nc); let best = 3, to = null;
+      for (let v = 0; v <= DROP; v += 2) for (let u = -12; u <= 12; u += 4) { const r = Math.min(o.r, near1(o.x + u, o.y + v) - HALF), gain = v + foot(r) - now - Math.abs(u) * .1; if (gain <= best || r < Math.max(p.least - .2, o.r - 2) || spots.some((q, j) => p.w - projects[j].w >= .1 && y + o.y + v > Y[j + nc] + q.y + 4)) continue; const q = { ...o, x: o.x + u, y: o.y + v, r }; if (was && !clear(q)) continue; best = gain; to = q; }
+      if (to) spots[k] = to; });
     if (!env.phone) projects.forEach((p, k) => { if (spots[k].r >= 66) free(k + nc, spots[k], p.id); });
-    projects.forEach((p, k) => { const o = spots[k]; k += nc; for (let a = 0; a < PN[k]; a++) low = Math.max(low, Y[k] + PY[k * MV + a]); res.items[p.id] = { x: X[k] + o.x, y: Y[k] + o.y, r: env.phone ? o.r : fit(o.r, p), sx: -o.x, sy: -o.y, want: ask[k - nc], sr: R[k], sq: Q[k] }; });
+    projects.forEach((p, k) => { const o = spots[k]; k += nc; for (let a = 0; a < PN[k]; a++) low = Math.max(low, Y[k] + PY[k * MV + a]); let seen = 1; if (env.phone && SIGN[p.id]) { let a = 0, b = 0, u = 0, v = 0; for (let i = 0; i < PN[k]; i++) { const x = PX[k * MV + i], y = PY[k * MV + i]; a = Math.min(a, x); b = Math.max(b, x); u = Math.min(u, y); v = Math.max(v, y); } const size = Math.max(b - a, v - u) - 2 * HALF, low = tag(p.id, o.r)[1] - 5; seen = (o.y + low - (u + v) / 2) / size + .5 + (1 - low / o.r) * .13; }   // how far down the name lets the picture be seen
+      res.items[p.id] = { seen, x: X[k] + o.x, y: Y[k] + o.y, r: env.phone ? o.r : fit(o.r, p), sx: -o.x, sy: -o.y, want: ask[k - nc], sr: R[k], sq: Q[k] }; });
     res.height = Math.max(env.minH, Math.min(H, Math.ceil(low - HALF + 14))); return res;
   }
   /* cut polygon a down to part k of its group; h = half of the white gap between parts */
@@ -460,7 +486,7 @@
       const s = S; if (!s || !s.go) return false; const ids = Object.keys(s.all), K = 62, C = 14.2, h = dt / 2, e = 1 - Math.exp(-dt * 6);
       if (s.fresh) { s.fresh = false; if (still || ids.every(id => { const n = nodes[id]; return n.x === n.tx && n.y === n.ty && n.r === n.tr; })) { S = rest(s, env); return false; }
         if (ids.some(id => { const n = nodes[id], p = s.P[id]; return Math.abs(n.x - p.px) + Math.abs(n.y - p.py) + Math.abs(n.r - p.pr) > 60; })) { s.c = 0; for (const id of ids) { const n = nodes[id]; s.P[id] = { x: n.x, y: n.y, r: n.r + HALF, q: 0, vx: 0, vy: 0, vr: 0, lx: 0, ly: 0, pr: n.r, w: n.r }; } }   // the grid had another shape before
-        let far = 0; for (const id of ids) { const p = s.P[id], t = s.all[id]; far = Math.max(far, len(t.x + t.sx - p.x, t.y + t.sy - p.y)); p.r0 = p.r; p.w0 = p.w; p.n0 = p.pr; const cat = env.cats.some(c => c.id === id); p.cat = cat; p.pic = !cat && (env.phone || p.pr >= 66 && t.r >= 66); p.kept = env.phone ? Math.max(env.pic + 3, STAY * clamp(env.pic, t.r, p.pr)) : KEPT; p.long = !cat && !env.phone && wordy(id); p.rank = cat ? 2 : env.phone && id === env.projects[0].id ? 1 : 0; p.line = p.pr >= 146; p.wait = s.quick ? 0 : Math.min(.42, len(t.x - env.attractor.x, t.y - env.attractor.y) / 3200); } s.low = mix(1, .1, soft(20, 160, far)); s.side = {}; }
+        let far = 0; for (const id of ids) { const p = s.P[id], t = s.all[id]; far = Math.max(far, len(t.x + t.sx - p.x, t.y + t.sy - p.y)); p.r0 = p.r; p.w0 = p.w; p.n0 = p.pr; const cat = env.cats.some(c => c.id === id); p.cat = cat; p.pic = !cat && (env.phone || p.pr >= 66 && t.r >= 66); p.kept = env.phone ? Math.max(env.pic + 3, Math.min(p.pr, t.r)) : KEPT; p.long = !cat && !env.phone && wordy(id); p.rank = cat ? 2 : env.phone && id === env.projects[0].id ? 1 : 0; p.line = p.pr >= 146; p.wait = s.quick ? 0 : Math.min(.42, len(t.x - env.attractor.x, t.y - env.attractor.y) / 3200); } s.low = mix(1, .1, soft(20, 160, far)); s.side = {}; }
       s.t += dt; const n = s.n; let go = false;
       const near = (a, b, d = .05) => Math.abs(b - a) < d ? b : (go = true, a + (b - a) * e), run = (v, x, t) => v + ((t - x) * K - v * C) * h;
       for (const id of ids) { const p = s.P[id], t = s.all[id], x = t.x + t.sx, y = t.y + t.sy; if (p.wait > 0) { p.wait -= dt; go = true; } else {
@@ -481,10 +507,10 @@
         m.x = p.px = p.x + p.lx; m.y = p.py = p.y + p.ly; m.r = p.pr = r; m.vx = m.vy = m.vr = 0; }
       if (go) return true; S = rest(s, env); for (const id of ids) { const m = nodes[id]; m.x = m.tx; m.y = m.ty; m.r = m.tr; } return false;
     },
-    /* cells on their way press each other aside; at rest nothing overlaps, so nothing is pressed. A cell that has a picture before and after the move keeps the room for it (KEPT):
-       two of them stay apart and slide past each other, pale cells and filler give way first. On a phone the column is narrow: there the first project has the right of way (rank) */
+    /* cells on their way press each other aside; at rest nothing overlaps, so nothing is pressed. A cell that has a picture before and after the move keeps the room for it (KEPT, on a phone the smaller one of its two sizes):
+       two of them stay apart and slide past each other, pale cells and filler give way first. On a phone there is little room: there they slide faster and the first project has the right of way (rank) */
     push(env, s, ids, dt) {
-      const f = (1 - soft(.7, 1.5, s.t)) * Math.min(1, dt * 60); if (!f) return; const top = env.cats[0].y - env.cats[0].r, B = ids.map(id => Object.assign(s.P[id], { tx: s.all[id].x + s.all[id].sx, ty: s.all[id].y + s.all[id].sy, pin: env.cats.some(c => c.id === id) })), least = m => m.pic ? m.kept : LEAST, low = env.phone ? 1e9 : Math.max(s.floor, s.L.floor),
+      const f = (1 - soft(.7, 1.5, s.t)) * Math.min(1, dt * 60); if (!f) return; const top = env.cats[0].y - env.cats[0].r, B = ids.map(id => Object.assign(s.P[id], { tx: s.all[id].x + s.all[id].sx, ty: s.all[id].y + s.all[id].sy, pin: env.cats.some(c => c.id === id), x0: s.P[id].x, y0: s.P[id].y })), least = m => m.pic ? m.kept : LEAST, low = env.phone ? 1e9 : Math.max(s.floor, s.L.floor),
         stay = () => { for (const m of B) if (!m.pin) { const r = m.r * .97; m.x = clamp(edgeOf(env) + r, env.W - edgeOf(env) - r, m.x); m.y = Math.max(top + r, Math.min(low - r, m.y)); } };
       for (let i = 0; i < B.length; i++) { const m = B[i]; for (let j = 0; j < i; j++) { const q = B[j], dx = m.x - q.x, dy = m.y - q.y, d = len(dx, dy) || 1, w = .9 * (m.r + q.r) - d; if (w <= 0 || m.pin && q.pin) continue;
           const u = dx / d, v = dy / d, side = (-v * (m.tx - m.x - q.tx + q.x) + u * (m.ty - m.y - q.ty + q.y)) > 0 ? 1 : -1, p = w * f * .22, z = w * f * .1 * side, ka = m.pin ? 0 : q.pin ? 2 : 1, kb = q.pin ? 0 : m.pin ? 2 : 1, g = w * .4 * f, sum = m.r + q.r;
@@ -492,9 +518,10 @@
           m.x += (u * p - v * z) * ka; m.y += (v * p + u * z) * ka; q.x -= (u * p - v * z) * kb; q.y -= (v * p + u * z) * kb; } }
       stay(); for (let t = 0; t < (env.phone ? 3 : TIMES); t++) { for (let i = 0; i < B.length; i++) { const m = B[i]; for (let j = 0; j < i; j++) { const q = B[j]; if (!(m.pic && (q.pic || q.pin) || q.pic && m.pin)) continue;
           const dx = m.x - q.x, dy = m.y - q.y, d = len(dx, dy) || 1, need = .94 * (Math.min(m.r, m.pin ? 1e3 : m.kept) + Math.min(q.r, q.pin ? 1e3 : q.kept)), key = i * 64 + j, near = need + AHEAD - d; if (near <= 0) { s.side[key] = 0; continue; }
-          const u = dx / d, v = dy / d, side = s.side[key] || (s.side[key] = -v * (m.tx - m.x - q.tx + q.x) + u * (m.ty - m.y - q.ty + q.y) > 0 ? 1 : -1), vx = m.vx - q.vx, vy = m.vy - q.vy, meet = -(vx * u + vy * v), p = Math.max(0, need - d) * f * FIRM, z = meet > 0 ? Math.min(near, need * .5) * f * SLIDE * side * Math.min(1, meet / 600) : 0, ka = m.rank > q.rank ? 0 : m.rank < q.rank ? 2 : 1, kb = 2 - ka;
+          const u = dx / d, v = dy / d, side = s.side[key] || (s.side[key] = -v * (m.tx - m.x - q.tx + q.x) + u * (m.ty - m.y - q.ty + q.y) > 0 ? 1 : -1), vx = m.vx - q.vx, vy = m.vy - q.vy, meet = -(vx * u + vy * v), p = Math.max(0, need - d) * f * FIRM, z = meet > 0 ? Math.min(near, need * .5) * f * SLIDE * (env.phone ? 2 : 1) * side * Math.min(1, meet / 600) : 0, ka = m.rank > q.rank ? 0 : m.rank < q.rank ? 2 : 1, kb = 2 - ka;
           m.x += (u * p - v * z) * ka; m.y += (v * p + u * z) * ka; q.x -= (u * p - v * z) * kb; q.y -= (v * p + u * z) * kb;
           if (p > 0 && meet > 0) { const b = meet * BRAKE * f / 2; m.vx += u * b * ka; m.vy += v * b * ka; q.vx -= u * b * kb; q.vy -= v * b * kb; } } } stay(); }
+      if (env.phone) for (const m of B) { const x = m.x - m.x0, y = m.y - m.y0, d = len(x, y), most = PRESS * Math.min(2, dt * 60); if (d > most) { m.x = m.x0 + x / d * most; m.y = m.y0 + y / d * most; } }   // nobody is pressed far away in one moment
       for (let i = 0; i < s.n; i++) { for (const a of B) { const x = s.x[i] - a.x, y = s.y[i] - a.y, need = a.r + s.r[i] * .8, d2 = x * x + y * y; if (d2 < need * need) { const d = Math.sqrt(d2) || 1, w = (need - d) * .7 * f / d; s.x[i] += x * w - y * w * .15; s.y[i] += y * w + x * w * .15; } }
         for (let j = 0; j < i; j++) { const x = s.x[i] - s.x[j], y = s.y[i] - s.y[j], need = .85 * (s.r[i] + s.r[j]), d2 = x * x + y * y; if (d2 < need * need) { const d = Math.sqrt(d2) || 1, w = (need - d) * .2 * f / d; s.x[i] += x * w; s.y[i] += y * w; s.x[j] -= x * w; s.y[j] -= y * w; } } }
     },
@@ -512,7 +539,7 @@
       diagram(n, X, Y, Q, [-OUT, top - RISE, env.W + OUT, s.deep], big, [edgeOf(env) - HALF, top, env.W - edgeOf(env) + HALF, floor]);
     },
     outline(id, nodes, env) {
-      const i = slot[id]; if (i === undefined) return null; let r = room(i); if (r < 16) r = circle(i).r; const k = clamp(.5, 20, (r - HALF) * (r < 80 ? .24 : .3)), p = [], whole = () => { load(i); if (S && i < S.n0) beside(X[i], Y[i], r, env); return shrink(HALF + k); }; if (r <= HALF + .6 || !whole() && !inset(i, HALF + k)) return { cx: X[i], cy: Y[i], r: Math.max(0, r - HALF) };
+      const i = slot[id]; if (i === undefined) return null; let r = room(i); if (r < 16) r = circle(i).r; const k = clamp(.5, 20, (r - HALF) * (r < 80 ? .24 : .3)), p = [], whole = () => { load(i); if (S && i < S.n0) beside(i, r, env, id, nodes[id]); return shrink(HALF + k); }; if (r <= HALF + .6 || !whole() && !inset(i, HALF + k)) return { cx: X[i], cy: Y[i], r: Math.max(0, r - HALF) };
       /* the cell moved in by gap + k and then out again by k: exact round corners */
       for (let a = 0; a < an; a++) { const z = a ? a - 1 : an - 1, q = a + 1 === an ? 0 : a + 1, s0 = Math.atan2(ax[z] - ax[a], ay[a] - ay[z]); let t = Math.atan2(ax[a] - ax[q], ay[q] - ay[a]) - s0; if (t < 0) t += 2 * Math.PI; const m = Math.max(1, Math.ceil(t / .16)); for (let u = 0; u <= m; u++) p.push([X[i] + ax[a] + k * Math.cos(s0 + t * u / m), Y[i] + ay[a] + k * Math.sin(s0 + t * u / m)]); }
       return p;

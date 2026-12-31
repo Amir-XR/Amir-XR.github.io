@@ -104,14 +104,16 @@
      itself, so the cells close up like a honeycomb. Many half finished pictures are carried along, only the best ones go on. Then the best picture
      is improved in many small steps against the real goal: rows with two and three cells, one height for all subjects, the wished sizes, the order.
      Everything is counted in units of the lattice and searched for one size that stands for all windows with this lattice: a few px more or less
-     change nothing. Only a name that would lie under the figure or a button at the exact size moves a few cells. */
-  const wide = t => [...t].reduce((s, c) => s + (/[Iiljtfr]/.test(c) ? .3 : c === ' ' ? .24 : c < 'a' ? .64 : .57), 0); // about the width of a text, in font sizes
+     change little. Only when a name would lie under the figure or a button at the exact size, some cells near it take other places. */
+  const EM = { SolidKnowledge: [7.25], 'PhD research': [1.82, 3.92], HAD: [1.96], Risia: [2.18], GaoDe: [2.95], StandardScout: [6.7], ROBOTISM: [4.82], 'Responsive facade': [5.07, 3.1], 'Cutting guide': [3.25, 2.49], OROSI: [2.79], ARTH: [2.47], INTEGRITY: [4.75], BESOLOGY: [4.7] }; // width of the words of a name for a type size of 1, as in work.js
   /* the box of a name in its cell on a phone, in px from the middle of the cell: half width, upper edge, lower edge. The same rule as in work.js */
   function caption(name, r) {
-    const f = Math.min(24, Math.max(12, r * .175)), all = wide(name) * f, w = name.split(' ').map(t => wide(t) * f), room = y => y < r ? 2 * Math.sqrt(r * r - y * y) - 7 : 0; let c = .44;
-    for (; c > .15; c -= .06) { const y = c * r + 5; if (all <= room(y + f * .92)) return [all / 2, y, y + f * 1.1]; if (w[1] && c < .34 && w[0] <= room(y + f * .92) && w[1] <= room(y + f * 2.02)) break; }
-    c = Math.max(.14, c); return [(w[1] ? Math.max(...w) : all) / 2, c * r + 5, c * r + 5 + f * (w[1] ? 2.2 : 1.1)];
+    const f = Math.min(24, Math.max(12, r * .175)), w = EM[name] || [name.length * .6], all = w.reduce((a, b) => a + b + .24, -.24), box = (c, two) => [(two ? Math.max(...w) : all) * f / 2, c * r + 5, c * r + 5 + f * (two ? 2.2 : 1.1)], room = y => y < r ? 2 * Math.sqrt(r * r - y * y) - 7 : 0;
+    for (const c of [.44, .38, .32, .26, .2, .14]) { const y = c * r + 5; if (all * f <= room(y + f * .92)) return box(c, false); if (w[1] && c < .34 && w[0] * f <= room(y + f * .92) && w[1] * f <= room(y + f * 2.02)) return box(c, true); }
+    return box(.14, !!w[1]);
   }
+  /* A cell can be drawn a little smaller than its place, and then its name may stand in other lines: the box that holds both */
+  function captions(name, r, less) { const a = caption(name, r), b = caption(name, r - less); return [Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2])]; }
   const ROUND = 1.05; // a hexagon with the inner radius r covers as much ground as a circle with the radius 1.05 r. The wished radii are those of circles
   /* area: part of the page above the common end that the cells cover. off: how far a size may be from the wished one.
      The quick search: width = pictures carried along, runs = [even ground, rows with one cell, rows with three, order] for one search each; the next
@@ -121,8 +123,14 @@
   const DENSE = {
     area: .59, off: .12,
     width: 20, resize: .34, lean: .00044, name: 40, runs: [[.26, 4, 1.1, .2], [.94, .5, .65, .23], [.33, .44, 1.6, .06], [.44, .59, 2.7, .25], [1, .5, 1.7, .1], [2.7, 2.4, 1.5, .39]],
-    steps: 2000, J2: 4.9, J3: 4.7, JB: 16, JH: .3, JL: .21, JW: .72, JS: 32, JO: 7.4, JC: .18, JM: .6
+    steps: 2000, J2: 4.9, J3: 4.7, JB: 16, JH: .3, JL: .21, JW: .72, JS: 32, JO: 7.4, JC: .18, JM: .6,
+    JA: .5, JF: .3, two: .87, three: .28, tight: 24, veil: .6, tries: 5, settle: 2000 // JA: a cell that touches no other; JF: a picture behind the assistant; two, three: the parts of the height that need two and three cells side by side; tight: free rows allowed at the foot; veil, tries, settle: see unveil
   };
+  /* a subject that is brought to the common height of the three. It starts from its first picture: the cells farthest below their wished size grow until they cover
+     a part of the missing area, then all find their places again (`heat`). grown = [part, how much longer to search], one attempt each until one is good. The foot must be reached (JL, tight), and the rows must stay closed (JB) */
+  const FULL = { ...DENSE, steps: 3000, JS: 12, J2: 5, JB: 200, JL: 4, two: .865, three: .27, tight: 6, grown: [[1, 1], [1, 1], [.7, 1], [.4, 1], [0, 1], [1, 3], [.7, 3], [.4, 3]], heat: .05, runs: [] }, FULLN = { ...FULL, JB: 40, JL: 6, two: .855, three: .265, grown: [[1, 1], [.7, 1], [.4, 1], [0, 1], [1, 3], [.7, 3], [.4, 3]] }; // FULLN: narrowest phones
+  const TABLET = { ...DENSE, steps: 4000, JL: 1.2, JH: 3 }; // the page has a fixed height there: the cells must reach its foot and not go beyond it
+  const NARROW = { ...DENSE, steps: 1400, runs: [[.44, .59, 2.7, .25], [.09, .36, 3.4, 3.8]] }; // on the narrowest phones a name needs almost its whole cell: two searches that fit this case
   /* the wished sides on a phone, not rounded, and the smallest and largest side allowed. The three subjects cover about the same area, so they end at about the same height */
   function dense(L, projects, rows) {
     const { h, inset } = L, side = r => (r + inset) / h, sum = projects.reduce((s, p) => s + side(p.r) ** 2, 0), f = Math.min(1.08, Math.max(.84, Math.sqrt(rows * L.K / 3.95 / sum)));
@@ -130,7 +138,7 @@
     out.forEach((a, i) => { for (const b of out.slice(i + 1)) if (a.w - b.w >= FAR && a.lo * h - inset < b.room - 2.9) a.lo = Math.max(a.lo, b.least); a.hi = Math.max(a.hi, a.lo); }); return out; // a long name can force a weak project to be large: then no stronger one may be clearly smaller
   }
   /* want: {s, lo, hi} for every project. goal: the row where the picture should end, most: the last row allowed. text: box of a name. view: {px, py, spots}, the size that stands for all */
-  function cluster(L, P, want, { C, goal, most, text, view }) {
+  function cluster(L, P, want, { C, goal, most, text, view, from }) {
     const { K, cats, every, F, ground } = L, N = P.length, on = cats[L.on], last = 2 * K, high = 8 * K, half = (n, d) => d <= n ? n : 2 * n - d, reach = n => Math.round(n * .9), clear = (R, d) => d < R ? R : 2 * R - d; // clear: rows between two middles, when they are d half units apart
     const cells = cats.map(c => ({ x: c.X, j: c.j, n: c.n })); let boxes = P.map(() => []); const box = (i, n) => boxes[i][n] || (boxes[i][n] = text(i, n * view.py - L.inset));
     const under = (x, y, [tw, t0, t1]) => { let c = 0; if (y + t1 > view.spots.top) for (const k of view.spots) { const a = Math.max(0, Math.abs(x - k.x) - tw), b = Math.max(0, y + t0 - k.y, k.y - y - t1); c = Math.max(c, k.r - 5 - Math.sqrt(a * a + b * b)); } return c; }; // how deep a name lies under the figure or a button, in px
@@ -171,25 +179,26 @@
     }
 
     /* the small steps. X and S = place across and side, O = the order in which the cells go up again as far as they can, J = their rows */
-    const X = new Int32Array(N), S = new Int32Array(N), O = new Int32Array(N), J = new Int32Array(N), edge = new Int8Array(high + 1), full = 3 / K; let good = false, home = null, min = Infinity, kept = null;
+    const X = new Int32Array(N), S = new Int32Array(N), O = new Int32Array(N), J = new Int32Array(N), edge = new Int8Array(high + 1), full = 3 / K; let good = false, hidden = 0, behind = 0, home = null, min = Infinity, kept = null;
     const save = v => { min = v; kept = { good, X: X.slice(), S: S.slice(), O: O.slice(), J: J.slice() }; }, load = s => { X.set(s.X); S.set(s.S); O.set(s.O); };
     const drop = () => { for (let k = 0; k < N; k++) { const i = O[k], n = S[i], x = X[i], wi = P[i].w; let j = k ? Math.max(J[O[0]], ground + n - 8 * F) : ground;
       for (const c of cells) { const R = n + c.n, d = Math.abs(x - c.x); if (d < 2 * R) j = Math.max(j, c.j + clear(R, d)); }
       for (let m = 0; m < k; m++) { const q = O[m], R = n + S[q], d = Math.abs(x - X[q]); if (d < 2 * R) j = Math.max(j, J[q] + clear(R, d)); if (J[q] > j && P[q].w - wi >= FAR) j = J[q]; } J[i] = j + ((x + j) & 1); } };
     function price() {
-      drop(); let low = 0, top = 1e4, v = 0, sum = 0, bad = 0, single = 0, triple = 0, m = 0; edge.fill(0);
-      for (let k = 0; k < N; k++) { const i = O[k], n = S[i], x = X[i], j = J[i], e = Math.round(n * .91), h = under(x * view.px, j * view.py, box(i, n)); let near = 0;
-        low = Math.max(low, j + n); top = Math.min(top, j - n); edge[j - e]++; edge[j + e]--; sum += n * n; if (h > 0) bad += 2 + h * .1; v += C.JS * (n / want[i].s - 1) ** 2 / N; if (home && (home.X[i] !== x || home.J[i] !== j)) v += C.JM / N;
-        for (let m = 0; m < k; m++) { const q = O[m], b = (P[q].w - P[i].w) * (J[q] - j), R = n + S[q], d = Math.abs(x - X[q]), g = Math.abs(j - J[q]); if (b > 0) v += C.JO * b / K; if (d <= 2 * R && g <= R && (g === R || d + g === 2 * R)) near += shared(d, g, n, S[q]) / n; } v -= C.JC * Math.min(2, near) / N; }
+      drop(); hidden = 0; let low = 0, top = 1e4, v = 0, sum = 0, bad = 0, single = 0, triple = 0, m = 0; edge.fill(0);
+      for (let k = 0; k < N; k++) { /* len: the rows in which this cell counts as standing beside others, 92 % of the drawn cell, which is about .4 of a row smaller than its place */
+        const i = O[k], n = S[i], x = X[i], j = J[i], len = Math.round(2 * (n * .92 - .4)), e = len >> 1, h = under(x * view.px, j * view.py, box(i, n)); let near = 0, apart = 99;
+        low = Math.max(low, j + n); top = Math.min(top, j - n); edge[j - e]++; edge[j - e + len]--; sum += n * n; if (h > 0) bad += 2 + h * .1; v += C.JS * (n / want[i].s - 1) ** 2 / N; if (home && (home.X[i] !== x || home.J[i] !== j)) v += C.JM / N;
+        for (let m = 0; m < k; m++) { const q = O[m], b = (P[q].w - P[i].w) * (J[q] - j), R = n + S[q], d = Math.abs(x - X[q]), g = Math.abs(j - J[q]), z = Math.max(g, (d + g) / 2) - R; if (z < apart) apart = z; if (b > 0) v += C.JO * b / K; if (d <= 2 * R && g <= R && (g === R || d + g === 2 * R)) near += shared(d, g, n, S[q]) / n; } v -= C.JC * Math.min(2, near) / N; if (k > 1 && apart > 1) v += C.JA * (apart - 1); if (view.man) { const a = x * view.px - view.man.x, b = j * view.py - view.man.y, z = (view.man.r + n * view.py * .8 - Math.sqrt(a * a + b * b)) / n / view.py; if (z > .4) v += C.JF * (z - .4); if (z > hidden) { hidden = z; behind = i; } } }
       for (let j = top; j < low - 2; j++) { m += edge[j]; if (j < top + 2) continue; if (m < 2) single++; else if (m > 2) triple++; } const c = low - top - 4, two = 1 - single / c, three = triple / c;
-      if (low > most) bad += 1 + (low - most) * .1; good = !bad && two > .87 && three > .275 && (most > 9e3 || low > goal - 8);
-      return v + bad + C.J2 * Math.max(0, .9 - two) + C.J3 * Math.max(0, .36 - three) + C.JB * (Math.max(0, .87 - two) + 1.5 * Math.max(0, .28 - three)) + C.JH * Math.max(0, low - goal) / K + C.JL * Math.max(0, goal - low) / K + C.JW * (low - ground - sum * full) / K;
+      if (low > most) bad += 1 + (low - most) * .1; good = !bad && two > C.two && three > C.three - .005 && (most > 9e3 || low > goal - C.tight);
+      return v + bad + C.J2 * Math.max(0, .9 - two) + C.J3 * Math.max(0, .36 - three) + C.JB * (Math.max(0, C.two - two) + 1.5 * Math.max(0, C.three - three)) + C.JH * Math.max(0, low - goal) / K + C.JL * Math.max(0, goal - low) / K + C.JW * (low - ground - sum * full) / K;
     }
     const inside = i => X[i] > 2 * S[i] && X[i] < last - 2 * S[i], fits = (i, b) => { if (b < want[i].lo || b > want[i].hi || want[i].not && want[i].not(b)) return false; for (let q = 0; q < N; q++) if (q < i ? S[q] < b + (P[q].w - P[i].w >= FAR ? 1 : 0) : q > i && S[q] > b - (P[i].w - P[q].w >= FAR ? 1 : 0)) return false; return true; };
-    function improve(rnd, heat) { // a cell moves sideways or takes the next size, or two neighbours in the order change their turn
+    function improve(rnd, heat, steps = C.steps) { // a cell moves sideways or takes the next size, or two neighbours in the order change their turn
       let now = price(); if (now < min) save(now);
-      for (let t = 0; t < C.steps; t++) {
-        const m = rnd(), i = (rnd() * N) | 0, temp = heat * (1 - t / C.steps) + 1e-4, x = X[i], n = S[i]; let k = -1, a = 0, b = 0, swap = false, v = 1e9;
+      for (let t = 0; t < steps; t++) {
+        const m = rnd(), i = (rnd() * N) | 0, temp = heat * (1 - t / steps) + 1e-4, x = X[i], n = S[i]; let k = -1, a = 0, b = 0, swap = false, v = 1e9;
         if (m < .62) X[i] += (rnd() < .5 ? -1 : 1) * (1 + ((rnd() * rnd() * 14) | 0));
         else if (m < .85) { const b = n + (rnd() < .5 ? 1 : -1); if (!fits(i, b)) continue; S[i] = b; X[i] += ((rnd() * 5) | 0) - 2; }
         else { k = 1 + ((rnd() * (N - 2)) | 0); a = O[k]; b = O[k + 1]; if (P[a].w - P[b].w >= FAR) continue; O[k] = b; O[k + 1] = a; swap = rnd() < .5; if (swap) [X[a], X[b]] = [X[b], X[a]]; }
@@ -197,13 +206,26 @@
         if (v <= now || rnd() < Math.exp((now - v) / temp)) { now = v; if (v < min - 1e-9) save(v); } else if (k < 0) { X[i] = x; S[i] = n; } else { O[k] = a; O[k + 1] = b; if (swap) [X[a], X[b]] = [X[b], X[a]]; }
       }
     }
+    /* The assistant covers most of a picture (more than `veil` of its cell): every other place that the order allows is tried for this cell. From the best
+       `tries` places the others close up again (`settle` steps), and only a better picture stays. A place that opens a row or two may still be tried */
+    function unveil() {
+      load(kept); price(); if (hidden < C.veil) return; const i = behind, was = kept, v0 = min, rest = [...O].filter(q => q !== i), list = []; let lo = 0, hi = N - 1, best = was, v = v0; home = null;
+      rest.forEach((q, k) => { if (P[q].w - P[i].w >= FAR) lo = k + 1; else if (P[i].w - P[q].w >= FAR) hi = Math.min(hi, k); });
+      for (let k = lo; k <= hi; k++) { O.set([...rest.slice(0, k), i, ...rest.slice(k)]); for (X[i] = 2 * S[i] + 1; X[i] < last - 2 * S[i]; X[i]++) { const c = price(); if (c < v0 + 6 && (hidden < C.veil || behind !== i)) list.push([(c > v0 + 1.7 ? c - 2 : c), k, X[i], J[i]]); // a broken rule costs about 2: the others can still repair it
+        } X[i] = was.X[i]; }
+      list.sort((a, b) => a[0] - b[0]); const taken = [];
+      for (const [, k, x, j] of list) { if (taken.length === C.tries) break; if (taken.some(t => Math.abs(t[0] - x) < 8 && Math.abs(t[1] - j) < 4)) continue; taken.push([x, j]);
+        load(was); O.set([...rest.slice(0, k), i, ...rest.slice(k)]); X[i] = x; min = Infinity; improve(random(3), .03, C.settle); if ((kept.good || !best.good) && min < v) { v = min; best = kept; } }
+      kept = best; min = v;
+    }
     const rnd = random(7);
-    for (const o of C.runs) { let best = null, v0 = Infinity; for (const s of grow(o)) { s.all.slice(3).forEach((c, i) => { X[i] = c.x; S[i] = c.n; O[i] = i; }); const v = price(); if (v < v0) { v0 = v; best = s; } }
+    if (from) for (const [grown, more] of C.grown) { if (kept && kept.good) break; load(from); let room = grown * (goal - Math.max(...from.J.map((j, i) => j + from.S[i]))) * K / 3.95; while (room > 0) { let b = -1, v = 0; for (let i = 0; i < N; i++) { const d = want[i].s / S[i] - 1; if (d > v && fits(i, S[i] + 1)) { v = d; b = i; } } if (b < 0) break; room -= 2 * S[b] + 1; S[b]++; X[b] = Math.min(last - 2 * S[b] - 1, Math.max(2 * S[b] + 1, X[b])); } improve(rnd, C.heat, C.steps * more); }
+    if (!kept || !kept.good) for (const o of C.runs) { let best = null, v0 = Infinity; for (const s of grow(o)) { s.all.slice(3).forEach((c, i) => { X[i] = c.x; S[i] = c.n; O[i] = i; }); const v = price(); if (v < v0) { v0 = v; best = s; } }
       best.all.slice(3).forEach((c, i) => { X[i] = c.x; S[i] = c.n; O[i] = i; }); improve(rnd, .03); if (kept.good) break; }
     const found = kept, asked = new Map();
-    return exact => { const key = [exact.px, ...exact.spots.map(s => [s.x, s.y, s.r])].join(), old = asked.get(key); if (old) return old; // at the exact size of the page
-      view = exact; boxes = P.map(() => []); home = found; load(found); save(price()); if (!good) improve(random(11), .01); if (!kept.good) { home = null; for (const heat of [.03, .06, .1]) if (!kept.good) { load(kept); improve(random(5), heat); } }
-      const put = P.map((p, i) => ({ id: p.id, X: kept.X[i], j: kept.J[i], n: kept.S[i] })); if (asked.size > 20) asked.clear(); asked.set(key, put); return put; };
+    const answer = exact => { const key = [exact.px, ...exact.spots.map(s => [s.x, s.y, s.r])].join(), old = asked.get(key); if (old) return old; // at the exact size of the page
+      view = exact; boxes = P.map(() => []); home = found; load(found); save(price()); if (!good) improve(random(11), .01); if (!kept.good) { home = null; for (const heat of [.03, .06, .1]) if (!kept.good) { load(kept); improve(random(5), heat); } } unveil();
+      const put = P.map((p, i) => ({ id: p.id, X: kept.X[i], j: kept.J[i], n: kept.S[i] })); if (asked.size > 20) asked.clear(); asked.set(key, put); return put; }; answer.found = found; return answer;
   }
 
   /* ---------- where every cell sits ----------
@@ -456,24 +478,30 @@
   }
 
   const known = new Map(), near = (v, d) => Math.round(v / d) * d;
+  /* The three subjects share one height. The page asks for the need of every subject first (env.tall is not set then) and gives the free room to the
+     rows only when a lot is missing. On a phone an empty foot is soon seen: there a subject is searched again as soon as SHORT of the window is missing. */
+  const SHORT = .06, needs = new Map();
+  const needed = env => { const id = [env.W, env.vh, env.minH].join(); let h = needs.get(id); if (!h) { if (needs.size > 90) needs.clear(); needs.set(id, h = {}); } return h; };
+  const common = env => { if (env.fill || !env.phone || !env.tall) return env.fill || 0; const h = needed(env), all = Math.max(env.minH, ...env.cats.map(c => h[c.id] || 0)); return h[env.active] && all - h[env.active] > env.minH * SHORT ? Math.ceil(all) : 0; };
   (window.ENGINES = window.ENGINES || {}).hexagons = {
     name: 'Hexagons',
     layout(env) {
-      const L = lattice(env), fine = halved(L), P = env.projects.map(p => ({ id: p.id, w: p.w, at: near(p.at.x / env.W, .05), least: p.least })), S = L.phone ? null : sides(fine, P), upright = L.phone || L.W < 1000 && L.H > L.W;
-      const spots = (W, H) => { const o = env.keeps.map(k => ({ x: k.x > env.W / 2 ? W + k.x - env.W : k.x, y: H + k.y - env.minH, r: k.r })); o.top = Math.min(...o.map(k => k.y - k.r)); return o; }, exact = { px: fine.u / 2, py: fine.h, spots: spots(L.W, L.H) };
-      let key = [env.active, L.K, ...P.map(p => p.id + p.w + p.at)], find;
+      const L = lattice(env), fine = halved(L), P = env.projects.map(p => ({ id: p.id, w: p.w, at: near(p.at.x / env.W, .05), least: p.least })), S = L.phone ? null : sides(fine, P), upright = L.phone || L.W < 1000 && env.vh > L.W;
+      const spots = (W, H) => { const o = env.keeps.map(k => ({ x: k.x > env.W / 2 ? W + k.x - env.W : k.x, y: H + k.y - env.minH, r: k.r })); o.top = Math.min(...o.map(k => k.y - k.r)); return o; }, exact = { px: fine.u / 2, py: fine.h, spots: spots(L.W, L.H) }; exact.man = exact.spots[0];
+      const all = common(env); let key = [env.active, L.K, ...P.map(p => p.id + p.w + p.at)], find;
       if (upright) { // W, h: the size that stands for all windows with this lattice
-        const W = L.phone ? L.k > 10 ? 29.6 * L.k : Math.min(320, L.W) : L.w0, h = W / fine.K * S3, H = near(L.H / fine.h, 3) * h, share = r => W * near(r / L.W, .005), C = DENSE;
-        const rows = Math.round(env.fill ? (env.fill - 20) / fine.h - fine.ground : L.phone ? 3.95 * C.area * fine.K : (L.H - 14) / fine.h - fine.ground), most = env.fill ? Math.floor((env.fill - 13) / fine.h) : 1e4;
+        const W = L.phone ? L.k > 10 ? 29.6 * L.k : Math.min(320, L.W) : L.w0, h = W / fine.K * S3, H = near(L.H / fine.h, 3) * h, share = r => W * near(r / L.W, .005), C = L.phone && all ? L.k < 12 ? FULLN : FULL : !L.phone ? TABLET : L.k < 12 ? NARROW : DENSE;
+        const rows = Math.round(all ? (all - 20) / fine.h - fine.ground : L.phone ? 3.95 * C.area * fine.K : (L.H - 14) / fine.h - fine.ground), most = all ? Math.floor((all - 13) / fine.h) : 1e4;
         const want = L.phone ? dense({ ...fine, h }, P.map(p => ({ ...p, r: Math.max(p.least, share(env.rMin) + (share(env.rMax) - share(env.rMin)) * p.w) })), rows) : S.map((n, i) => ({ s: n, lo: n - 1, hi: n + 1, not: b => b !== n && misfit(P[i].id, b * h - INSET, L.every) }));
         key = [...key, W, H, rows, most, ...want.map(w => [w.s.toFixed(1), w.lo, w.hi])].join();
-        find = known.get(key) || cluster(fine, P, want, { C, goal: fine.ground + rows, most, text: L.phone ? (i, r) => caption(names(P[i].id).name, r) : (i, r) => label(P[i].id, r), view: { px: W / fine.K / 2, py: h, spots: spots(W, H) } });
+        find = known.get(key) || cluster(fine, P, want, { from: L.phone && all && needed(env)[env.active + 'at'], C, goal: fine.ground + rows, most, text: L.phone ? (i, r) => captions(names(P[i].id).name, r, h * .25) : (i, r) => label(P[i].id, r), view: { px: W / fine.K / 2, py: h, spots: spots(W, H), man: spots(W, H)[0] } });
       } else { key = [...key, L.w0, L.m0, S].join(); find = known.get(key) || solve(L, fine, P, S, (W, H) => spots(W, H - (H > env.minH + 40 ? L.more : 0))); }
       if (known.size > 60) known.clear(); known.set(key, find); // the same question gets its answer at once
       const put = find(exact), trim = (L.phone ? trimmed : trims)(fine, P, put), place = (c, gap) => ({ x: c.X * fine.u / 2, y: c.j * fine.h, r: c.n * fine.h - gap, gap }), items = {}, cats = {}; let low = 0;
       put.forEach((c, i) => { items[c.id] = place(c, fine.inset + trim[i]); low = Math.max(low, c.j + c.n); }); for (const c of fine.cats) cats[c.id] = place(c, INSET); env.lat = L;
       if (env.fill && !upright) { const list = P.map(p => ({ ...items[p.id], w: p.w })), d = env.loosen(list, env.fill - 14 - Math.max(...list.map(c => c.y + c.r)), env, L.h); P.forEach((p, i) => items[p.id].y += d[i]); } // the rows go apart. In an upright window the cells find new places instead
-      return { height: Math.max(env.minH, low * fine.h + 12, env.fill || 0), items, cats };
+      const height = Math.max(env.minH, low * fine.h + 12); if (!env.tall) { const h = needed(env); h[env.active] = low * fine.h + 12; h[env.active + 'at'] = find.found; } // what this subject needs, and its first picture
+      return { height: Math.max(height, all), items, cats };
     },
     outline(id, nodes) { const n = nodes[id], R = n.r / S3, t = turn(n), o = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t; o.push([n.x + R * Math.cos(a), n.y + R * Math.sin(a)]); } return o; },
     live, field, gap, fills: true // fills: brings a short subject to the common height itself
