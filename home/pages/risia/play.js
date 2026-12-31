@@ -1,0 +1,55 @@
+/* Risia: a small review that the visitor does together with an AI. The sheet is made up and the answers are prepared: nothing is sent anywhere.
+   The AI is right once, unsure once, and once it is sure and wrong. The visitor always has the last word, and at the end sees what went through. */
+(window.PLAY = window.PLAY || {}).risia = root => {
+  const make = (t, a = {}, ...c) => { const e = Object.assign(document.createElement(t), a); e.append(...c); return e; }, still = matchMedia('(prefers-reduced-motion:reduce)');
+  /* ---------- the sheet ---------- */
+  const hatch = (x, y, w, h) => { let d = ''; for (let k = 12; k < w + h; k += 12) d += `M${x + Math.min(k, w)} ${y + Math.max(0, k - w)}L${x + Math.max(0, k - h)} ${y + Math.min(k, h)}`; return `<rect x="${x}" y="${y}" width="${w}" height="${h}"/><path d="${d}" stroke-width=".8"/>`; };
+  const steel = (x, s) => `<path d="M${x} 104h${12 * s}v56h${22 * s}v9h${-31 * s}v-56h${-3 * s}z" fill="#3c52b4" fill-opacity=".5"/>`;
+  const SHEET = `<svg viewBox="0 0 460 400" role="img" aria-label="A faded drawing of a window. It names a steel frame and single glass. A note below says: do not paint the frame. The word not is hard to see. The date is May 195 and one more number, which is faded.">
+    <rect width="460" height="400" fill="#e9eeff"/><path d="M0 0h460v52q-120 26-230 6T0 74zM330 400q14-70 130-96v96z" fill="#dde4fb"/>
+    <g fill="none" stroke="#3c52b4" stroke-width="1.4" opacity=".78"><rect x="14" y="14" width="432" height="372"/>${hatch(36, 92, 104, 92)}${hatch(320, 92, 104, 92)}${steel(140, 1)}${steel(320, -1)}<path d="M172 163h116M172 167h116"/><path d="M168 56L150 118M276 74L252 160" stroke-width="1"/><path d="M36 206v14M140 206v14M320 206v14M424 206v14M36 213h388" stroke-width=".9"/><path d="M272 292h174M272 292v94M272 324h174M272 354h174"/></g>
+    <g font-family="'Courier New',Courier,monospace" font-weight="700" fill="#2b3f9e"><g font-size="16" opacity=".86"><text x="174" y="53">STEEL FRAME</text><text x="174" y="75">SINGLE GLASS</text></g>
+      <g font-size="15" opacity=".8"><text x="282" y="313">WINDOW DETAIL</text><text x="282" y="344">NORTH WALL</text></g>
+      <g font-size="17"><text x="282" y="376" opacity=".8">MAY 195</text><text x="353.500" y="376" opacity=".4">3</text><path d="M354.800 366.200q-.9 1.700.9 3M354.600 371q-1.200 1.800.3 3.400" fill="none" stroke="#2b3f9e" stroke-width="1.300" opacity=".16"/></g>
+      <g font-size="19" transform="rotate(-2 40 320)"><text x="40" y="304" opacity=".82">DO</text><text x="74" y="304" opacity=".2">NOT</text><text x="120" y="304" opacity=".82">PAINT</text><text x="40" y="330" opacity=".82">THE FRAME</text></g></g></svg>`;
+  const AT = { material: [164, 34, 132, 50], year: [274, 358, 104, 25], note: [30, 280, 158, 62], text: [16, 16, 428, 368] };
+  const mark = make('i', { className: 'mark' }), paper = make('div', { className: 'paper', innerHTML: SHEET }); paper.append(mark); const sheet = make('div', { className: 'sheet' }, paper);
+  /* on a phone the sheet can lie above the window when something changes on it */
+  const see = () => { const y = sheet.getBoundingClientRect().top; if (y < 60) (root.closest('#open') || document.scrollingElement).scrollBy({ top: y - 76, behavior: still.matches ? 'instant' : 'smooth' }); };
+  function point(id, near) { const [x, y, w, h] = AT[id], k = near ? Math.min(3.4, 460 * .84 / w, 400 * .7 / h) : 1, tx = near ? Math.min(0, Math.max(460 - 460 * k, 230 - (x + w / 2) * k)) : 0, ty = near ? Math.min(0, Math.max(400 - 400 * k, 200 - (y + h / 2) * k)) : 0;
+    Object.assign(mark.style, { left: x / 4.6 + '%', top: y / 4 + '%', width: w / 4.6 + '%', height: h / 4 + '%', borderWidth: (id === 'text' ? 0 : 3 / k) + 'px' }); paper.style.transform = `translate(${tx / 4.6}%,${ty / 4}%) scale(${k})`; }
+
+  /* ---------- the talk ---------- */
+  const NAMES = { material: 'Material', year: 'Year', note: 'Note', text: 'Description' }, list = make('ol', { className: 'parts4' }), log = make('div', { className: 'log' }), acts = make('div', { className: 'acts' }); log.setAttribute('role', 'log');
+  const items = Object.fromEntries(Object.keys(NAMES).map(id => { const li = make('li', { textContent: NAMES[id] }); list.append(li); return [id, li]; }));
+  let S, now, mine = 0; const fresh = () => ({ done: new Set(), year: '1958', kept: false, no: false, fixed: false, seen: false });
+  const show = () => { for (const id in items) { const ok = S.done.has(id); items[id].className = (ok ? 'ok' : '') + (id === now ? ' on' : ''); items[id].toggleAttribute('aria-current', id === now); items[id].setAttribute('aria-label', NAMES[id] + (ok ? ', approved' : id === now ? ', in review' : ', open')); } };
+  const line = (who, text, read) => { const e = make('div', { className: who === 'You' ? 'you' : 'ai' }, make('small', { textContent: who })); if (read) e.append(make('b', { textContent: read })); e.append(make('p', { textContent: text })); log.append(e); while (log.children.length > 3) log.firstChild.remove(); if (!still.matches) e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' }); };
+  const wait = () => new Promise(ok => { if (still.matches) return ok(); const e = make('div', { className: 'ai dots', innerHTML: '<small>AI</small><span><i></i><i></i><i></i></span>' }); log.append(e); setTimeout(() => { e.remove(); ok(); }, 620); });
+  /* one answer of the visitor: [words on the button, what it does]. The first one is the main one. words: what the visitor says then */
+  function offer(...l) { const had = acts.contains(document.activeElement) || document.activeElement === document.body && offer.used; acts.replaceChildren(...l.filter(Boolean).map(([t, f], i) => make('button', { type: 'button', className: i ? '' : 'main', textContent: t, onclick: () => { offer.used = true; f(); } }))); if (had) acts.firstChild.focus({ preventScroll: true }); }
+  async function say(you, ai, next) { const m = ++mine; if (you) line('You', you); acts.style.visibility = 'hidden'; await wait(); if (m !== mine) return; acts.style.visibility = ''; line('AI', ai.text, ai.read); next(); }
+  const look = () => ['Look closer', () => { S.seen = !S.seen; point(now, S.seen); see(); const b = [...acts.children].find(e => /^Look closer|^Show the whole/.test(e.textContent)); if (b) b.textContent = S.seen ? 'Show the whole sheet' : 'Look closer'; }];
+  const approve = (id, next, words = 'Approve') => [words, () => { S.done.add(id); show(); go(next); }];
+  function open(id) { now = id; S.seen = false; log.replaceChildren(); point(id, false); show(); if (offer.used) see(); }
+  const go = id => ({ material, year, note, text, end })[id]();
+
+  function material() { open('material'); say('', { read: 'Steel frame, single glass', text: 'I am sure about this one.' }, () => offer(approve('material', 'year'), look(), ['Read it again', () => say('Please read it again.', { text: 'I read both lines again. The result is the same: steel frame, single glass.' }, () => offer(approve('material', 'year'), look()))])); }
+  function year() { open('year');
+    const fix = you => { S.year = '1953'; S.kept = false; S.done.add('year'); show(); say(you, { read: '1953', text: 'Thank you. I changed the year.' }, () => offer(['Next part', () => go('note')])); };
+    say('', { read: '1958', text: 'The last number is faded. I am not sure.' }, () => offer(['It is 1953', () => fix('It is 1953.')], ['It is 1958', () => say('It is 1958.', { text: 'Can you look once more? The left side of the last number is open. To me it now looks more like a 3.' }, () => offer(['Change it to 1953', () => fix('You are right, it is 1953.')], ['Keep 1958', () => { S.year = '1958'; S.kept = true; S.done.add('year'); show(); say('I keep 1958.', { read: '1958', text: 'You have the last word. I keep 1958, and I write down that I read it differently.' }, () => offer(['Next part', () => go('note')])); }], look()))], look())); }
+  function note() { open('note'); const again = S.no === 'open';
+    const fix = () => say('A word is missing.', { read: 'Do not paint the frame', text: 'You are right. I missed a faded word, and it changes the meaning.' }, () => { S.no = true; S.fixed = true; offer(approve('note', 'text'), look()); });
+    say('', { read: 'Paint the frame', text: again ? 'This is what I read before.' : 'I am sure about this one.' }, () => offer(...(again ? [['A word is missing', fix], look()] : [approve('note', 'text'), ['A word is missing', fix], look()]))); }
+  const long = () => `A steel window with single glass, drawn in ${S.year}. ${S.no === true ? 'The frame must not be painted.' : 'The frame has to be painted.'}`, short = () => `Steel window, single glass, ${S.year}. ${S.no === true ? 'Do not paint the frame.' : 'Paint the frame.'}`;
+  function text() { open('text'); say('', { read: long(), text: 'I wrote this from the parts that you approved.' }, () => offer(approve('text', 'end'), ['Make it shorter', () => say('Please make it shorter.', { read: short(), text: 'Is this better?' }, () => offer(approve('text', 'end'), ['Take the longer one', () => say('I like the longer one more.', { read: long(), text: 'Here it is again.' }, () => offer(approve('text', 'end')))]))])); }
+  function end() { now = ''; log.replaceChildren(); show(); const missed = S.no !== true, m = ++mine; acts.style.visibility = ''; if (missed) point('note', true); else point('text', false); see();
+    const did = [S.year === '1953' && 'the year', S.fixed && 'the note'].filter(Boolean).join(' and '), more = S.kept ? ' You kept 1958, and the AI wrote down that it reads 1953.' : '';
+    log.append(make('div', { className: 'end' }, make('b', { textContent: missed ? 'All parts are approved, but one mistake went through.' : 'All four parts are approved.' }), make('p', { textContent: missed ? 'The sheet says: do not paint the frame. The AI was sure about its reading, so it was easy to miss. This is why people check every part in Risia.' + more : `The AI did the reading, and you corrected ${did}. Neither of you had to do it alone.` + more })));
+    offer(...(missed ? [['Open the note again', () => { S.no = 'open'; S.done.delete('note'); S.done.delete('text'); go('note'); }], ['Start again', start]] : [['Start again', start]])); }
+  function start() { S = fresh(); material(); }
+
+  root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Review a sheet together with an AI'); root.append(sheet, make('div', { className: 'side' }, list, log, acts));
+  S = fresh(); now = 'material'; point('material', false); show(); // the AI begins when the sheet is seen
+  const eye = new IntersectionObserver(l => { if (!l.some(e => e.isIntersecting)) return; eye.disconnect(); if (!still.matches) { const s = make('i', { className: 'scan' }); sheet.append(s); s.animate([{ top: '-4%' }, { top: '104%' }], { duration: 1100, easing: 'cubic-bezier(.4,0,.6,1)' }).finished.then(() => s.remove(), () => {}); setTimeout(start, 700); } else start(); }, { threshold: .35 }); eye.observe(root);
+};

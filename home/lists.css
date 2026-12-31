@@ -1,0 +1,58 @@
+/* Publications, Activities, Contact. Sizes and places come from lists.js (size()); the values here are for a page without JavaScript */
+#publications,#activities,#contact{--h:clamp(48px,8vw,104px);--t:21px;--m:16px;--l:clamp(26px,4vw,46px);padding:40px var(--gut)}
+#publications h2,#activities h2,#contact h2{margin:0;font-size:var(--h);font-weight:700;line-height:.92;letter-spacing:-.05em;text-indent:-.04em}
+.texts article{margin-top:32px;font-size:var(--m);line-height:1.42}
+.texts h3{margin:0 0 .35em;font-size:calc(var(--t)*1.6);line-height:1.05;letter-spacing:-.03em}
+.texts h3 span{font-size:var(--m);font-weight:400;letter-spacing:0}
+.texts ol,.texts ul{margin:0;padding:0;list-style:none}
+/* papers */
+.texts ol li+li{margin-top:calc(var(--t)*1.05)}
+.texts ol a,.texts ol b{display:block;font-size:var(--t);font-weight:700;line-height:1.18;letter-spacing:-.018em;text-wrap:balance;margin-bottom:.32em}
+.texts ol a{color:var(--blue);text-decoration:none}
+.texts ol a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+@media(pointer:coarse){.texts ol a{padding:8px 0;margin:-8px 0 calc(.32em - 8px)}} /* easy to touch, at the same place */
+.who,.where{text-wrap:pretty}
+.texts em{font-style:normal}
+.kind{font-weight:700;margin-right:.35em}
+/* activities */
+#activities article p{font-size:calc(var(--t)*1.05);line-height:1.34;text-wrap:pretty}
+#activities article li{font-size:calc(var(--t)*.93);line-height:1.34;text-wrap:balance}
+#activities article p+p{margin-top:.7em}
+#activities li+li{margin-top:.32em}
+#activities h4{margin:0 0 .25em;font-size:calc(var(--t)*.93)}
+#activities li span:not(.whole){font-weight:700;white-space:nowrap} /* dark: blue and bold is only for links */
+.whole{white-space:nowrap}
+#activities ul+h4{margin-top:.8em}
+.lead{font-size:var(--l);font-weight:700;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+html:not(.js) .ways{margin-top:24px;display:grid;gap:12px;font-size:20px}
+html:not(.js) [data-mail]{display:none}
+
+/* with JavaScript: everything has its place, all entries lie on each other and only the chosen one is visible */
+.js :is(#publications,#activities,#contact){padding:0}
+.js :is(#publications,#activities,#contact) h2{position:absolute;left:var(--x);top:var(--hy);width:max-content}
+.js .texts{position:absolute;left:var(--x);top:var(--ty);width:var(--w);display:grid;align-items:start}
+.js .texts article{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .12s,transform .12s,visibility 0s .12s}
+.js .texts article.on{visibility:visible;opacity:1;transform:none;transition:opacity .28s .1s,transform .4s .1s cubic-bezier(.2,.8,.2,1)}
+.js #contact .texts{position:static;width:auto;display:block}
+.js .lead{position:absolute;left:var(--x);top:var(--ty);width:var(--w)}
+.js .lead span{display:block;width:fit-content}
+.texts article a{scroll-margin:calc(var(--head,60px) + 12px) 0 100px}
+
+/* the shapes: drawn on the canvas, the real button or link lies on it with its name. Two layers, the white one is visible where the blue has arrived */
+.shape{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:50%;color:var(--blue);text-decoration:none;text-align:center;outline:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;scroll-margin:calc(var(--head,60px) + 4px) 0 4px}
+.lay{position:absolute;inset:0}
+.lay+.lay{color:#fff;clip-path:circle(var(--z,0px))}
+.lay b,.lay i{position:absolute;left:50%;top:50%;font-style:normal;white-space:nowrap}
+.lay b{font-size:var(--f,20px);font-weight:700;line-height:.94;letter-spacing:-.035em;transform:translate(-50%,-52%)}
+.lay i{font-size:var(--g,16px);line-height:1.2;opacity:var(--on,0);transform:translate(-50%,0)}
+.two .lay b{white-space:normal;width:min-content}
+/* the arrow below a name: this link opens a new tab */
+.mark{--a:max(18px,calc(var(--f)*.6))}
+.lay svg{position:absolute;left:50%;top:50%;width:var(--a);height:var(--a);margin:calc(var(--f)*.56 - var(--a)*.5) 0 0 calc(var(--a)*-.5);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.two .lay svg{margin-top:calc(var(--f)*1.03 - var(--a)*.5)}
+.mark .lay b{transform:translate(-50%,calc(-52% - var(--a)*.5))}
+@media(max-width:700px){.mark{--a:max(14px,calc(var(--f)*.6))}}
+.more .lay b{transform:translate(-50%,calc(-52% - var(--on,0)*var(--g)*.62))}
+.more .lay i{margin-top:calc(var(--f)*.42 - var(--g)*.2)}
+.moves{will-change:transform}
+@media(prefers-reduced-motion:reduce){.js .texts article,.js .texts article.on{transition:none}}
