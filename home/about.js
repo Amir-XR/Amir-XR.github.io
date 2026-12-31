@@ -30,28 +30,40 @@ const GLYPH = {A:{w:625,p:[[202,-650,421,-650,618,-6,618,0,475,0,427,-163,186,-1
   /* ---------- packing ----------
      First the large bubbles, then smaller ones between them. Then all move a little until every one has the same share of the room,
      and the smallest ones fill what is left. No random numbers. */
-  function* pack(D, pulls, F, sites) {
-    const far = (x, y) => { let m = 1e9; for (const p of pulls) m = Math.min(m, hyp(x - p.x, y - p.y)); return m; }, R = .43 * F + 6, gap = Math.max(1.6, F * .0062), top = F * .0735, least = Math.max(1.2, F * .0045), fine = sites ? (F < 220 ? 2 : 2.6) : F < 220 ? 3 : 4;
-    const want = (x, y) => { let n = 1 + (fine - 1) * (1 - smooth(.08, .66, 1 / (1 + (far(x, y) / R) ** 2))); const w = Math.floor(n); n = w + smooth(.32, .68, n - w); return (top - (n - 1) * gap / 2) / n; };
-    const space = r => gap * Math.min(1, .4 + r / (F * .045)), out = [], cell = top * 1.2, grid = new Map(), key = (a, b) => a * 8192 + b;
+  function* pack(D, pulls, F, sites, parts) {
+    const far = (x, y) => { let m = 1e9; for (const p of pulls) m = Math.min(m, hyp(x - p.x, y - p.y)); return m; }, R = .43 * F + 6, gap = parts ? Math.max(1.15, F * .0056) : Math.max(1.6, F * .0062), top = F * .0735, least = Math.max(1.2, F * .0045), fine = sites ? (F < 220 ? 2 : 2.6) : F < 220 ? 3 : 4;
+    const want = (x, y) => { let n = (sites ? 1 : 2) + (fine - (sites ? 1 : 2)) * (1 - smooth(.08, .66, 1 / (1 + (far(x, y) / R) ** 2))); const w = Math.floor(n); n = w + smooth(.32, .68, n - w); return (top - (n - 1) * gap / 2) / n; };
+    const space = r => gap * Math.min(1, .4 + r / (F * .045)), out = [], cell = parts ? F * .075 : top * 1.2, grid = new Map(), key = (a, b) => a * 8192 + b;
     const put = z => { const k = key(z.k = Math.floor(z.x / cell), z.l = Math.floor(z.y / cell)), l = grid.get(k); l ? l.push(z) : grid.set(k, [z]); };
     const near = (x, y, lim, self) => { const a = Math.floor(x / cell), b = Math.floor(y / cell); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const l = grid.get(key(i, j)); if (l) for (const z of l) if (z !== self) { const u = z.x - x, v = z.y - y, m = z.r + lim + gap; if (u * u + v * v > m * m) continue; const e = Math.sqrt(u * u + v * v) - z.r - space(z.r); if (e < lim) lim = e; } } return lim; };
+    /* first rows of dots along the edge of every letter, one in every corner: they draw its outline, so the name is easy to read. They stay where they are, the others fill the inside */
+    if (parts) { const W = F * .135, rim = (x, y) => { const t = 1 - smooth(.08, .66, 1 / (1 + (far(x, y) / R) ** 2)), n = (F < 220 ? 2 : 2.4) + (F < 220 ? 1 : 1.6) * t; return (W - (n - 1) * gap) / (2 * n); };
+      const set = (x, y, r) => { const d = D.read(x, y), e = near(x, y, Math.min(r, d)); if (e > r * .8) { const z = { x, y, r: e, m: r, fix: true }; out.push(z); put(z); } };
+      for (const P of parts) for (const o0 of P) { const q = PATTERN.box(o0), w = q[2] - q[0]; if (o0.length === 30 && P[0] === o0 && P.length > 1) { const x = (q[0] + q[2]) / 2, y = (q[1] + q[3]) / 2, z = { x, y, r: Math.min(w, q[3] - q[1]) / 2, m: w / 2, fix: true }; out.push(z); put(z); continue; } // the dot of an i is one dot
+        const o = o0.filter((p, i) => { const q = o0[(i + 1) % o0.length]; return hyp(p[0] - q[0], p[1] - q[1]) > F * .012; }), N = o.length, dir = o.map((p, i) => { const q = o[(i + 1) % N], l = hyp(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; });
+        let side = 0; for (let i = 0; i < N; i++) { const [dx, dy, l] = dir[i], x = o[i][0] + dx * l / 2, y = o[i][1] + dy * l / 2; side += Math.sign(D.read(x - dy * 2.5, y + dx * 2.5) - D.read(x + dy * 2.5, y - dx * 2.5)); } side = Math.sign(side) || 1; // on which side of the line the letter is
+        const corner = o.map((p, i) => { const a = dir[(i + N - 1) % N], b = dir[i], turn = (a[0] * b[1] - a[1] * b[0]) * side, c = a[0] * b[0] + a[1] * b[1]; return turn > .5 || c < 0 && turn > 0 ? { h: Math.sqrt((1 + c) / 2), turn } : null; }), from = Math.max(0, corner.findIndex(Boolean)), runs = []; let run = null;
+        for (let k = 0; k < N; k++) { const i = (from + k) % N; if (corner[i] || !run) runs.push(run = []); run.push(i); }
+        for (let i = 0; i < N; i++) if (corner[i]) { const a = dir[(i + N - 1) % N], b = dir[i], p = o[i], r = rim(p[0], p[1]); let bx = b[0] - a[0], by = b[1] - a[1]; const l = hyp(bx, by) || 1, far1 = r / Math.max(.35, corner[i].h); set(p[0] + bx / l * far1, p[1] + by / l * far1, r); }
+        for (const l of runs) { const way = []; let c = 0; for (const i of l) { const [dx, dy, len] = dir[i], n = Math.max(1, Math.round(len / .7)); for (let k = 0; k < n; k++) { const px = o[i][0] + dx * len * k / n, py = o[i][1] + dy * len * k / n, r = rim(px, py), x = px - dy * side * r, y = py + dx * side * r; if (D.read(x, y) < r * .9) continue; const q = way[way.length - 1]; if (q) c += Math.min(hyp(x - q.x, y - q.y), 3) / (2 * r + gap); way.push({ x, y, r, c }); } }
+          if (way.length < 2) continue; const open = corner[l[0]], M = Math.max(1, Math.round(c)); let k = open ? 1 : 0; for (const q of way) if (k < M && q.c >= c * k / M) { set(q.x, q.y, q.r); k++; } }
+        yield; } }
     const spots = []; for (let j = 0; j < D.h; j++) { for (let i = 0; i < D.w; i++) { const d = D.v[j * D.w + i]; if (d > least) { const x = D.x0 + i * D.step, y = D.y0 + j * D.step; spots.push({ x, y, d, m: want(x, y), a: 1e9 }); } } if (!(j & 31)) yield; }
     for (const p of spots) p.o = Math.round(p.m * 2) * 1e3 + Math.min(p.d, p.m * 1.1); spots.sort((a, b) => b.o - a.o || a.y - b.y || a.x - b.x); yield; // large ones first, and those in the middle of a stroke before those at its edge
     function* fill(levels) { let n = 0; for (const f of levels) for (const p of spots) { if (p.a < p.m * f || p.a < least) continue; p.a = near(p.x, p.y, Math.min(p.d, p.m * 1.1)); if (p.a >= p.m * f && p.a >= least) { const z = { x: p.x, y: p.y, r: p.a, m: p.m }; out.push(z); put(z); p.a = 0; } if (!(++n & 1023)) yield; } }
     yield* fill([.94, .82, .68, .54]);
     for (let t = 0; t < 22; t++) { // each pushes its neighbours and the outline pushes back
-      for (const z of out) { let mx = 0, my = 0; for (let i = z.k - 2; i <= z.k + 2; i++) for (let j = z.l - 2; j <= z.l + 2; j++) { const l = grid.get(key(i, j)); if (l) for (const q of l) if (q !== z) { const dx = z.x - q.x, dy = z.y - q.y, d = hyp(dx, dy) || 1, o = z.m + q.m + gap - d; if (o > 0) { const f = o / d * .42 * q.m / (z.m + q.m); mx += dx * f; my += dy * f; } } }
+      for (const z of out) { if (z.fix) continue; let mx = 0, my = 0; for (let i = z.k - 2; i <= z.k + 2; i++) for (let j = z.l - 2; j <= z.l + 2; j++) { const l = grid.get(key(i, j)); if (l) for (const q of l) if (q !== z) { const dx = z.x - q.x, dy = z.y - q.y, d = hyp(dx, dy) || 1, o = z.m + q.m + gap - d; if (o > 0) { const f = o / d * .42 * q.m / (z.m + q.m); mx += dx * f; my += dy * f; } } }
         const m = top * .12, l = hyp(mx, my); if (l > m) { mx *= m / l; my *= m / l; } z.x += mx; z.y += my;
         for (let k = 0; k < 2; k++) { const d = D.read(z.x, z.y), o = Math.min(z.m, top * .97) - d; if (o > .05) { const e = D.step, a = D.read(z.x + e, z.y) - D.read(z.x - e, z.y), b = D.read(z.x, z.y + e) - D.read(z.x, z.y - e), n = hyp(a, b); if (n < .2 * e) break; z.x += a / n * o * .7; z.y += b / n * o * .7; } } }
       grid.clear(); out.forEach(put); yield; }
-    for (const z of out) { let r = Math.min(z.m * 1.12, D.read(z.x, z.y)); for (let i = z.k - 2; i <= z.k + 2; i++) for (let j = z.l - 2; j <= z.l + 2; j++) { const l = grid.get(key(i, j)); if (l) for (const q of l) if (q !== z) r = Math.min(r, (hyp(z.x - q.x, z.y - q.y) - space(Math.min(z.m, q.m))) * z.m / (z.m + q.m)); } z.n = Math.max(0, r); }
+    for (const z of out) { if (z.fix) { z.n = z.r; continue; } let r = Math.min(z.m * 1.12, D.read(z.x, z.y)); for (let i = z.k - 2; i <= z.k + 2; i++) for (let j = z.l - 2; j <= z.l + 2; j++) { const l = grid.get(key(i, j)); if (l) for (const q of l) if (q !== z) r = Math.min(r, (hyp(z.x - q.x, z.y - q.y) - space(Math.min(z.m, q.m))) * z.m / (z.m + q.m)); } z.n = Math.max(0, r); }
     for (const z of out) z.r = z.n;
     function* climb(list, more, turns) { let n = 0; for (let t = 0; t < turns; t++) for (const z of list) { let e = Math.max(.35, z.r * .16); const room = (x, y) => near(x, y, Math.min(z.m * more, D.read(x, y)), z); let v = Math.max(z.r * .98, room(z.x, z.y)); // to the place in reach where it has most room
         for (let i = 0; i < 9; i++) { let bx = 0, by = 0; for (let a = 0; a < 6; a++) { const x = e * Math.cos(a * 1.0472 + i), y = e * Math.sin(a * 1.0472 + i), w = room(z.x + x, z.y + y); if (w > v + .01) { v = w; bx = x; by = y; } } if (bx || by) { z.x += bx; z.y += by; } else e *= .6; } z.r = Math.max(z.r * .98, v); if (!(++n & 63)) yield; } grid.clear(); out.forEach(put); }
-    out.sort((a, b) => b.r - a.r); yield* climb(out, 1.2, 2);
+    out.sort((a, b) => b.r - a.r); yield* climb(out.filter(z => !z.fix), 1.2, 2);
     for (const p of spots) p.a = 1e9; const big = out.length; yield* fill([.5, .4, .3, .2]); yield* climb(out.slice(big), .9, 1);
-    return out.filter(z => z.r >= Math.max(least, z.m * (sites ? .42 : .2)));
+    return out.filter(z => z.fix || z.r >= Math.max(least, z.m * (sites ? .42 : parts ? .4 : .2)));
   }
 
   /* ---------- the other two shapes ----------
@@ -177,7 +189,7 @@ for (let o of pieces(P)) { o = plain(calmer(o, .4), F * .034); const c = o.lengt
       if (PATTERN.off(o, q.x, q.y) < q.free + 14) return false; const b = PATTERN.box(o);
       return all.every(([x0, y0, x1, y1]) => { if (b[2] < x0 - 8 || b[0] > x1 + 8 || b[3] < y0 - 8 || b[1] > y1 + 8) return true; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) if (PATTERN.off(o, mix(x0, x1, i / 12), mix(y0, y1, j / 4)) < 8) return false; return !Array.isArray(o) || !o.some(p => p[0] > x0 - 8 && p[0] < x1 + 8 && p[1] > y0 - 8 && p[1] < y1 + 8); }); };
     let d, rims; search: for (let k = 1; k > .4; k -= .04) for (const a of [0, .5, 1]) { const w = L.box.w * k; d = SIGN[id]({ ...L.box, x: L.box.x + (L.box.w - w) * a, w }, shape); rims = outer(d); if (id === 'about' || rims.every(clear)) break search; yield; } // a sign gets smaller, or moves to the right, until it stands free
-    let items = d.items; if (!items) { yield; if (shape === 'hexagons') items = yield* triangles(d.parts, d.pulls, F); else { const D = yield* distance(d.parts, Math.max(1.6, F / 135), 26); items = shape === 'cells' ? yield* tissue(D, d.pulls, F, d.parts) : yield* pack(D, d.pulls, F); } }
+    let items = d.items; if (!items) { yield; if (shape === 'hexagons') items = yield* triangles(d.parts, d.pulls, F); else { const D = yield* distance(d.parts, Math.max(1.6, F / 135), 26); items = shape === 'cells' ? yield* tissue(D, d.pulls, F, d.parts) : yield* pack(D, d.pulls, F, false, d.parts); } }
     return { id, items, rims: rims.map(o => { const b = PATTERN.box(o); return { o, deep: Math.min(b[2] - b[0], b[3] - b[1]) / 2 }; }) };
   }
   const keep = w => { const v = finish(w.job); shots.set(w.key, v); if (w === work) work = null; return v; };
@@ -203,7 +215,7 @@ for (let o of pieces(P)) { o = plain(calmer(o, .4), F * .034); const c = o.lengt
       if (B.r[best] < 1) { poly[best] = q; form[best] = null; } else if (!f && p && q && p.length === 3 && q.length === 3 && p[0][1] * q[0][1] > 0) poly[best] = q; else if (!p || !q || B.r[best] > 7) { const a = (f ? f.o : rays(p)).map(v => [...v]); form[best] = { a, b: rays(q), t: 0, o: a.map(v => [...v]) }; poly[best] = q; } }
   }
   /* the white rings around the letters close behind the old picture and open around the new one */
-  const SHUT = q => -q.deep - env.lat.s * 2, RING = () => env.shape === 'bubbles' ? 4 : 6;
+  const SHUT = q => -q.deep - env.lat.s * 2, RING = () => env.shape === 'bubbles' ? now === 'about' ? clamp(7, L.F * .045, 13) : 4 : 6;
   function ring(list, delay) { for (const q of rims) if (!list.includes(q.src)) { q.to = SHUT(q); q.wait = 0; } for (const q of list) { const e = rims.find(p => p.src === q); if (e) { e.to = RING(); continue; } const b = PATTERN.box(q.o); rims.push({ src: q, o: q.o, deep: q.deep, gap: SHUT(q), to: RING(), wait: delay((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) }); } }
   function settle() { route = null; for (const p of poles) { p.x = p.tx; p.y = p.ty; } for (let i = 0; i < used; i++) { B.x[i] = B.tx[i]; B.y[i] = B.ty[i]; B.r[i] = B.tr[i]; B.vx[i] = B.vy[i] = B.vr[i] = B.wait[i] = 0; poly[i] = then[i]; form[i] = null; } rims = rims.filter(q => q.to > 0); for (const q of rims) { q.gap = q.to; q.wait = 0; } old = null; waves = []; }
   function show(id, from, jump, when) {
