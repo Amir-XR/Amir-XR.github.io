@@ -98,8 +98,12 @@ const COMPUTATIONAL_DESIGN = new RegExp("\\b(" + [
   "laser[- ]cut\\w*", "3-?d[- ]print\\w*", "simulat\\w*", "kinetic", "karamba\\w*", "ladybug", "besology", "ws[- ]snake",
 ].join("|") + ")\\b", "i");
 
-function asksAboutComputationalDesign(userText, history) {
-  const earlier = (Array.isArray(history) ? history : [])
+// Inside a project about something else only the newest question counts: the one
+// before was often asked at another project.
+const OTHER_PROJECTS = ["solidknowledge", "phd", "had", "risia", "gaode", "standardscout", "arth"];
+
+function asksAboutComputationalDesign(userText, history, place) {
+  const earlier = (Array.isArray(history) && !OTHER_PROJECTS.includes(place?.id) ? history : [])
     .filter((m) => m?.role === "user" && typeof m.content === "string").slice(-1);
   return [...earlier.map((m) => m.content), userText].some((text) => COMPUTATIONAL_DESIGN.test(text));
 }
@@ -569,7 +573,7 @@ async function handleVoiceChat(request, env) {
     // Step 2: build system prompt + run chat
     const [cv, siteText] = await Promise.all([loadText("/assets/cv.txt", env), loadText("/assets/site-text.txt", env)]);
     const systemPrompt = buildSystemPrompt(
-      pageContext, env, cv, siteText, asksAboutComputationalDesign(userText, history), place);
+      pageContext, env, cv, siteText, asksAboutComputationalDesign(userText, history, place), place);
     const assistantText = completeLinks(await chat(systemPrompt, history, userText, env));
 
     // Return text immediately — TTS audio is fetched in a separate streaming
