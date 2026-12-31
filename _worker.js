@@ -655,9 +655,41 @@ async function handleVoiceGestures(request, env) {
   }
 }
 
+// Addresses that people already have. They lead to the section or the project on the one page.
+// /portfolio/ is not in here: it keeps its own page.
+const OLD_PAGES = {
+  about: "about", work: "work", project: "work", projects: "work", publications: "publications", activities: "activities",
+  contact: "contact", "skills-honors": "activities", standardscout: "standardscout",
+};
+const PROJECT_PAGES = ["solidknowledge", "phd", "had", "risia", "gaode", "standardscout", "robotism", "crf", "guide", "orosi", "arth", "integrity", "besology"];
+const OLD_PROJECTS = {
+  "project-1": "arth", "project-11": "arth", "project-2": "gaode", "project-22": "gaode", "project-3": "besology", "project-6": "besology", "project-4": "orosi",
+};
+// This old page held three projects. The part after # reaches only the browser, so the browser decides.
+const THREE_PROJECTS = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Amir Goli</title><meta name="robots" content="noindex"><style>html{background:#080c22}</style>
+<script>location.replace("/#" + (/^#(robotism|integrity|crf)$/.test(location.hash) ? location.hash.slice(1) : "work"))</script>
+<noscript><meta http-equiv="refresh" content="0;url=/#work"></noscript></head><body></body></html>`;
+
+function forward(pathname) {
+  let p;
+  try { p = decodeURIComponent(pathname).toLowerCase(); } catch (e) { return null; }
+  p = p.replace(/^\/+|\/+$/g, "").replace(/\/index(\.html)?$/, "").replace(/\.html$/, "");
+  const to = (id, status = 301) => new Response(null, { status, headers: { Location: "/#" + id, "Cache-Control": "public, max-age=3600" } });
+  if (Object.hasOwn(OLD_PAGES, p)) return to(OLD_PAGES[p]);
+  const [, name] = /^projects?\/([^/.]+)$/.exec(p) || [];
+  if (!name) return null;
+  if (/^project-5(-\d)?$/.test(name)) return new Response(THREE_PROJECTS, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  if (Object.hasOwn(OLD_PROJECTS, name)) return to(OLD_PROJECTS[name]);
+  const id = name.replace(/[\s_-]/g, "");
+  return PROJECT_PAGES.includes(id) ? to(id) : to("work", 302);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const moved = forward(url.pathname);
+    if (moved) return moved;
     if (url.pathname === "/api/voice-chat") {
       return handleVoiceChat(request, env);
     }
