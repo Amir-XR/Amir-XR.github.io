@@ -1,7 +1,7 @@
 === PLACE about: the About section, the start of the page ===
 Amir Goli
 Computational Design & Applied AI for AEC
-Our tools shape how we design and think, so I like to build new ones. When a problem doesn’t fit the tools we have, I look for another way in, with hand gestures, voice, robots, or AI. If it works, it becomes a new way to design.
+Our tools shape how we design and think. When a problem doesn’t fit the tools we have, I look for another way in, with hand gestures, voice, robots, or AI. If it works, it becomes a new way to design.
 
 === PLACE work: the Work section, a grid with all projects ===
 All projects, in the words of the page. The visitor can show those about AI, those about computational design, or all.
