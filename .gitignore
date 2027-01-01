@@ -1,0 +1,23 @@
+# Local environment and Cloudflare development files
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+.wrangler/
+
+# Local deployment notes and development tools
+/DEPLOY.md
+/serve.json
+node_modules/
+.playwright-cli/
+.codegraph/
+graphify-out/
+.graphifyignore
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
